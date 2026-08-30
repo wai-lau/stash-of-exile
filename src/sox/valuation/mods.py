@@ -45,6 +45,11 @@ MINION_SUBTYPES = ("attack", "caster", "companion")
 # an ES item.
 DEFENCE_FAMILY = {"defence", "resistance", "life", "es", "armour", "evasion"}
 GENERIC_GROUPS = {"defence", "resistance", "life"}
+# Value every buyer pays for whatever their build: the defence family, and
+# movement speed — the one stat every boots buyer filters on first. Tagged
+# "movement" alone it was classed unrelated on ES boots, outlived the junk
+# beside it only by weight, and would have gone before the resistances.
+GENERIC_VALUE = {"defence", "movement"}
 
 
 def strip_annotation(text: str) -> str:
@@ -280,8 +285,8 @@ def survival_class(entry: ModEntry, dominant: str | None) -> int:
     """How long a mod deserves to survive widening, smaller = longer.
 
     0 — serves the dominant archetype: what the item's buyer filters on.
-    1 — generic value: defence-tagged mods (life, resistances) that every
-        buyer pays for whatever their build.
+    1 — generic value: defence-tagged mods (life, resistances) and movement
+        speed, which every buyer pays for whatever their build.
     2 — unrelated: serves some OTHER buyer — an attack mod on a minion ring
         constrains the comparables while describing nobody who would buy it,
         so it is the first thing widening gives up.
@@ -294,7 +299,7 @@ def survival_class(entry: ModEntry, dominant: str | None) -> int:
     keys = coherence_keys(entry)
     if dominant in keys:
         return 0
-    return 1 if "defence" in keys else 2
+    return 1 if GENERIC_VALUE & set(keys) else 2
 
 
 def select_synergistic(
@@ -305,8 +310,18 @@ def select_synergistic(
     rolls: dict[str, tuple[float, float, float]] | None = None,
     seed: dict[str, int] | None = None,
     desecrated: set[str] | None = None,
+    judge: list[ModEntry] | None = None,
 ) -> tuple[list[ModEntry], str]:
     """Order the mods for the query: cohering, then generic, then unrelated.
+
+    `judge` is every mod the archetype is read from — the whole item — when
+    `entries` is only what is left to order. The mods riding an equipment
+    filter and the ones summed into a pseudo total are not stat filters,
+    but they are what names the buyer: Rage Dash, live, was ES boots whose
+    two ES mods rode the filter and whose resistances rode a total, so the
+    order was judged from movement speed and a shock-duration roll alone,
+    found no cluster, and ranked the junk roll as if the buyer filtered on
+    it. Rung 3 kept it and dropped the 80% of resistance.
 
     Every allowlisted mod belongs in the search — a chaos resistance roll adds
     value whether or not it serves the item's main archetype. Coherence
@@ -323,7 +338,7 @@ def select_synergistic(
     if not entries:
         return [], ""
 
-    key, _ = dominant_archetype(entries, seed=seed)
+    key, _ = dominant_archetype(entries if judge is None else judge, seed=seed)
 
     def rank(entry: ModEntry) -> tuple[int, int, float, int]:
         text = (texts or {}).get(id(entry))

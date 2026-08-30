@@ -1180,13 +1180,20 @@ def _build(
         if key != "lvl"
     }
 
+    all_mods = searchable_mods(item)
+
     equipment: dict = dict(damage_filters(item))
+    # Each defence filter is a line of the query too. The mods feeding it
+    # are searched through the displayed total, so they appear in neither
+    # list — and boots searched "as es" showed nothing that said why.
+    equipment_lines: list[str] = []
     for prop_name, (filter_id, flat, percent) in DEFENCE_PROPERTIES.items():
         value = equipment_minimum(item, prop_name, flat, percent)
         if value:
             equipment[filter_id] = {"min": value}
-
-    all_mods = searchable_mods(item)
+            feeders = [t for t in all_mods if flat.search(t) or percent.search(t)]
+            equipment_lines.append(f"{prop_name.lower()} ≥ {value}"
+                                   + (f" from {', '.join(feeders)}" if feeders else ""))
 
     # Notables ARE the value of a Megalomaniac, so they outrank every mod and
     # are trimmed last. They still take part in the ladder: an exact pair is
@@ -1261,6 +1268,12 @@ def _build(
     mod_items = [(w, t, e) for w, t, e in scored
                  if not isinstance(e, (_Notable, _Flag))]
 
+    # Judged from the WHOLE item, as the totals above and the label below
+    # are. mod_items is what is left once the equipment filters and the
+    # totals took theirs, and a judge shown only the leftovers on ES boots
+    # saw no buyer and ranked a shock-duration roll over 80% of resistance.
+    from sox.valuation.mods import matched
+
     chosen_entries, order_key = select_synergistic(
         [e for _, _, e in mod_items], max_stats,
         tiers=item.get("modTiers") or {},
@@ -1268,6 +1281,7 @@ def _build(
         rolls=item.get("modRanges") or {},
         seed=defence_seed(item),
         desecrated=set(item.get("desecratedMods") or []),
+        judge=matched(all_mods, index),
     )
     by_entry = {id(e): t for _, t, e in mod_items}
 
@@ -1424,8 +1438,8 @@ def _build(
     searched = [text for _, labels in kept for text in labels]
     # The query as sent, one line per stat filter with the floor it asks at.
     # The skill line already carries its level in its own wording.
-    shown = granted_skill_text(item) + [_query_line(f, labels)
-                                        for f, labels in kept]
+    shown = granted_skill_text(item) + equipment_lines + [
+        _query_line(f, labels) for f, labels in kept]
     # The market the search is scoped to leads: the rarity always pins, and
     # the name and base pin for the rarities bought as one thing. A unique
     # searched by name printed nothing that said so, and 603 Oaksworn
@@ -1530,7 +1544,9 @@ def _query_line(f: dict, labels: list[str]) -> str:
         return f"{labels[0]} ≥ {fmt(f['filters'][0]['value']['min'])}"
     fid = f.get("id", "")
     minimum = (f.get("value") or {}).get("min")
-    if fid.startswith("pseudo."):
+    # Only a SUM is a total. Movement speed searches under a pseudo id too,
+    # and printed as "total pseudo.pseudo increased movement speed".
+    if fid.startswith("pseudo.pseudo_total_"):
         name = fid.removeprefix("pseudo.pseudo_total_").replace("_", " ")
         return f"total {name} ≥ {fmt(minimum)}"
     if minimum is None:

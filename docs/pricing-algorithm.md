@@ -290,7 +290,8 @@ in a fixed survival order, front kept longest: *identity* (unique flags,
 and notables the item rolled — a Megalomaniac's cannot be changed), the
 *archetype* totals and mods the dominant buyer filters on, *anointed
 notables* (an anoint can be re-anointed, so it is a mod, not identity),
-*generic value* (defence totals and mods every buyer pays for), and
+*generic value* (defence totals and mods every buyer pays for — and
+movement speed, which every boots buyer filters on first), and
 *unrelated* last — a mod serving some other buyer, like attack damage on
 a minion ring, constrains the comparables while describing nobody who
 would buy this item, and is the first thing given up. Within a tier a
@@ -298,7 +299,14 @@ desecrated mod leads whatever the weights say — it was bone-crafted onto
 the item on purpose, the strongest buyer signal the item carries: on a
 minion ring the desecrated minion mod is what its 5-49 div comparables
 shared, while the weight table preferred the fire roll beside it. Then
-weight, then roll quality, then the game's own mod tier.
+weight, then roll quality, then the game's own mod tier. One judge names
+the buyer for the whole order — read from every mod the item carries,
+including the ones riding an equipment filter or summed into a total,
+which are not stat filters but are what says who the buyer is. Judged
+from the leftovers alone, ES boots whose two ES mods rode the filter and
+whose resistances rode a total looked like movement speed and a
+shock-duration roll, no cluster, and the junk roll outlived 80% of
+resistance to rung 3: 42 listings at 5 ex.
 
 | Rung | Stats kept | What remains |
 |---|---|---|
@@ -380,7 +388,11 @@ nothing else would.
 The blue lines under `searched` (underlined here) are the query itself.
 The first names the market the search is scoped to — the rarity, and
 the name and base when they pin, so a unique searched by name says so:
-`Oaksworn · unique · Sigil Crest Shield`. Then each stat filter the
+`Oaksworn · unique · Sigil Crest Shield`. Then the equipment filters,
+each with the mods it was built from — `energy shield ≥ 125 from +34 to
+maximum Energy Shield, 42% increased Energy Shield` — since those mods
+are searched through the displayed total and would otherwise appear in
+neither list. Then each stat filter the
 priced rung sent, with the floor it asked at: the pseudo sums
 (`total dexterity ≥ 20` is a +24 roll at the floor of its range) and
 the skill at its own level. On an item with a dominant archetype the
