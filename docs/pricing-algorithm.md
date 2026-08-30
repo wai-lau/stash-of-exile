@@ -117,8 +117,10 @@ that bites.
 
 A watch session does not wait on the snapshot: it starts on the last one
 the cache holds, however old, asks poe2scout for this hour's in the
-background, and takes the answer between items — reprinting the divine
-rate when it lands, since the rates hang off the same figures. Each
+background — and every hour after, a session running for days on the
+snapshot it fetched at startup being how one came to price off figures
+three days old — and takes each answer between items, reprinting the
+divine rate when it lands, since the rates hang off the same figures. Each
 snapshot carries its own timestamp, and past three hours it is stale:
 the session says so when it starts on one or a refresh lands one, and
 the fills stand aside — the trade-site books are live, and price
@@ -475,7 +477,8 @@ a day behind a moving market. Rate limits are the reason: `5:10:60`
 searches per window, and the longer clauses bite harder — `30:300` is six
 searches a minute sustained, one item at six rungs. The exchange fills
 run the other way: a session starts on whatever snapshot the cache last
-held and swaps in a fresh one as soon as it arrives (see above). poe2scout
+held, swaps in a fresh one as soon as it arrives, and fetches again every
+hour for as long as it runs (see above). poe2scout
 itself can fall behind — its hourly snapshots stopped for a day on
 2026-08-27 — which is what the snapshot-age warning reads.
 

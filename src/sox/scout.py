@@ -78,6 +78,10 @@ class IndexEntry:
 # fetch of a day-old snapshot priced Hinekora's Lock at 1,395 div against a
 # board asking 1,643. The fetch time says nothing; the snapshot's own does.
 STALE_SNAPSHOT_S = 3 * 3600
+# And a session asks again on the same clock the cache expires on: a watch
+# ran 43 hours on the snapshot it fetched at startup, three days old by
+# the end, with this hour's a request away the whole time.
+REFRESH_SNAPSHOT_S = TTL["exchange_fills"]
 
 
 @dataclass(frozen=True)
@@ -312,13 +316,13 @@ class ScoutClient:
 class LiveFills:
     """The exchange fills as a watch session sees them.
 
-    A session can run for hours on the snapshot it read at startup, and
-    waiting on that read before the first item prices is the wrong trade
-    too. So the session starts on whatever the cache last held — stale beats
-    nothing — and a fetch runs behind it; the loop takes the fresh figures
-    between items, where the rates that hang off them are recomputed in the
-    same thread that reads them. An empty or failed fetch is not news and
-    leaves the old figures standing.
+    A session runs for days, and waiting on the snapshot before the first
+    item prices is the wrong trade. So the session starts on whatever the
+    cache last held — stale beats nothing — and a fetch runs behind it,
+    then again every hour, the snapshot being hourly; the loop takes the
+    fresh figures between items, where the rates that hang off them are
+    recomputed in the same thread that reads them. An empty or failed fetch
+    is not news and leaves the old figures standing.
 
     Reads what the pricer reads of a dict: `get` and truth — and its age.
     """
@@ -327,6 +331,7 @@ class LiveFills:
         self._current = current
         self._pending: Snapshot | None = None
         self._lock = threading.Lock()
+        self._stop = threading.Event()
 
     def get(self, name: str, default=None):
         return self._current.get(name, default)
@@ -341,20 +346,34 @@ class LiveFills:
     def age(self, now: float | None = None) -> float | None:
         return self._current.age(now)
 
-    def refresh(self, fetch) -> threading.Thread:
-        """Run `fetch` on a thread; its answer waits for `take_update`."""
+    def refresh(self, fetch, *, every: float | None = None) -> threading.Thread:
+        """Run `fetch` on a thread; its answer waits for `take_update`.
+
+        With `every`, run it again that many seconds later, and again, until
+        `stop` — a session runs for days and the snapshot is hourly, so a
+        fetch made once at startup leaves the session on figures as old as
+        itself. A fetch that raises or lands nothing is skipped, not fatal:
+        poe2scout down for an hour is not down for the session.
+        """
         def run() -> None:
-            try:
-                fresh = fetch()
-            except Exception:  # noqa: BLE001 - the session must not care
-                return
-            if fresh:
-                with self._lock:
-                    self._pending = fresh
+            while True:
+                try:
+                    fresh = fetch()
+                except Exception:  # noqa: BLE001 - the session must not care
+                    fresh = None
+                if fresh:
+                    with self._lock:
+                        self._pending = fresh
+                if every is None or self._stop.wait(every):
+                    return
 
         worker = threading.Thread(target=run, name="exchange-fills", daemon=True)
         worker.start()
         return worker
+
+    def stop(self) -> None:
+        """End the interval; a fetch in flight still lands."""
+        self._stop.set()
 
     def take_update(self) -> bool:
         """Swap in a landed fetch; True when the figures changed."""

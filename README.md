@@ -22,7 +22,8 @@ Without the symlink, `uv run sox ...` from the project directory works too.
 Park a terminal on a second monitor and run `sox watch`. Copy any item in
 game with Ctrl+C and its price appears, with a running session total.
 The session starts at once on the exchange snapshot it last saw, fetches
-this hour's behind it, and warns when what poe2scout has is hours old:
+this hour's behind it and every hour after, and warns when what poe2scout
+has is hours old:
 
 <pre>════════════════════════════════════════════════════════════════
 <b>sox watch</b> 0.1.0+5d4a8af  ·  Runes of Aldur  ·  1 div = 360 ex

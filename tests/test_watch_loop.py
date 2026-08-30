@@ -65,8 +65,11 @@ def test_ctrl_d_ends_the_session(monkeypatch, capsys):
 
     def feed():
         # Stand in for the EOF watcher firing: it sets the loop's stop flag,
-        # then interrupts the main thread to break it out of the poll.
-        events[0].set()
+        # then interrupts the main thread to break it out of the poll. The
+        # session makes other flags before that one (the fills refresher's
+        # stop), so every flag it made is set — the loop reads only its own.
+        for event in events:
+            event.set()
         raise KeyboardInterrupt
 
     assert _run(monkeypatch, feed) == 0

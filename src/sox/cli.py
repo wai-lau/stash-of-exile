@@ -23,7 +23,7 @@ from sox.ggg.governor import RateGovernor
 from sox.ggg.session import GGGError, GGGSession, SearchDown
 from sox.ggg.exchange import ExchangeClient
 from sox.ggg.trade import TradeClient
-from sox.scout import STALE_SNAPSHOT_S, LiveFills, ScoutClient, Snapshot
+from sox.scout import REFRESH_SNAPSHOT_S, STALE_SNAPSHOT_S, LiveFills, ScoutClient, Snapshot
 from sox.valuation import candidates
 from sox.valuation.allowlists import load_bases, load_mods, load_notables, load_uniques
 from sox.valuation.classify import ItemClass, classify, display_name
@@ -249,10 +249,12 @@ def run_watch(args, cfg, cache, scout, league) -> int:
         trade = TradeClient(session, cache, cfg.league or league.value)
         exchange = ExchangeClient(session, cache, cfg.league or league.value)
         # The session starts on the snapshot the cache last held and asks
-        # poe2scout for this hour's behind it; the loop takes the answer
-        # between items and reprices the rates that hang off it.
+        # poe2scout for this hour's behind it, and every hour after; the
+        # loop takes each answer between items and reprices the rates that
+        # hang off it.
         fills = LiveFills(scout.cached_fills(league.short))
-        fills.refresh(lambda: scout.exchange_fills(league.short, refresh=True))
+        fills.refresh(lambda: scout.exchange_fills(league.short, refresh=True),
+                      every=REFRESH_SNAPSHOT_S)
         rates = exchange_rates(exchange, index_rates, fills=fills)
     else:
         fills = LiveFills(Snapshot({}, None))
