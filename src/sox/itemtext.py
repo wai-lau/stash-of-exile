@@ -31,6 +31,7 @@ unchanged whether an item came from the clipboard or from a trade fetch.
 from __future__ import annotations
 
 import re
+from functools import lru_cache
 
 SEPARATOR = re.compile(r"^-{3,}$")
 
@@ -330,18 +331,49 @@ def _parse_section(section: list[str], item: dict) -> None:
 # A copied trade listing carries the seller's asking price as a note. It is
 # not a modifier and must not be scored as one.
 NOTE_LINE = re.compile(r"^Note:\s*(.*)$", re.I)
+# A microtransaction applied to the item: "Has Skysliver Skin. You can
+# reclaim this by shift-clicking this item." The reclaim sentence is the
+# tell; the verb rule below would take "Has" for a stat.
+COSMETIC_LINE = re.compile(r"reclaim this by shift-clicking", re.I)
 
 
 def _looks_like_mod(line: str) -> bool:
-    """A stat line contains a number or a known stat verb; flavour text does not."""
-    if NOTE_LINE.match(line.strip()):
+    """A stat line carries a number, the game's own kind marker, a known stat
+    verb, or a value-less wording GGG's table lists; flavour text carries
+    none of these."""
+    if NOTE_LINE.match(line.strip()) or COSMETIC_LINE.search(line):
         return False
     if any(ch.isdigit() for ch in line):
         return True
+    stripped, marker = split_marker(line)
+    # "(implicit)", "(rune)": the game's own word that the line is a stat,
+    # whatever it says. Rage Dash, live: "Your speed is Unaffected by Slows
+    # while Sprinting (implicit)" had no number and none of the verbs below,
+    # so the corrupted boots went to market with the implicit on neither the
+    # searched list nor the unsearched one.
+    if marker:
+        return True
     # The waystone mods with no number: "Players are periodically Cursed with
     # Elemental Weakness", "Monsters are Armoured", "Monsters are Evasive".
-    return bool(re.search(
-        r"\b(cannot|immune|gain|grants|has|have|cursed|armoured|evasive)\b", line, re.I))
+    if re.search(r"\b(cannot|immune|gain|grants|has|have|cursed|armoured|evasive)\b",
+                 line, re.I):
+        return True
+    # Every other value-less wording the stats table lists. Without advanced
+    # descriptions a suffix has no header and no marker, and a bare "Your
+    # speed is unaffected by Slows" is a mod, not a line of flavour.
+    return _fold(stripped) in _flag_wordings()
+
+
+def _fold(text: str) -> str:
+    return " ".join(text.split()).casefold()
+
+
+@lru_cache(maxsize=1)
+def _flag_wordings() -> frozenset[str]:
+    """Every value-less mod text GGG's table knows, in any group."""
+    from sox.valuation.allowlists import load_flags
+
+    return frozenset(_fold(text) for group in load_flags().values() for text in group)
 
 
 _KIND_TO_FIELD = {

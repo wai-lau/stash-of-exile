@@ -18,7 +18,7 @@ import httpx
 
 from sox import clipboard, itemtext, report, watch as watch_ui
 from sox.cache import Cache
-from sox.config import load_config
+from sox.config import DEFAULT_CONFIG_PATH, load_config
 from sox.ggg.governor import RateGovernor
 from sox.ggg.session import GGGError, GGGSession, SearchDown
 from sox.ggg.exchange import ExchangeClient
@@ -95,10 +95,18 @@ def main(argv: list[str] | None = None) -> int:
     scout = ScoutClient(httpx.Client(timeout=30), cache, cfg.user_agent)
 
     try:
-        league = scout.current_league(hardcore=args.hardcore or cfg.hardcore)
+        hardcore = args.hardcore or cfg.hardcore
+        league = scout.league(cfg.league, hardcore=hardcore)
         if args.command == "leagues":
-            print(f"current league : {league.value} ({league.short})")
+            label = "league (config)" if cfg.league else "current league "
+            print(f"{label}: {league.value} ({league.short})")
             print(f"1 divine       : {league.divine_price_ex:,.1f} exalted")
+            # Two leagues have run at once; the first listed is a guess, and
+            # the clipboard never says which one an item came from.
+            current = scout.current_leagues(hardcore=hardcore)
+            if len(current) > 1:
+                print(f"current        : {', '.join(current)} — "
+                      f"set league in {args.config or DEFAULT_CONFIG_PATH} to choose")
             return 0
 
         if args.command == "watch":
@@ -122,8 +130,8 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"… waiting {seconds:.0f}s ({reason})", file=sys.stderr, flush=True)
 
             session = _ggg_session(cfg, announce)
-            trade = TradeClient(session, cache, cfg.league or league.value)
-            exchange = ExchangeClient(session, cache, cfg.league or league.value)
+            trade = TradeClient(session, cache, league.value)
+            exchange = ExchangeClient(session, cache, league.value)
             fills = scout.exchange_fills(league.short)
             rates = exchange_rates(exchange, rates, fills=fills)
         else:
@@ -245,8 +253,8 @@ def run_watch(args, cfg, cache, scout, league) -> int:
             print(watch_ui.waiting_on_limit(seconds, reason), flush=True)
 
         session = _ggg_session(cfg, announce)
-        trade = TradeClient(session, cache, cfg.league or league.value)
-        exchange = ExchangeClient(session, cache, cfg.league or league.value)
+        trade = TradeClient(session, cache, league.value)
+        exchange = ExchangeClient(session, cache, league.value)
         # The session starts on the snapshot the cache last held and asks
         # poe2scout for this hour's behind it, and every hour after; the
         # loop takes each answer between items and reprices the rates that
@@ -427,6 +435,27 @@ def _price_item(item, index, rates, mod_index, base_rules, unique_rules,
             search_down=search_down,
             **_identity_fields(item),
         )
+
+    # An item the exchange lists by name is a commodity, and the bulk book
+    # is its market: a plain Breachstone searched clean matched zero trade
+    # listings and was reported "above market — may be the good one",
+    # advice written for gear. The ids are one cached call (a week's TTL),
+    # so the name test costs nothing. Waystones stay out: their block above
+    # already chose the book, and a sale-cliff stone or a sixteen is
+    # searched to sell on purpose. A rolled magic or rare never matches —
+    # its baseType is the affixed line, and the exchange names plain units.
+    if (exchange is not None and category_for(item) != "map.waystone"
+            and index_key(item) in exchange.ids()):
+        bulk = price_by_exchange(index_key(item), exchange, rates.get("divine"),
+                                 fills=fills)
+        if bulk is not None:
+            return report.PricedItem(
+                name=display_name(item), item_class=item_class,
+                price_ex=bulk.price_ex, source="exchange", tag=None,
+                reason=verdict.reason, offers=bulk.offers, stock=bulk.stock,
+                ask_ex=bulk.ask_ex, bid_ex=bulk.bid_ex, quoted=bulk.quoted,
+                traded_ex=bulk.traded_ex, **_identity_fields(item),
+            )
 
     if wants_search(verdict, entry, item, force=getattr(cfg, "force", False)) \
             and trade is not None and not search_down:

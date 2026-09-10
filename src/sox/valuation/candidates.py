@@ -167,7 +167,13 @@ def score_rows(item: dict, index, base_rules) -> list[tuple[str, object, str]]:
 
     One row per mod with the archetype it serves, then a row per bonus other
     than coherence, which is reported on its own.
+
+    A gem has no rows: assess() never scores one, and its lines are its
+    effect, not mods — tallied as unmatched they closed the report with
+    "coherence none — the mods serve different builds" about a gem.
     """
+    if classify(item) is ItemClass.GEM:
+        return []
     mods = item_mods(item)
     entries = matched(mods, index)
     dominant, _ = dominant_archetype(entries)
@@ -238,13 +244,20 @@ def unsearched_rows(item: dict, index, notables,
     "widened away" — rung 0 searched it and the rung that priced dropped it.
     "unsearchable" — no filter exists for it: not in the allowlist, or
     value-less with no flag id, so no rung could ever ask for it.
+    "re-instillable" — an uncorrupted amulet's instill, which the buyer can
+    redo, so no rung asks for it on purpose (see redoable_instills).
     """
-    from sox.valuation.query import category_for, searched_item_texts
+    from sox.valuation.query import (
+        category_for,
+        redoable_instills,
+        searched_item_texts,
+    )
 
     # A waystone's mods are difficulty, searched through the tooltip totals
     # (see searchable_mods); six red rows of them would say the price rests
-    # on nothing, when it rests on the totals.
-    if category_for(item) == "map.waystone":
+    # on nothing, when it rests on the totals. A gem's lines are its effect,
+    # and it is searched by name and level: the same three red rows.
+    if category_for(item) == "map.waystone" or classify(item) is ItemClass.GEM:
         return []
 
     lit = set(searched_item_texts(item, index, notables, relax=relax))
@@ -253,8 +266,14 @@ def unsearched_rows(item: dict, index, notables,
     mods = (list(item.get("implicitMods") or [])
             + list(item.get("enchantMods") or [])
             + item_mods(item))
-    return [(text, "widened away" if text in rung0 else "unsearchable")
-            for text in mods if text not in lit]
+    redoable = redoable_instills(item)
+
+    def why(text: str) -> str:
+        if text in rung0:
+            return "widened away"
+        return "re-instillable" if text in redoable else "unsearchable"
+
+    return [(text, why(text)) for text in mods if text not in lit]
 
 
 def qualifies(item: dict, score: int) -> bool:

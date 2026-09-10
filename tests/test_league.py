@@ -169,3 +169,49 @@ def test_an_empty_cache_is_an_empty_snapshot(tmp_path):
     snap = scout.cached_fills("runes")
     assert not snap and snap.epoch is None
     assert calls == []
+
+
+# Live on 2026-09-08: the index flagged TWO softcore leagues current at once,
+# Forbidden Rites first. "The first softcore one" priced a Runes of Aldur
+# session in Forbidden Rites — a Lineage support with 1,030 listings in one
+# had none in the other, at a divine of 194 ex against 640.
+TWO_CURRENT = [
+    {"Value": "Forbidden Rites", "ShortName": "forbiddenrites", "IsCurrent": True,
+     "DivinePrice": 194.02, "BaseCurrencyText": "Exalted Orb"},
+    {"Value": "HC Forbidden Rites", "ShortName": "forbiddenriteshc", "IsCurrent": True,
+     "DivinePrice": 75.57, "BaseCurrencyText": "Exalted Orb"},
+    *LEAGUES,
+]
+
+
+def test_a_league_named_in_config_wins_over_the_current_one(tmp_path):
+    scout = build(TWO_CURRENT, tmp_path / "c.sqlite")
+    assert scout.current_league().value == "Forbidden Rites", "list order"
+    league = scout.league("Runes of Aldur")
+    assert (league.value, league.short) == ("Runes of Aldur", "runes")
+    assert league.divine_price_ex == 358.07
+
+
+def test_a_league_is_found_by_short_name_and_regardless_of_case(tmp_path):
+    scout = build(TWO_CURRENT, tmp_path / "c.sqlite")
+    assert scout.league("runes").value == "Runes of Aldur"
+    assert scout.league("runes of aldur").short == "runes"
+    assert scout.league("HC Runes of Aldur").short == "runeshc"
+
+
+def test_no_name_is_the_current_league_as_before(tmp_path):
+    scout = build(LEAGUES, tmp_path / "c.sqlite")
+    assert scout.league(None).value == "Runes of Aldur"
+    assert scout.league(None, hardcore=True).value == "HC Runes of Aldur"
+
+
+def test_an_unknown_league_names_the_ones_the_index_has(tmp_path):
+    scout = build(TWO_CURRENT, tmp_path / "c.sqlite")
+    with pytest.raises(RuntimeError, match="Forbidden Rites.*Runes of Aldur"):
+        scout.league("Settlers")
+
+
+def test_the_current_leagues_are_all_named_when_there_are_several(tmp_path):
+    scout = build(TWO_CURRENT, tmp_path / "c.sqlite")
+    assert scout.current_leagues() == ["Forbidden Rites", "Runes of Aldur"]
+    assert scout.current_leagues(hardcore=True) == ["HC Forbidden Rites", "HC Runes of Aldur"]

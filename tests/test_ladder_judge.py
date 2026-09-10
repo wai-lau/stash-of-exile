@@ -104,3 +104,42 @@ def test_movement_speed_is_generic_value_whoever_the_buyer_is():
     assert survival_class(movement, "es") == 1, "generic, not unrelated"
     assert survival_class(movement, "minion") == 1
     assert survival_class(rarity, "es") == 2, "rarity serves a buyer of its own"
+
+
+MINION_LEVELS = "explicit.stat_2162097452"
+MAX_ES = "explicit.stat_2482852589"
+
+
+def _amulet():
+    return itemtext.parse((Path(__file__).parent / "fixtures" / "items"
+                           / "MinionEsAmulet.txt").read_text())
+
+
+def test_a_defence_cluster_does_not_demote_the_build_mod():
+    """Armageddon Charm, live: two unlisted ES rolls — weight 0 — elected
+    "es" on an amulet, the +3 minion skills became unrelated and was the
+    first thing widened away, and the ES rolls were the last two standing.
+    A defence family names what the item IS, not who buys it: under one,
+    a build-defining mod is the only line that names a buyer, and the
+    defence rolls are the generic value every buyer pays for."""
+    item = _amulet()
+    for step in range(4):
+        assert MINION_LEVELS in _ids(item, step), f"rung {step}"
+    assert _ids(item, 4) == [MINION_LEVELS], "the last stat standing"
+    # The ES rolls are generic value: kept behind the build mod, ahead of
+    # the spell damage that serves nobody here.
+    assert MAX_ES in _ids(item, 2)
+
+
+def test_under_a_defence_family_the_build_mod_leads_and_the_rolls_are_generic():
+    from sox.valuation.mods import match_mod, survival_class
+
+    minion = match_mod("+3 to Level of all Minion Skills", INDEX)
+    es = match_mod("33% increased maximum Energy Shield", INDEX)
+    spell = match_mod("24% increased Spell Damage", INDEX)  # weight 2
+    assert survival_class(minion, "es") == 0
+    assert survival_class(es, "es") == 1
+    assert survival_class(spell, "es") == 2
+    # A real buyer is still a buyer: minion levels on an attack item are
+    # unrelated, as before.
+    assert survival_class(minion, "attack") == 2

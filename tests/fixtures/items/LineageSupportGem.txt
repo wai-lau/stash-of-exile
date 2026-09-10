@@ -1,0 +1,18 @@
+Item Class: Support Gems
+Rarity: Gem
+Styrn's Ferocity
+--------
+Support, Physical, Lineage
+Level: 1
+Quality: +7% (augmented)
+--------
+Requires: Level 65
+--------
+Supports Shield Skills that Hit enemies, causing those Hits to Crush their targets, additionally causing any Physical Damage Hits against those targets while Crushed to Break their Armour.
+--------
+Support
+--------
+Supported Skills Crush targets they Hit for 8 seconds
+Hits against targets Crushed by Supported Skills Break Armour equal to 10% of Physical damage dealt
+--------
+Place into a Skill Gem's Support Gem socket in the Skills Panel. Supported skills will gain the effects of this Support Gem.

@@ -26,6 +26,7 @@ from sox.valuation.allowlists import (
 )
 from sox.valuation.classify import ItemClass, Rarity, classify, rarity_of
 from sox.valuation.mods import (
+    DEFENCE_FAMILY,
     coherence_keys,
     match_mod,
     select_synergistic,
@@ -68,9 +69,10 @@ RELAX_STEPS = (ALL_STATS, 4, 3, 2, 1, 0)
 # includes every flat and percent modifier on the item, so the total is the
 # honest measure of the item and needs no stat filter beside it.
 #
-# damage, aps, crit and rune_sockets are deliberately absent: a weapon's
-# damage is dominated by its base and quality, so constraining it excludes
-# comparable items for no gain.
+# damage, aps and crit are deliberately absent: a weapon's damage is
+# dominated by its base and quality, so constraining it excludes comparable
+# items for no gain. rune_sockets is not in this table — it is not a
+# defence read off a property total — but it IS sent, from socket_count.
 # property -> (filter id, flat-mod pattern, percent-mod pattern)
 # The percent patterns must catch hybrid mods wherever the defence sits in the
 # list. "increased Evasion and Energy Shield" ends on Energy Shield, so an
@@ -131,6 +133,21 @@ def quality_percent(item: dict) -> int:
                 return int(str(values[0][0]).split()[0].strip("+").rstrip("%"))
             except (ValueError, IndexError):
                 return 0
+    return 0
+
+
+def socket_count(item: dict) -> int:
+    """How many rune sockets the item carries, from its "Sockets: S S" line.
+
+    Only the S sockets: a meta gem's "Sockets: G G G G" holds skill gems,
+    which the rune_sockets filter does not count.
+    """
+    for prop in item.get("properties") or []:
+        if clean_markup(prop.get("name", "")) != "Sockets":
+            continue
+        values = prop.get("values") or []
+        if values and values[0]:
+            return str(values[0][0]).split().count("S")
     return 0
 
 
@@ -232,6 +249,12 @@ ITEM_CLASS_CATEGORIES = {
     "one hand swords": "weapon.onesword", "two hand swords": "weapon.twosword",
     "one hand axes": "weapon.oneaxe", "two hand axes": "weapon.twoaxe",
     "jewels": "jewel",
+    # A cut gem. The exchange and the index price the UNCUT ones by level
+    # and had never seen a Lineage support: Styrn's Ferocity, an endgame-only
+    # drop, came back "no-category" while the trade filters carry a category
+    # per gem class. Verified against /api/trade2/data/filters.
+    "skill gems": "gem.activegem", "support gems": "gem.supportgem",
+    "meta gems": "gem.metagem",
     "waystones": "map.waystone", "tablet": "map.tablet",
     "relics": "sanctum.relic", "charms": "flask.charm",
     "life flasks": "flask.life", "mana flasks": "flask.mana",
@@ -512,6 +535,18 @@ def defence_seed(item: dict) -> dict[str, int]:
     return seed
 
 
+def redoable_instills(item: dict) -> set[str]:
+    """The "Allocates" lines the buyer could redo: an uncorrupted item's.
+
+    An instill is filed under the enchant group. Corruption closes the
+    socket, and then the instill is bought with the item.
+    """
+    if item.get("corrupted"):
+        return set()
+    return {text for text in item.get("enchantMods") or []
+            if text.startswith("Allocates ")}
+
+
 def searchable_mods(item: dict) -> list[str]:
     """Every mod that can go into a query, from every source.
 
@@ -529,8 +564,12 @@ def searchable_mods(item: dict) -> list[str]:
     they ask for a HARDER stone — "Monster Elemental Resistances ≥ 30" —
     which is the wrong direction. Tablets keep theirs: a tablet's mods are
     its reward lines.
+
+    A gem has none either. Its lines are its effect — "Supported Skills
+    Crush targets they Hit for 8 seconds" — and every copy at a level says
+    the same thing; no line of it is an affix a buyer filters on.
     """
-    if category_for(item) == "map.waystone":
+    if category_for(item) == "map.waystone" or classify(item) is ItemClass.GEM:
         return []
     return (
         list(item.get("explicitMods") or [])
@@ -1158,13 +1197,29 @@ def _build(
     if ilvl and rarity in (Rarity.NORMAL, Rarity.MAGIC):
         type_filters["ilvl"] = {"min": int(ilvl * scale)}
 
-    # Quality only on gems. Everywhere else currency takes an item to 20%, so
-    # pinning it excludes cheaper copies a buyer would happily quality up
-    # themselves; on a gem the quality IS part of what is being bought.
-    if classify(item) is ItemClass.GEM:
+    # Quality on a gem is part of what is being bought, at any value. On
+    # everything else a whetstone takes a listing to 20%, so up to the
+    # baseline the cheaper copy is still a comparable — but ABOVE it the
+    # quality cannot be bought, and the equipment filters file every defence
+    # normalised to 20% (QUALITY_BASELINE), so without this floor the extra
+    # quality — the whole of what an "Exceptional" prefix marks — is priced
+    # at exactly nothing.
+    is_gem = classify(item) is ItemClass.GEM
+    if is_gem:
         quality = _property(item, "Quality")
         if quality:
             type_filters["quality"] = {"min": quality}
+    elif (quality := quality_percent(item)) > QUALITY_BASELINE:
+        type_filters["quality"] = {"min": quality}
+
+    # A gem is one good at one level, and the level is what separates the
+    # copies. A floor, like everything else: a higher-level copy is at least
+    # as good. The misc group also carries the corruption pin, below.
+    misc: dict = {}
+    if is_gem:
+        level = _property(item, "Level")
+        if level:
+            misc["gem_level"] = {"min": level}
 
     # Requirements are a COST, not a benefit, so they take a max where every
     # other filter takes a min. An item demanding less than ours is strictly
@@ -1174,7 +1229,10 @@ def _build(
     # Bloodstone Amulet with Spirit and +1 minion skills was searched at
     # "level ≤ 36" and found nothing at four rungs — and a level the buyer
     # is past is not a cost anyone pays.
-    requirements = {
+    #
+    # Nor on a GEM at all: its requirements follow its level, so a cap would
+    # only exclude the higher-level copies the level floor lets in.
+    requirements = {} if is_gem else {
         key: {"max": value}
         for key, value in (item.get("requirements") or {}).items()
         if key != "lvl"
@@ -1187,6 +1245,14 @@ def _build(
     # are searched through the displayed total, so they appear in neither
     # list — and boots searched "as es" showed nothing that said why.
     equipment_lines: list[str] = []
+    # The DPS floor is the whole of a weapon's damage in one filter, and
+    # this is the only line the report has for it: "was the dps searched?"
+    # was asked of a spear whose searched list showed the socket and
+    # quality floors and stopped.
+    if "dps" in equipment:
+        feeders = [t for t in all_mods if any(p.search(t) for p in LOCAL_DAMAGE_MODS)]
+        equipment_lines.append(f"dps ≥ {equipment['dps']['min']}"
+                               + (f" from {', '.join(feeders)}" if feeders else ""))
     for prop_name, (filter_id, flat, percent) in DEFENCE_PROPERTIES.items():
         value = equipment_minimum(item, prop_name, flat, percent)
         if value:
@@ -1194,6 +1260,20 @@ def _build(
             feeders = [t for t in all_mods if flat.search(t) or percent.search(t)]
             equipment_lines.append(f"{prop_name.lower()} ≥ {value}"
                                    + (f" from {', '.join(feeders)}" if feeders else ""))
+
+    # The socket count is a floor like the defences: a listing with fewer
+    # sockets is a worse item wearing our numbers, whatever else it shows.
+    sockets = socket_count(item)
+    if sockets:
+        equipment["rune_sockets"] = {"min": sockets}
+        equipment_lines.append(f"rune sockets ≥ {sockets}")
+    # The level and quality floors are not equipment filters, but they are
+    # lines of the query all the same, and these are the only place the
+    # report states them.
+    if "gem_level" in misc:
+        equipment_lines.append(f"gem level ≥ {misc['gem_level']['min']}")
+    if "quality" in type_filters:
+        equipment_lines.append(f"quality ≥ {type_filters['quality']['min']}%")
 
     # Notables ARE the value of a Megalomaniac, so they outrank every mod and
     # are trimmed last. They still take part in the ladder: an exact pair is
@@ -1224,10 +1304,21 @@ def _build(
         covered.update(used)
 
     scored: list[tuple[int, str, object]] = []
+    instills = redoable_instills(item)
     for text in all_mods:
         if text in covered:
             continue
         if text.startswith("Allocates "):
+            # An uncorrupted amulet's instill is not the good: the buyer can
+            # instill their own, so it is neither scored nor searched. Kept
+            # in, it pinned "Allocates Warlord Leader" through every rung
+            # while the +3 minion skills and the ES were widened away, and
+            # the price was any rare amulet with that notable. Corruption
+            # closes the socket, and then the instill is bought with the
+            # item. A ROLLED notable — a Megalomaniac's — is identity and
+            # is never an enchant.
+            if text in instills:
+                continue
             # Through the annotation: the amulet says "Allocates The Soul
             # Meridian — Unscalable Value", and the tag is not part of the
             # notable's name. Left on, the lookup missed and the item's most
@@ -1329,11 +1420,24 @@ def _build(
     ranked += [({"id": e.stat_id, "value": {}}, [text])
                for _, text, e in flag_items]
 
+    # On-archetype totals lead the mods they cohere with. With NO cluster
+    # they are held back and merged in by rank below: a total had none, so
+    # two totals of weight-1 rolls (72% resistance, 12 intelligence) led an
+    # amulet's ladder ahead of its +3 minion skills, and rung 3 kept the
+    # two of them and dropped the mod.
+    cohering_totals: list[tuple[dict, list[str], int]] = []
     for pseudo_id, value, used in totals:
         labels = [e.text if (e := match_mod(t, index)) else t for t in used]
-        ranked.append(({"id": pseudo_id, "value": {"min": value}}, labels))
+        feeders = [e for t in used if (e := match_mod(t, index)) is not None]
+        weight = max((e.weight for e in feeders), default=0)
+        cohering_totals.append(({"id": pseudo_id, "value": {"min": value}}, labels, weight))
+    if order_key:
+        ranked += [(row, labels) for row, labels, _ in cohering_totals]
 
     cohering_rows: list[tuple[dict, list[str]]] = []
+    # (weight, desecrated, a total) per cohering row, for the merge below.
+    cohering_rank: list[tuple[int, bool, bool]] = []
+    desecrated_texts = set(item.get("desecratedMods") or [])
     generic_rows: list[tuple[dict, list[str]]] = []
     unrelated_rows: list[tuple[dict, list[str]]] = []
     buckets = (cohering_rows, generic_rows, unrelated_rows)
@@ -1394,7 +1498,22 @@ def _build(
             }, [entry.text])
         else:
             row = ({"id": ids[0], "value": {"min": minimum}}, [entry.text])
-        buckets[survival_class(entry, order_key or None)].append(row)
+        klass = survival_class(entry, order_key or None)
+        buckets[klass].append(row)
+        if klass == 0:
+            cohering_rank.append((entry.weight, text in desecrated_texts, False))
+
+    if not order_key:
+        # Rank alone decides: a total ranks as its heaviest feeder, ahead of
+        # a lone mod of the same weight — two rolls describe the item better
+        # than one — and behind a desecrated mod, which leads whatever the
+        # weights say. Totals arrive heaviest first and keep that order.
+        for row, labels, weight in cohering_totals:
+            at = next((i for i, (w, bone, total) in enumerate(cohering_rank)
+                       if not bone and (w < weight or (w == weight and not total))),
+                      len(cohering_rank))
+            cohering_rows.insert(at, (row, labels))
+            cohering_rank.insert(at, (weight, False, True))
 
     ranked += cohering_rows
     ranked += [({"id": e.stat_id, "value": {}}, [text])
@@ -1468,6 +1587,12 @@ def _build(
 
     group = dominant_archetype(matched(all_mods, index),
                                seed=defence_seed(item))[0] or ""
+    # A defence family is what the item is, not who buys it; when a
+    # build-defining mod leads the ladder under one, the search is for
+    # that buyer, and "as es" over a minion-first query named the wrong one.
+    if group in DEFENCE_FAMILY and chosen_entries \
+            and survival_class(chosen_entries[0], group) == 0:
+        group = coherence_keys(chosen_entries[0])[0]
     if notable_items:
         group = "notable"
     elif flag_items and not group and rarity_of(item) is Rarity.UNIQUE:
@@ -1505,10 +1630,10 @@ def _build(
     # as likely to have ruined the item as improved it — the dearer listings
     # are ones that survived it, not proof that ours did.
     if not item.get("corrupted") and not item.get("sanctified"):
-        query["query"]["filters"]["misc_filters"] = {"filters": {
-            "corrupted": {"option": "false"},
-            "sanctified": {"option": "false"},
-        }}
+        misc["corrupted"] = {"option": "false"}
+        misc["sanctified"] = {"option": "false"}
+    if misc:
+        query["query"]["filters"]["misc_filters"] = {"filters": misc}
     # Keyed on the item's RARITY, not on its pricing class. A unique Tablet,
     # Waystone or Relic classifies as ENDGAME — the class decides which
     # market prices it, and those have no index — so gating the name on
@@ -1530,6 +1655,12 @@ def _build(
         base = base_type(item)
         if base:
             query["query"]["type"] = base
+    # A gem is bought by NAME, and the clipboard's name line is it — not a
+    # base from the allowlist, which carries no gem. Without it the query
+    # describes a category: every support gem in the game, priced at the
+    # cheapest.
+    if is_gem and item.get("baseType"):
+        query["query"]["type"] = item["baseType"]
     return query, group, searched, shown
 
 

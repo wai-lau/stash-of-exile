@@ -64,6 +64,18 @@ copy an item in game (Ctrl+C) and it is priced here · Ctrl-D to stop
 <ins>total 4,125 ex (11.5 div)</ins>  ·  2 priced  ·  4 searches  ·  11/15 left (60s window)
 ────────────────────────────────────────────────────────────────</pre>
 
+## Config
+
+Optional, at `~/.config/sox/config.toml` (or `--config <path>`):
+
+| Key | Default | What it does |
+|---|---|---|
+| `league` | the index's current league | The league to price in, by full name or the index's short one (`"Runes of Aldur"`, `"runes"`). Set it when two leagues run at once: the index flags both current, and without a name sox takes whichever it lists first — the clipboard never says which league an item came from. `sox leagues` shows the choice and names the others. |
+| `hardcore` | `false` | Read the hardcore twin of the current league. Applies only when `league` is unset; a named league is taken as named. |
+| `status` | `"securable"` | Which listings a search reads: `securable` (instant buyout — the only prices anyone has committed to), `available`, `onlineleague`, `online`, `any`. |
+| `max_searches` | `6` | API searches per item, one per rung of the widening ladder. |
+| `cache_path` | `~/.local/share/sox/cache.sqlite` | Prices and API metadata. Never secrets. |
+
 ## What makes it different from an overlay
 
 Exiled Exchange 2 is the mature PoE2 price-check overlay and better at
@@ -93,13 +105,14 @@ session, so sox holds no credentials at all.
 
 | Item | How it is priced |
 |---|---|
-| Currency, runes, essences, omens, fragments, gems | the game's own Currency Exchange first — fills cannot be faked by bait listings, but must amount to a market: 5,000 ex and twenty units of the item — then the bulk trade book, read from sellers who are online in league, against both exalted and divine, the broader book answering |
+| Anything the exchange lists by name — currency, runes, essences, omens, fragments, breachstones, uncut gems | the game's own Currency Exchange first — fills cannot be faked by bait listings, but must amount to a market: 5,000 ex and twenty units of the item — then the bulk trade book, read from sellers who are online in league, against both exalted and divine, the broader book answering |
 | Most uniques | poe2scout index — free, no API call |
+| Cut gems (skill, support, meta) | the index when it names the gem; otherwise a trade search for that gem by name, floored at its level and quality. Its effect lines are never stat filters — a gem is one good at one level |
 | Rares, jewels | trade search for "the cheapest item at least as good as yours", every mod on the item in the first search, each compared at the floor of its roll's tier — a point under your roll is the same good |
-| Normal and magic bases | the same search, pinned to the base and floored at its item level |
+| Normal and magic bases | the same search, pinned to the base and floored at its item level. Every gear search also floors the rune socket count, and quality past the 20% a whetstone can reach |
 | Waystones | the tier's bulk exchange book — a stone's search caps at 10,000 matches, a commodity. A stone worth running (loot 70 up) is run, not sold, and not searched; one under that with a single total at its market cliff is searched to sell, on that total; a Tier 16 is always searched, its book being bait. What the market pays, measured: [docs/waystones.md](docs/waystones.md) |
-| Tablets, relics, charms | trade search; no index covers them |
-| Anything allocating a notable | searched by the exact notable — a Megalomaniac, or an amulet carrying an enhancement |
+| Tablets, relics, charms | trade search; no index covers them. A plain unit the exchange lists by name takes its bulk book instead — a rolled one is searched on its mods |
+| Anything allocating a notable | searched by the exact notable — a Megalomaniac's rolled notables, or a corrupted amulet's instill. An uncorrupted amulet's instill is never searched: the buyer can redo it, so it is not the good |
 
 The market row is a **ceiling**, not a comp: every listing returned is at
 least as good as your item on every constrained axis, so the cheapest one
@@ -115,7 +128,7 @@ because a single cheapest listing is as often a dump as a price.
 | `mod_allowlist.toml` | Weighted mods: weights, archetype tags, subjects. Every other mod in GGG's trade table is searched too, at no weight, from the live table |
 | `notables.toml` | Notable → stat id, for notable-granting jewels |
 | `skills.toml` | Granted skill → stat ids, for `Grants Skill: Level N X` |
-| `flag_mods.toml` | Value-less mod text → stat id, for mods with no roll to search at |
+| `flag_mods.toml` | Value-less mod text → stat id, for mods with no roll to search at — and what tells the parser a numberless line is a mod, not flavour text |
 | `item_bases.toml` | Every base name, for pinning what a normal, magic or unique item IS |
 | `base_allowlist.toml` | ilvl tiers, equipment slots, named crafting bases |
 | `unique_allowlist.toml` | Build-relevant uniques with escalation thresholds |

@@ -1,0 +1,7 @@
+Item Class: Breachstones
+Rarity: Normal
+Breachstone
+--------
+Contains the Twisted Domain of Xesht, We That Are One
+--------
+Take this item to a Realmgate in your Map Device to open portals to the Twisted Domain.

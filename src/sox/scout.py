@@ -150,14 +150,51 @@ class ScoutClient:
                 continue
             if is_hardcore(entry) != hardcore:
                 continue
-            return League(
-                value=entry["Value"],
-                short=entry["ShortName"],
-                divine_price_ex=float(entry.get("DivinePrice") or 0.0),
-                base_currency=entry.get("BaseCurrencyText", "Exalted Orb"),
-            )
+            return self._league_of(entry)
         wanted = "hardcore" if hardcore else "softcore"
         raise RuntimeError(f"no current {wanted} league reported by the index")
+
+    def current_leagues(self, hardcore: bool = False) -> list[str]:
+        """Every league the index flags current on one side, in its order.
+
+        One per side was the rule until 2026-09-08, when Forbidden Rites and
+        Runes of Aldur were both current at once — and the list order is
+        all that decides which one `current_league` returns.
+        """
+        return [entry["Value"] for entry in self._get("/Leagues")
+                if entry.get("IsCurrent") and is_hardcore(entry) == hardcore]
+
+    def league(self, name: str | None = None, hardcore: bool = False) -> League:
+        """The league to price in: the one named, else the current one.
+
+        Named by its full name or the index's short one, case aside. Because
+        "current" is no longer one league: on 2026-09-08 the index flagged
+        Forbidden Rites AND Runes of Aldur current, and "the first softcore
+        one" priced a Runes of Aldur session in Forbidden Rites — a Lineage
+        support with 1,030 listings in one had none in the other, at a
+        divine of 194 ex against 640. Nothing in the output looked wrong;
+        the clipboard carries no league. `hardcore` applies to the current
+        league only; a named one is taken as named.
+        """
+        if name is None:
+            return self.current_league(hardcore)
+        entries = self._get("/Leagues")
+        wanted = name.casefold()
+        for entry in entries:
+            if wanted in ((entry.get("Value") or "").casefold(),
+                          (entry.get("ShortName") or "").casefold()):
+                return self._league_of(entry)
+        known = ", ".join(entry["Value"] for entry in entries)
+        raise RuntimeError(f"no league named {name!r} in the index; it has: {known}")
+
+    @staticmethod
+    def _league_of(entry: dict) -> League:
+        return League(
+            value=entry["Value"],
+            short=entry["ShortName"],
+            divine_price_ex=float(entry.get("DivinePrice") or 0.0),
+            base_currency=entry.get("BaseCurrencyText", "Exalted Orb"),
+        )
 
     def prices(self, league: str) -> dict[str, IndexEntry]:
         """Every indexable item, keyed by display name.

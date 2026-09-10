@@ -24,11 +24,14 @@ flowchart TD
     desc -- yes --> fills
     desc -- escalated --> build[build query]
     book -- no book --> index["index price (poe2scout)"]
+    index -- "cut gem it never saw" --> build
     kind -- gear --> score[score the mods]
     score --> qual{"qualifies? or not indexed"}
     qual -- no --> junk["junk — no search"]
     qual -- yes --> build
-    kind -- "endgame · notable jewel" --> build
+    kind -- "endgame · notable jewel" --> listed{"exchange lists it by name?"}
+    listed -- yes --> fills
+    listed -- no --> build
     build --> search[search trade2]
     search --> m{"matches ≥ 1?"}
     m -- yes --> fetch["fetch cheapest 10 (up to 30 deep)"]
@@ -55,7 +58,13 @@ repeats the one above it costs none.
 The clipboard is the only input — **there is no PoE2 stash API**. The
 parser reads mods by kind (prefix, suffix, implicit, fractured,
 desecrated, rune, enchant, corruption enhancement), the property block,
-requirements, and flags like `Corrupted` and `Twice Corrupted`.
+requirements, and flags like `Corrupted` and `Twice Corrupted`. A line
+is a mod when it carries a number, the game's own kind marker
+(`(implicit)`, `(rune)`), or a value-less wording GGG's table lists;
+flavour text carries none, and is dropped — as is an applied
+microtransaction ("Has Skysliver Skin. You can reclaim this by
+shift-clicking this item."), which the verb rule would otherwise take
+for a stat.
 
 With *Advanced Item Descriptions* on, each mod carries its roll and range
 inline — `+24(20-30) to Dexterity`. That range drives roll quality, the
@@ -70,10 +79,21 @@ An index lookup is free; a search costs an API call against a shared rate
 limit. Anything the index cannot describe gets searched — and anything
 *not* searched is offered to the bulk exchange before the index is asked.
 
+One rule outranks the table: an item the exchange lists **by name** is a
+commodity, and the bulk book answers before any search is considered. A
+plain Breachstone searched clean matched zero trade listings — the venue
+was wrong, not the item — and was reported "above market — may be the
+good one", advice written for gear. The name test is free: the exchange's
+~780 ids are one cached call a week. A rolled magic or rare never
+matches, since its name line is the affixed wording, not the plain unit
+the exchange names. Waystones are the exception and keep their row below:
+their book-or-search choice is deliberate per stone.
+
 | Class | Route | Why |
 |---|---|---|
-| Currency, gems | exchange, then index | Fungible; one price describes every copy — and the exchange book is far deeper than the handful of listings the index counts. Stage 03. |
-| Endgame (ultimatums, tablets, logbooks…) | always search | No index covers them at all. |
+| Currency, uncut gems | exchange, then index | Fungible; one price describes every copy — and the exchange book is far deeper than the handful of listings the index counts. Stage 03. |
+| Cut gem (skill, support, meta) | index if it names the gem, else search by name | One good at one level. Searched as its name under its gem category (`gem.activegem` / `gem.supportgem` / `gem.metagem`), floored at gem level and quality; none of its effect lines is a stat filter, and its requirements are not capped — they follow the level. A Lineage support the index had never seen came back unpriced for want of a category. |
+| Endgame (ultimatums, tablets, logbooks…) | exchange if listed by name, else search | No index covers them at all. A plain unit the exchange names — a Breachstone — prices off its book; a rolled one is searched on its mods. |
 | Waystones | exchange; search to sell, or a sixteen | The tier's bulk book prices the commodity and the tooltip totals become a loot score. A stone worth running (70 up) is run, not sold, and is not searched; one under that with a single total at its market cliff looks good, is not, and is searched to sell. A sixteen is always searched — its book is bait. See stage 05, and [waystones.md](waystones.md) for what the market was measured to pay. |
 | Jewel allocating a notable | always search | Value is *which* notables; the index reports ~1 ex for all 25,000 Megalomaniacs. |
 | Unique | index unless escalated | See below. |
@@ -263,7 +283,8 @@ mature overlays leave to the player.
 |---|---|---|
 | Category, rarity | `exact` | Every rarity searches itself — a rare and a normal of the same base are different goods. |
 | Item level | `min` | **Only on a normal or magic base**, where the level is the good itself — and as a floor, since a higher level rolls everything a lower one can. Pinned exactly, a Bloodstone Amulet with Spirit and +1 minion skills found nothing at four rungs while every ilvl-40 copy was at least as good. A rare is bought on its mods and a unique on its roll, so neither carries the filter at all. |
-| Quality | `min` | **Gems only.** Currency takes anything else to 20%. |
+| Quality | `min` | Gems at any value — the quality is part of what is being bought. Everything else **only above 20%**: a whetstone takes any listing to 20, so under the baseline the cheaper copy is still a comparable, while past it the quality cannot be bought — and the equipment filters file every defence normalised to 20%, so without this floor the extra quality (what an "Exceptional" prefix marks) is priced at exactly nothing. |
+| Gem level | `min` | A gem is one good at one level, and the level is what separates the copies — a higher-level copy is at least as good. The gem is searched by its name line: the base allowlist carries no gem, and without the name the query is every support gem in the game. |
 | Requirements (str, dex, int) | `max` | A requirement is a cost. An item demanding less is easier to equip and *is* a comparable. **Never the level**: it follows the mods rather than the base — a Bloodstone Amulet with Spirit and +1 minion skills searched at "level ≤ 36" found nothing at four rungs — and a level the buyer is past is not a cost anyone pays. |
 | Defences (ar, ev, es, ward, block, spirit) | `min` | The displayed total, runes removed. On a rare, rebuilt at the mods' floor rolls; on a unique, kept at the actual roll — the roll is all that separates copies. |
 | DPS | `min` | Total only, **runes removed**, the same as the defences. Not pdps/edps: splitting it pins the damage source. |
@@ -274,7 +295,8 @@ mature overlays leave to the player.
 | A wording the item carries twice | `min` | An Iron Ring's implicit and its Flaring prefix are both "Adds # to # Physical Damage to Attacks". With no pseudo to total them — the trade table has none for damage — each is searched under its own group id at its own bound: the prefix at our roll, the implicit at its floor. |
 | Waystone | *search to sell* | A waystone worth running is not searched, and neither is one under every market cliff: a stone's search caps at 10,000 matches — a commodity — and the exchange carries that commodity by tier (Waystone (Tier 15) held 6,957 online units), so a search only ever spent a call to learn what the book already said. The price is the tier's bulk book. What separates one stone from another is its tooltip — since 0.5 every mod carries a fixed loot line and the tooltip sums them into item rarity, pack size, monster rarity, monster effectiveness — scored as loot: `1.0 × monster rarity + 1.0 × pack size + 0.5 × effectiveness + 0.5 × item rarity`, effectiveness exact from the game's glossary (1% more quantity per 2%), pack size a point of drops per point since it multiplies every pack, the rest judgement, banded under 50 reroll, 50 run it, 70 juice it, 90 chase, and the band is worn as a colour — grey, blue, yellow, orange, bold from yellow up. Scores are integers and the band is the integer's, or a 64.6 prints as 65 and bands as "run it". A `danger` line calls out the mods that kill the player, red, one per row — −max resistances, penetration, extra chaos, less recovery, the desecrated no-damage and Marked for Death — since the score says nothing about whether the map can be run. The merely risky tier (extra elemental, more monster damage, crit, speed, projectiles, curses, less cooldown recovery, flask charges, ground patches) is counted in a dim row, not shown: it is most of every stone. The search is for SELLING: a stone from 70 (juice it) is run by its owner, and a search would price what is not for sale; one under that whose single total sits at its market cliff — monster rarity 60, pack size 35, item rarity 80, effectiveness 50, drop chance 120, measured 2026-08-28 in [waystones.md](waystones.md) — looks good, is not, and is searched on tier and the totals that sell it as floors — the one total is what the market prices, and five floors at once matched nothing where item rarity 80 alone was 148 listings — the loot row saying which total sells it. A comparable at least as good on all five is what the book by tier cannot say; when nothing that good is listed, the fifteen's book is reported as the floor. A sixteen is searched whatever it scores and never priced off its book — one AFK account's 63 stones at 1 ex under a 99-ex search floor — so when nothing as good is listed its floor is one more search on the tier alone. |
 | Corrupted, sanctified | `= No` | Only when ours is neither. Once touched, the whole market is comparable again. |
-| Attacks/sec, crit, sockets | — | Traded off against damage rather than added to it. |
+| Rune sockets | `min` | A floor like the defences: a listing with fewer sockets is a worse item wearing our numbers, whatever else it shows. Counted from the "Sockets: S S" line — a meta gem's G sockets are not rune sockets. |
+| Attacks/sec, crit | — | Traded off against damage rather than added to it. |
 
 Anything covered by an equipment filter stops being a stat filter, or it
 is asked for twice. Stat ids are group-scoped: `implicit.`, `enchant.`
@@ -288,13 +310,21 @@ the tier asks what *worse* items are worth, which answers a different
 question and drags the price down. Widening drops whole filters instead,
 in a fixed survival order, front kept longest: *identity* (unique flags,
 and notables the item rolled — a Megalomaniac's cannot be changed), the
-*archetype* totals and mods the dominant buyer filters on, *anointed
-notables* (an anoint can be re-anointed, so it is a mod, not identity),
+*archetype* totals and mods the dominant buyer filters on, *a corrupted
+amulet's instill* (locked in, so it is bought with the item — but not
+identity; an uncorrupted amulet's instill can be redone by the buyer,
+and is not searched at any rung),
 *generic value* (defence totals and mods every buyer pays for — and
 movement speed, which every boots buyer filters on first), and
 *unrelated* last — a mod serving some other buyer, like attack damage on
 a minion ring, constrains the comparables while describing nobody who
-would buy this item, and is the first thing given up. Within a tier a
+would buy this item, and is the first thing given up. A defence family
+(es, armour, evasion) names what an item *is*, not who buys it: under
+one, a build-defining mod is the only line that names a buyer and leads,
+and the defence rolls are generic value — two unlisted ES rolls on an
+amulet had made its +3 minion skills "unrelated". With no cluster there
+is nobody to be unrelated to and rank alone decides, a total ranking as
+its heaviest feeder, ahead of a lone roll of the same weight. Within a tier a
 desecrated mod leads whatever the weights say — it was bone-crafted onto
 the item on purpose, the strongest buyer signal the item carries: on a
 minion ring the desecrated minion mod is what its 5-49 div comparables
@@ -447,16 +477,17 @@ the report object, but no output row renders it. The market row is
 complete without it, so nothing is wrong on screen; the number is simply
 doing no work.
 
-### A craft base is pinned to one item level
+### A craft base is floored at its item level
 
-**sharp edge.** On a normal or magic item `ilvl` takes a min *and* a max
-and survives every rung of the ladder, because an ilvl 79 base is a
-different product from an ilvl 82 one rather than a cheaper copy. The
-market for a single level can be thin. Rares and uniques carry no item
-level filter at all, which is what lets a genuinely comparable weapon a
-few levels lower be seen — a hand-built search for one mace once
-surfaced an ilvl-75 listing sox could not. Augmentable sockets are still
-not filtered.
+**sharp edge.** On a normal or magic item `ilvl` takes a min and
+survives every rung of the ladder, because the level is the good itself.
+Rares and uniques carry no item level filter at all, which is what lets
+a genuinely comparable weapon a few levels lower be seen — a hand-built
+search for one mace once surfaced an ilvl-75 listing sox could not.
+Rune sockets and over-baseline quality are floored the same way and
+survive every rung with it, so an item whose socket count or quality
+nothing listed can match ends its ladder unpriced rather than priced
+against bare copies.
 
 ### Advanced Item Descriptions must be on
 

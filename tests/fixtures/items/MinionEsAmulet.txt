@@ -1,0 +1,27 @@
+Item Class: Amulets
+Rarity: Rare
+Armageddon Charm
+Lapis Amulet
+--------
+Requires: Level 60
+--------
+Item Level: 81
+--------
+{ Enhancement }
+Allocates Warlord Leader — Unscalable Value
+--------
+{ Implicit Modifier — Attribute }
++15(10-15) to Intelligence
+--------
+{ Prefix Modifier "Seething" (Tier: 2) — Defences }
+33(31-35)% increased maximum Energy Shield
+{ Prefix Modifier "Scholar's" (Tier: 3) — Defences }
+20(18-22)% increased Global Armour, Evasion and Energy Shield
+{ Prefix Modifier "Mage's" (Tier: 4) — Caster, Damage }
+24(20-24)% increased Spell Damage
+{ Suffix Modifier "of the Overseer" (Tier: 1) — Minion, Gem }
++3 to Level of all Minion Skills
+{ Suffix Modifier "of Variegation" (Tier: 3) — Elemental, Fire, Cold, Lightning, Resistance }
++12(12-14)% to all Elemental Resistances
+{ Suffix Modifier "of the Lightning" (Tier: 2) — Elemental, Lightning, Resistance }
++38(36-40)% to Lightning Resistance

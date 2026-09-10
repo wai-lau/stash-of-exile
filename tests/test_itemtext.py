@@ -217,3 +217,51 @@ def test_value_less_waystone_mods_are_still_mods():
         "Players are periodically Cursed with Elemental Weakness",
         "Monsters are Armoured", "Monsters are Evasive",
     ]
+
+
+def test_a_value_less_line_with_a_marker_is_a_mod():
+    """Rage Dash, live: "Your speed is Unaffected by Slows while Sprinting
+    (implicit)" — no number, none of the verbs the flavour-text filter knew —
+    and the corrupted boots went to market with the implicit on neither the
+    searched list nor the unsearched one. The marker is the game's own word
+    that the line is a stat, whatever it says."""
+    item = parse(
+        "Item Class: Boots\nRarity: Rare\nRage Dash\nCryptic Leggings\n"
+        "--------\nArmour: 544 (augmented)\n--------\nItem Level: 82\n--------\n"
+        "Your speed is Unaffected by Slows while Sprinting (implicit)\n"
+        "--------\n+80 to Armour\n25% increased Movement Speed\n--------\nCorrupted\n"
+    )
+    assert item["implicitMods"] == ["Your speed is Unaffected by Slows while Sprinting"]
+    assert item["explicitMods"] == ["+80 to Armour", "25% increased Movement Speed"]
+    assert item["corrupted"]
+
+
+def test_a_value_less_wording_the_stats_table_lists_is_a_mod():
+    """Without advanced descriptions a suffix has no header and no marker.
+    A bare "Your speed is unaffected by Slows" is a wording GGG's table
+    lists, not flavour text, and stays a mod."""
+    item = parse(
+        "Item Class: Boots\nRarity: Rare\nRage Dash\nCryptic Leggings\n"
+        "--------\nItem Level: 82\n--------\n"
+        "+80 to Armour\nYour speed is unaffected by Slows\n"
+    )
+    assert item["explicitMods"] == ["+80 to Armour", "Your speed is unaffected by Slows"]
+
+
+def test_a_cosmetic_skin_line_is_not_a_mod():
+    """Dragon Edge, live: "Has Skysliver Skin. You can reclaim this by
+    shift-clicking this item." was an explicit mod, reported unsearchable.
+    It is a microtransaction, not a stat — the verb rule saw "has"."""
+    from sox.itemtext import _looks_like_mod, parse
+
+    skin = "Has Skysliver Skin. You can reclaim this by shift-clicking this item."
+    assert not _looks_like_mod(skin)
+    item = parse(
+        "Item Class: Spears\nRarity: Rare\nDragon Edge\nAkoyan Spear\n"
+        "--------\nItem Level: 80\n--------\n"
+        "{ Suffix Modifier \"of Skill\" (Tier: 3) — Attack, Speed }\n"
+        "24(20-24)% increased Attack Speed\n"
+        f"--------\n{skin}\n--------\nCorrupted\n"
+    )
+    assert item["explicitMods"] == ["24% increased Attack Speed"]
+    assert item["corrupted"] is True

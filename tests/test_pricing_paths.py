@@ -25,6 +25,12 @@ def load(name):
     return itemtext.parse((FIXTURES / f"{name}.txt").read_text())
 
 
+def _corrupted(name):
+    """The fixture with a Corrupted line, as the game prints one."""
+    text = (FIXTURES / f"{name}.txt").read_text().rstrip("\n")
+    return itemtext.parse(text + "\n--------\nCorrupted\n")
+
+
 def test_notables_use_the_enchant_group():
     """Verified live: explicit.* returns 0 results, enchant.* returns matches.
 
@@ -627,8 +633,11 @@ def test_a_uniques_defences_are_not_rebuilt_at_its_worst_roll():
     # The rune's 18% is still removed — its bonus is not the item's — and what
     # is left is filed at 20% quality, which is the unit the ev/es filters
     # compare in. This copy is +27%, so the filter de-rates it rather than
-    # inflating it: 1,294 rune-free Evasion is asked for as 1,222.
-    assert equipment == {"es": {"min": 373}, "ev": {"min": 1222}}
+    # inflating it: 1,294 rune-free Evasion is asked for as 1,222. The two
+    # rune sockets are floored beside the defences — a listing with fewer is
+    # a worse item wearing our numbers.
+    assert equipment == {"es": {"min": 373}, "ev": {"min": 1222},
+                         "rune_sockets": {"min": 2}}
 
 
 def test_a_hybrid_defence_mod_counts_for_every_defence_it_names():
@@ -648,14 +657,17 @@ def test_a_hybrid_defence_mod_counts_for_every_defence_it_names():
     assert hit("40% increased Armour Break duration") == []
 
 
-def test_quality_is_searched_on_gems_only():
-    """Currency takes any other item to 20%, so pinning quality excludes
-    cheaper copies a buyer would happily quality up themselves."""
+def test_quality_is_floored_only_above_the_whetstone_baseline():
+    """A whetstone takes any listing to 20%, so under the baseline the
+    cheaper copy is still a comparable and quality stays unfiltered. Above
+    it the quality cannot be bought — and the equipment filters file every
+    defence normalised to 20%, so without a floor the extra quality is
+    priced at exactly nothing. This Warden is +27% and asks for it."""
     warden = itemtext.parse(_warden_text())
     assert warden["properties"][0]["name"] == "Quality"
     types = build_query(warden, category_for(warden), MODS, NOTABLES)[
         "query"]["filters"]["type_filters"]["filters"]
-    assert "quality" not in types
+    assert types["quality"] == {"min": 27}
 
 
 def test_a_corruption_enhancement_is_an_enchant_not_an_explicit():
@@ -1187,11 +1199,34 @@ def test_unrelated_mods_drop_before_generic_value():
     assert len(ids) == 3
 
 
-def test_an_anointed_notable_drops_before_the_archetype_mods():
-    """An anoint can be re-anointed, so it is not identity the way a
-    Megalomaniac's rolled notables are: it rides behind the archetype mods
-    and widening gives it up before them."""
+def test_an_uncorrupted_amulets_instill_is_never_searched():
+    """The buyer can instill their own, so the notable is not the good.
+    Searched, it pinned "Allocates Warlord Leader" through every rung while
+    the amulet's +3 minion skills and its ES were widened away, and the
+    price was any rare amulet carrying that notable."""
     item = load("EnhancementAmulet")
+    assert not item["corrupted"]
+    for step in range(len(RELAX_STEPS)):
+        ids = _stat_ids(build_query(item, category_for(item), MODS, NOTABLES, relax=step))
+        assert NOTABLES["The Soul Meridian"] not in ids, f"rung {step}"
+    assert _stat_ids(build_query(item, category_for(item), MODS, NOTABLES)), "the mods are the search"
+
+
+def test_the_report_says_the_instill_can_be_redone():
+    item = load("EnhancementAmulet")
+    rows = dict(candidates.unsearched_rows(item, MODS, NOTABLES))
+    assert rows["Allocates The Soul Meridian — Unscalable Value"] == "re-instillable"
+    group, _ = explain_selection(item, MODS, NOTABLES)
+    assert group != "notable"
+
+
+def test_a_corrupted_amulets_instill_is_locked_in_and_searched():
+    """Corruption closes the socket: the instill cannot be redone, so it is
+    bought with the item. Not identity the way a Megalomaniac's rolled
+    notables are — it rides behind the archetype mods and widening gives
+    it up before them."""
+    item = _corrupted("EnhancementAmulet")
+    assert item["corrupted"]
     exact = _stat_ids(build_query(item, category_for(item), MODS, NOTABLES))
     assert NOTABLES["The Soul Meridian"] in exact
     deep = _stat_ids(build_query(item, category_for(item), MODS, NOTABLES, relax=3))
@@ -1355,7 +1390,9 @@ def test_a_notable_is_looked_up_without_the_games_tag():
 
     assert strip_annotation("The Soul Meridian — Unscalable Value") == "The Soul Meridian"
 
-    item = load("EnhancementAmulet")
+    # Corrupted, because an uncorrupted amulet's instill is never searched:
+    # the buyer can redo it.
+    item = _corrupted("EnhancementAmulet")
     group, stats = explain_selection(item, MODS, NOTABLES)
     assert group == "notable"
     assert "Allocates The Soul Meridian — Unscalable Value" in stats
@@ -1992,3 +2029,59 @@ def test_with_the_search_down_a_stone_keeps_its_loot_and_its_book(tmp_path):
     assert priced.source == "exchange" and priced.price_ex == 24.0
     assert priced.loot == (67, "run it")
     assert priced.search_down == 1700.0
+
+
+def test_an_exchange_listed_item_is_priced_off_its_book_not_the_search(tmp_path):
+    """A plain Breachstone searched clean matched zero listings and was
+    reported "above market — may be the good one", advice written for gear.
+    An item the exchange lists by name is a commodity: breachstones change
+    hands on the currency exchange, so the bulk book answers and the trade
+    search is never sent."""
+    import types
+
+    from sox.cache import Cache
+    from sox.cli import _price_item
+    from sox.ggg.exchange import Book, Offer
+
+    class NoSearch:
+        def search(self, query):
+            raise AssertionError("an exchange-listed item must not be searched")
+
+        fetch = search
+
+    class BulkBook:
+        def ids(self):
+            return {"Breachstone": "breachstone"}
+
+        def book(self, item_id, have="exalted"):
+            if item_id == "breachstone" and have == "exalted":
+                return Book([Offer(ratio=60.0, stock=300)], 900)
+            return Book([], 0)
+
+    item = load("Breachstone")
+    priced = _price_item(
+        item, {}, {"exalted": 1.0}, MODS, BASES, UNIQUES, NOTABLES,
+        NoSearch(), Cache(tmp_path / "c.sqlite"),
+        types.SimpleNamespace(status="any", max_searches=4, force=False),
+        exchange=BulkBook(),
+    )
+    assert priced.source == "exchange"
+    assert priced.price_ex == 60.0
+    assert priced.category == "map.breachstone"
+
+
+def test_with_no_cluster_a_total_ranks_as_its_heaviest_feeder():
+    """No cluster: rank alone decides — and a total had none, so it led
+    the ladder whatever fed it. On Armageddon Charm two totals of
+    weight-1 rolls (72% resistance, 12 intelligence) sat ahead of every
+    mod, and rung 3 kept the two of them and dropped +3 minion skills."""
+    item = load("EnhancementAmulet")
+    minion = "explicit.stat_2162097452"
+    for step in range(5):
+        assert minion in _stat_ids(build_query(item, category_for(item), MODS, NOTABLES, relax=step)), f"rung {step}"
+    two = _stat_ids(build_query(item, category_for(item), MODS, NOTABLES, relax=3))
+    assert "pseudo.pseudo_total_intelligence" not in two
+    # A total of two rolls still beats a single roll of the same weight.
+    four = _stat_ids(build_query(item, category_for(item), MODS, NOTABLES, relax=1))
+    assert "pseudo.pseudo_total_elemental_resistance" in four
+    assert "explicit.stat_803737631" not in four, "+195 accuracy, weight 1, single"

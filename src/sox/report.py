@@ -15,6 +15,7 @@ from sox.valuation.classify import (
     display_name,
     rarity_of,
 )
+from sox.valuation.query import quality_percent, socket_count
 
 # The market row is the answer; everything else on screen explains it.
 # The query the price rests on is blue; the mods it does not rest on are dim.
@@ -340,6 +341,11 @@ def render(item: dict, priced: PricedItem, rates: dict[str, float]) -> str:
     # grep, and a junk rare is never searched, so the search pin that names
     # the rarity never printed and nothing said the talisman was rare.
     rarity = rarity_of(item)
+    # Beside the item level, because they are the same kind of fact: what
+    # the physical object is before a mod is read — and on a craft base
+    # they are most of the price.
+    quality = quality_percent(item)
+    sockets = socket_count(item)
     lines = [
         title(item),
         "  type       "
@@ -349,7 +355,9 @@ def render(item: dict, priced: PricedItem, rates: dict[str, float]) -> str:
         + ("corrupted · " if item.get("corrupted") else "")
         + f"{priced.item_class_name or priced.item_class}"
         + (f" → {priced.category}" if priced.category else "")
-        + (f"   ilvl {item['ilvl']}" if item.get("ilvl") else ""),
+        + (f"   ilvl {item['ilvl']}" if item.get("ilvl") else "")
+        + (f"   quality +{quality}%" if quality else "")
+        + (f"   sockets {sockets}" if sockets else ""),
     ]
 
     if priced.searched_stats and priced.searched_group:

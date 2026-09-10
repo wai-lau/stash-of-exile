@@ -50,6 +50,9 @@ GENERIC_GROUPS = {"defence", "resistance", "life"}
 # "movement" alone it was classed unrelated on ES boots, outlived the junk
 # beside it only by weight, and would have gone before the resistances.
 GENERIC_VALUE = {"defence", "movement"}
+# The weight of a mod an item is bought FOR. Under a defence-family cluster
+# it is the only line that names a buyer.
+BUILD_DEFINING = 3
 
 
 def strip_annotation(text: str) -> str:
@@ -293,13 +296,28 @@ def survival_class(entry: ModEntry, dominant: str | None) -> int:
 
     With no dominant archetype there is nobody to be unrelated to, and rank
     alone decides.
+
+    A defence family (es, armour, evasion) names what the item IS, not who
+    buys it. Armageddon Charm, live: two unlisted ES rolls — weight 0 —
+    elected "es" on an amulet, the +3 minion skills became unrelated and
+    was the first thing widened away, and the two ES rolls were the last
+    standing. Under a defence cluster a build-defining mod is the only line
+    that names a buyer, so it leads; the defence rolls are the generic value
+    every buyer pays for; and the rest is unrelated as ever.
     """
     if dominant is None:
         return 0
-    keys = coherence_keys(entry)
+    keys = set(coherence_keys(entry))
+    if dominant in DEFENCE_FAMILY:
+        # Generic value is not a buyer either: movement speed is weight 3
+        # and every boots buyer pays for it.
+        generic = (GENERIC_VALUE | DEFENCE_FAMILY) & keys
+        if entry.weight >= BUILD_DEFINING and not generic:
+            return 0
+        return 1 if generic else 2
     if dominant in keys:
         return 0
-    return 1 if GENERIC_VALUE & set(keys) else 2
+    return 1 if GENERIC_VALUE & keys else 2
 
 
 def select_synergistic(
