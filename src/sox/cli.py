@@ -29,7 +29,6 @@ from sox.valuation.allowlists import load_bases, load_mods, load_notables, load_
 from sox.valuation.classify import ItemClass, classify, display_name
 from sox.valuation.exchange_pricer import exchange_rates, price_by_exchange
 from sox.valuation.index_pricer import index_key, index_price_for
-from sox.valuation.instill import instillation
 from sox.valuation.mods import build_index, explain_score, unlisted_mods
 from sox.valuation.rolls import (
     roll_percentiles,
@@ -416,7 +415,7 @@ def _price_item(item, index, rates, mod_index, base_rules, unique_rules,
             return report.PricedItem(
                 name=display_name(item), item_class=item_class, price_ex=None,
                 source="unpriced", tag="unpriced:no-book", reason=verdict.reason,
-                loot=loot_score(item), instill=instillation(item),
+                loot=loot_score(item),
                 search_down=search_down, **_identity_fields(item),
             )
         return report.PricedItem(
@@ -425,7 +424,7 @@ def _price_item(item, index, rates, mod_index, base_rules, unique_rules,
             reason=verdict.reason, offers=bulk.offers, stock=bulk.stock,
             ask_ex=bulk.ask_ex, bid_ex=bulk.bid_ex, quoted=bulk.quoted,
             traded_ex=bulk.traded_ex, loot=loot_score(item),
-            instill=instillation(item), search_down=search_down,
+            search_down=search_down,
             **_identity_fields(item),
         )
 
@@ -467,7 +466,7 @@ def _price_item(item, index, rates, mod_index, base_rules, unique_rules,
                                 confidence=floor.confidence, skewed=floor.skewed,
                                 searches_used=result.searches_used + floor.searches_used,
                                 from_cache=floor.from_cache,
-                                loot=loot, sale=selling, instill=instillation(item),
+                                loot=loot, sale=selling,
                                 map_stats=tuple(waystone_stat_texts(item, category, only=())),
                                 **_identity_fields(item),
                             )
@@ -482,7 +481,7 @@ def _price_item(item, index, rates, mod_index, base_rules, unique_rules,
                                 offers=bulk.offers, stock=bulk.stock,
                                 ask_ex=bulk.ask_ex, bid_ex=bulk.bid_ex,
                                 quoted=bulk.quoted, traded_ex=bulk.traded_ex,
-                                loot=loot, sale=selling, instill=instillation(item),
+                                loot=loot, sale=selling,
                                 map_stats=tuple(waystone_stat_texts(item, category, only=sale or None)),
                                 **_identity_fields(item),
                             )
@@ -506,7 +505,7 @@ def _price_item(item, index, rates, mod_index, base_rules, unique_rules,
                             offers=bulk.offers, stock=bulk.stock,
                             ask_ex=bulk.ask_ex, bid_ex=bulk.bid_ex,
                             quoted=bulk.quoted, traded_ex=bulk.traded_ex,
-                            loot=loot, instill=instillation(item),
+                            loot=loot,
                         )
                 # Explain the rung that actually produced the price, not rung 0.
                 group, stats = explain_selection(item, mod_index, notables,
@@ -531,7 +530,7 @@ def _price_item(item, index, rates, mod_index, base_rules, unique_rules,
                     unsearched=tuple(candidates.unsearched_rows(
                         item, mod_index, notables, relax=result.relax_used)),
                     map_stats=tuple(waystone_stat_texts(item, category, only=sale or None)),
-                    loot=loot, instill=instillation(item),
+                    loot=loot,
                 )
 
     # The exchange answers first: the game's own fills when the item traded

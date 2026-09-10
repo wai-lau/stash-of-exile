@@ -115,7 +115,6 @@ class PricedItem:
     map_stats: tuple[str, ...] = ()        # waystone minimums the search sent
     loot: tuple[float, str] | None = None  # waystone loot score and verdict
     sale: tuple[str, ...] = ()             # waystone: the totals that sell it
-    instill: object | None = None          # waystone Instillation path
     search_down: float = 0.0               # seconds of search lockout, if any
     item_class_name: str = ""            # the game's own label, e.g. "Quarterstaves"
     category: str | None = None            # the trade category searched
@@ -345,8 +344,8 @@ def render(item: dict, priced: PricedItem, rates: dict[str, float]) -> str:
         title(item),
         "  type       "
         + (f"{rarity.value} · " if rarity else "")
-        # The instill line refuses a corrupted stone off this flag; the row
-        # shows where it came from — the small red word at the tooltip's foot.
+        # The row shows where the corrupted flag came from — the small red
+        # word at the tooltip's foot.
         + ("corrupted · " if item.get("corrupted") else "")
         + f"{priced.item_class_name or priced.item_class}"
         + (f" → {priced.category}" if priced.category else "")
@@ -380,18 +379,6 @@ def render(item: dict, priced: PricedItem, rates: dict[str, float]) -> str:
         if priced.sale:
             line += "  ·  sell — " + ", ".join(priced.sale)
         lines.append(line)
-    if priced.instill:
-        # The emotion to instill, and the score and band one of it buys.
-        path = priced.instill
-        if path.blocked:
-            lines.append("  instill    " + {
-                "corrupted": "corrupted — cannot be instilled",
-                "instilled": "already instilled",
-            }.get(path.blocked, path.blocked))
-        else:
-            colour = LOOT_COLOURS.get(path.verdict, "")
-            lines.append(f"  instill    {path.emotion} → {colour}{path.score}{RESET}"
-                         f"  ·  {path.delirious}% delirious")
     if priced.loot:
         # The mods that kill the player, red and one per row: the score
         # says nothing about whether the map can be run, and nothing else

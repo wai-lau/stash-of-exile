@@ -65,25 +65,20 @@ lower; the danger line says so.
    Two omens (rarity and effectiveness off) leaves a Monster Rarity +
    Pack Size pool — bigger, more misses. Chaotic Monsters excludes
    Monster Rarity and is for someone else.
-3. **Instill.** Up to three Distilled Emotions at the Delirium bench; a
-   corrupted stone takes none, and an instilled map drops no emotions —
-   farm those elsewhere. By the loot weights the order is Paranoia (+15%
-   rare monsters, 12% Delirious) over Guilt (+8% pack size), Ire (+20%
-   magic monsters) and Greed (+8% item rarity); three Paranoia is +45
-   Monster Rarity at 36% Delirious. Fear (rares have a 25% chance of an
-   extra modifier) is loot the tooltip does not show; Envy (+30%
-   waystones) is sustain. SoX names the best one on the report
-   (`instill.py`).
-4. **Vaal**, optional, four outcomes at a quarter each: tier ±1 with the
+3. **Vaal**, optional, four outcomes at a quarter each: tier ±1 with the
    modifiers rerolled — the only route to 16; lock prefixes or suffixes
    and reforge the other side, which undoes the omen work on that side;
    rare-only extra modifiers up to five prefixes and five suffixes — the
-   best stones that exist; nothing. Instill first: a corrupted stone
-   cannot be instilled, and an instillation survives corruption on
-   amulets (waystones unverified).
-5. **Desecrated Abyss modifiers** (Preserved Vertebrae + Well of Souls)
+   best stones that exist; nothing.
+4. **Desecrated Abyss modifiers** (Preserved Vertebrae + Well of Souls)
    would add a prefix like "Area is overrun by the Abyssal"; the
    vertebrae are drop-disabled since 0.5.3. Ignore until they return.
+
+Not on the list: instilling. 0.4.0 removed it — "Waystones can no longer
+be instilled using Liquid Emotions" — and the third-party guides that still
+describe it, some dated 0.5.4, are stale. Liquid Emotions instil amulets at
+The Withered Willow and craft jewels; a map's Delirium is its Mirror, the
+atlas tree and Grand Mirrors.
 
 Outside the stone, the atlas tree and precursor tablets multiply with it
 and matter more; a stone is the last 20–30% of a map's return.

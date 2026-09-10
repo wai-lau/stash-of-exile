@@ -426,32 +426,6 @@ def test_the_loot_bands_are_colours():
         assert f"  loot       {colour}25\033[0m" in render(ITEM, priced, RATES)
 
 
-def test_a_waystone_prints_the_emotion_to_instill():
-    from sox.valuation.instill import Instillation
-
-    priced = PricedItem(
-        name="Ghost Expedition", item_class=ItemClass.ENDGAME, price_ex=6.0,
-        source="exchange", tag="waystone", offers=33, stock=3380, ask_ex=6.0,
-        loot=(55, "run it"),
-        instill=Instillation(emotion="Paranoia", delirious=12, blocked=None,
-                             score=70, verdict="juice it"),
-    )
-    text = render(ITEM, priced, RATES)
-    assert "  instill    Paranoia → \033[1;33m70\033[0m  ·  12% delirious" in text
-
-
-def test_a_corrupted_waystone_says_it_cannot_be_instilled():
-    from sox.valuation.instill import Instillation
-
-    priced = PricedItem(
-        name="Ghost Expedition", item_class=ItemClass.ENDGAME, price_ex=6.0,
-        source="exchange", tag="waystone", loot=(55, "run it"),
-        instill=Instillation(emotion=None, delirious=0, blocked="corrupted",
-                             score=None, verdict=None),
-    )
-    assert "  instill    corrupted — cannot be instilled" in render(ITEM, priced, RATES)
-
-
 def test_a_stone_priced_off_the_book_as_a_floor_says_so():
     priced = PricedItem(
         name="Blasted Control", item_class=ItemClass.ENDGAME, price_ex=24.0,
@@ -516,8 +490,7 @@ def test_risky_mods_alone_are_a_count():
 
 
 def test_the_type_row_says_corrupted():
-    """The instill line says "corrupted — cannot be instilled" off the same
-    flag; the type row shows where it came from."""
+    """The small red word at the tooltip's foot, on the type row."""
     priced = PricedItem(
         name="Doom Shield", item_class=ItemClass.GEAR, price_ex=12.5,
         source="trade", tag="exact", listings=9, median_ex=12.5, p25_ex=12.5,

@@ -1706,7 +1706,6 @@ def test_a_waystone_worth_juicing_is_searched_on_its_totals(tmp_path):
     assert trade.queries[0]["query"]["filters"]["map_filters"]["filters"]["map_rare_monsters"] == {"min": 32}
     assert "monster rarity 32%+" in priced.map_stats
     assert priced.loot == (83, "juice it")
-    assert priced.instill is not None and priced.instill.blocked == "corrupted"
 
 
 def test_a_stone_that_looks_good_but_is_not_is_searched_to_sell(tmp_path):
