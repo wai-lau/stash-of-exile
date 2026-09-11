@@ -1,0 +1,24 @@
+Item Class: Rings
+Rarity: Rare
+Woe Nail
+Ruby Ring
+--------
+Requires: Level 60
+--------
+Item Level: 80
+--------
+{ Implicit Modifier }
++22(20-30)% to Fire Resistance (implicit)
+--------
+{ Prefix Modifier "Mazarine" (Tier: 3) }
++161(150-179) to maximum Mana
+{ Prefix Modifier "Warlord's" (Tier: 3) }
+Minions deal 23(20-25)% increased Damage
+{ Prefix Modifier "Flaming" (Tier: 4) }
+30(26-33)% increased Fire Damage
+{ Suffix Modifier "of the Bear" (Tier: 4) }
++29(25-29) to Strength
+{ Suffix Modifier "of the Kiln" (Tier: 2) }
+Minions have +25(23-25)% to all Elemental Resistances
+{ Suffix Modifier "of Celerity" (Tier: 4) }
+Minions have 8(6-8)% increased Attack and Cast Speed

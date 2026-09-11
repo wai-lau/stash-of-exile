@@ -445,23 +445,29 @@ def filter_value(entry_text: str, values: list[float]) -> float:
 #
 # "+18% to all Elemental Resistances" adds 18 to each of the three, so it
 # counts three times toward the elemental total.
+#
+# Anchored on the roll: a total is the item's OWN lines, and those open
+# with the number. A line that opens with its subject is that subject's —
+# "Minions have +25% to all Elemental Resistances" was summed three times
+# into a Ruby Ring's elemental total, 89 with the implicit, and the ring
+# was priced as an 89-resistance minion ring at 40 divine.
 PSEUDO_TOTALS = [
-    ("pseudo.pseudo_total_life", [(re.compile(r"to maximum Life$", re.I), 1)]),
-    ("pseudo.pseudo_total_mana", [(re.compile(r"to maximum Mana$", re.I), 1)]),
+    ("pseudo.pseudo_total_life", [(re.compile(r"^[+-]?\d+ to maximum Life$", re.I), 1)]),
+    ("pseudo.pseudo_total_mana", [(re.compile(r"^[+-]?\d+ to maximum Mana$", re.I), 1)]),
     ("pseudo.pseudo_total_elemental_resistance",
-     [(re.compile(r"to (Fire|Cold|Lightning) Resistance$", re.I), 1),
-      (re.compile(r"to all Elemental Resistances$", re.I), 3)]),
+     [(re.compile(r"^[+-]?\d+% to (Fire|Cold|Lightning) Resistance$", re.I), 1),
+      (re.compile(r"^[+-]?\d+% to all Elemental Resistances$", re.I), 3)]),
     ("pseudo.pseudo_total_chaos_resistance",
-     [(re.compile(r"to Chaos Resistance$", re.I), 1)]),
+     [(re.compile(r"^[+-]?\d+% to Chaos Resistance$", re.I), 1)]),
     ("pseudo.pseudo_total_strength",
-     [(re.compile(r"to Strength$", re.I), 1),
-      (re.compile(r"to all Attributes$", re.I), 1)]),
+     [(re.compile(r"^[+-]?\d+ to Strength$", re.I), 1),
+      (re.compile(r"^[+-]?\d+ to all Attributes$", re.I), 1)]),
     ("pseudo.pseudo_total_dexterity",
-     [(re.compile(r"to Dexterity$", re.I), 1),
-      (re.compile(r"to all Attributes$", re.I), 1)]),
+     [(re.compile(r"^[+-]?\d+ to Dexterity$", re.I), 1),
+      (re.compile(r"^[+-]?\d+ to all Attributes$", re.I), 1)]),
     ("pseudo.pseudo_total_intelligence",
-     [(re.compile(r"to Intelligence$", re.I), 1),
-      (re.compile(r"to all Attributes$", re.I), 1)]),
+     [(re.compile(r"^[+-]?\d+ to Intelligence$", re.I), 1),
+      (re.compile(r"^[+-]?\d+ to all Attributes$", re.I), 1)]),
 ]
 
 

@@ -2117,6 +2117,22 @@ def test_an_exchange_listed_item_is_priced_off_its_book_not_the_search(tmp_path)
     assert priced.category == "map.breachstone"
 
 
+def test_a_minions_resistance_is_not_the_players_total():
+    """Woe Nail, live: "Minions have +25% to all Elemental Resistances" was
+    summed three times into the ring's elemental total — 89 with the Ruby
+    Ring's 20 — and the ring was priced as a 89-resistance minion ring at
+    40 divine. A total is the item's own rolls, the lines that open with
+    the number; a line that opens with its subject is that subject's."""
+    from sox.valuation.query import pseudo_totals
+
+    item = load("MinionResRing")
+    totals = {pid: (value, used) for pid, value, used in pseudo_totals(item, MODS)}
+    assert totals["pseudo.pseudo_total_elemental_resistance"] == (20, ["+22% to Fire Resistance"])
+    # The minion line is still searched, as the minion mod it is.
+    ids = _stat_ids(build_query(item, category_for(item), MODS, NOTABLES, relax=0))
+    assert "explicit.stat_1423639565" in ids
+
+
 def test_with_no_cluster_a_total_of_three_rolls_outranks_a_lone_heavier_mod():
     """Onslaught Bond, live: a corrupted belt with 120 life, 109 total
     resistance over four lines, and a weight-2 minion mod the corruption
