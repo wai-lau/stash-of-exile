@@ -95,6 +95,7 @@ class PricedItem:
     confidence: str = "firm"
     skewed: bool = False
     relax_used: int = 0
+    rungs: tuple[tuple[int, int, tuple[float, ...]], ...] = ()   # (stats, matches, prices) above the price
     score: int = 0
     breakdown: tuple[tuple[str, object], ...] = ()
     coherence_group: str | None = None
@@ -259,6 +260,16 @@ def _price_lines(priced: PricedItem, rates: dict[str, float]) -> list[str]:
         if priced.relax_used:
             out.append("             found only after widening, so these comparables "
                          "are weaker than your item — read the price as a floor")
+        # The rungs above the price, each too thin to price on and each an
+        # answer the firm rung cannot give: what the buyer of THIS item sees.
+        # One belt at 35 divine is a result; so is nothing at all.
+        for i, (asked, matches, prices) in enumerate(priced.rungs):
+            label = f"all {asked} stats" if i == 0 else f"{asked} stats"
+            found = f"{matches} listing" + ("" if matches == 1 else "s")
+            if prices:
+                found += " — " + ", ".join(fmt_row(list(prices), rates))
+            out.append(("  tighter    " if i == 0 else "             ")
+                       + f"{label:<14}{found}")
         # Last, with the other caveats: the numbers are the answer, and this
         # says how to read them. Live, a ring whose comparables ran 1 / 20 /
         # 45 ex was reported as a 1 ex item, and four items priced that way

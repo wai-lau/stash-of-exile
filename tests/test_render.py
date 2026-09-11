@@ -238,6 +238,32 @@ def test_a_dump_listing_is_marked_in_the_row_it_sits_in():
     assert "45x" in text.replace("×", "x"), "say how far under it sits"
 
 
+def test_the_rungs_tighter_than_the_price_are_shown_with_their_listings():
+    """The price is the firm rung's; the rungs above it, too thin to price
+    on, are what the buyer of THIS item would see — one belt at 35 divine
+    is a result, and so is nothing at all."""
+    priced = PricedItem(
+        name="Eagle Scarab", item_class=ItemClass.GEAR, price_ex=1.0,
+        source="trade", tag="relaxed:3", listings=10, matches=124,
+        median_ex=4.5, p25_ex=2.0, relax_used=3,
+        rungs=((7, 0, ()), (5, 1, (3406.0,)), (4, 3, (12.0, 15.0, 40.0))),
+    )
+    text = render(ITEM, priced, RATES)
+    lines = text.splitlines()
+    assert "  tighter    all 7 stats   0 listings" in lines
+    assert "             5 stats       1 listing — 10 div" in lines
+    assert "             4 stats       3 listings — 12 ex, 15 ex, 40 ex" in lines
+    assert text.index("  market ") < text.index("  tighter ")
+
+
+def test_an_exact_price_has_no_tighter_rungs_to_show():
+    priced = PricedItem(
+        name="Eagle Scarab", item_class=ItemClass.GEAR, price_ex=1.0,
+        source="trade", tag="exact", listings=10, matches=124,
+    )
+    assert "tighter" not in render(ITEM, priced, RATES)
+
+
 def test_the_dump_note_comes_after_the_market_row():
     """Above the row it separated the reader from the prices; the numbers are
     the answer and the note is how to read them."""

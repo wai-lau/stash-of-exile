@@ -1042,6 +1042,53 @@ def test_a_waystone_is_priced_off_its_tiers_bulk_book_without_a_search(tmp_path)
     assert priced.category == "map.waystone"
 
 
+def test_the_rungs_walked_before_the_price_are_kept_with_their_listings(tmp_path):
+    """A rung too thin to price on is still an answer: Onslaught Bond's
+    rung 2 found ONE belt, at 35 divine, and the report never said so —
+    the ladder widened past it to 3,087 belts at 1 ex and threw it away.
+    Every rung walked before the winner comes back with how many stats
+    it asked for, how many listings matched, and their prices."""
+    import types
+
+    from sox.cache import Cache
+    from sox.cli import _price_item
+    from sox.ggg.trade import Listing
+
+    class Ladder:
+        def __init__(self):
+            self.stats: list[int] = []
+
+        def search(self, query):
+            self.stats.append(sum(len(g["filters"]) for g in query["query"]["stats"]))
+            k = len(self.stats)
+            if k == 1:
+                return "q1", [], 0
+            if k == 2:
+                return "q2", ["h1"], 1
+            return "q3", [f"h{i}" for i in range(12)], 12
+
+        def fetch(self, query_id, hashes):
+            if query_id == "q2":
+                return [Listing(amount=3406.0, currency="exalted", account="a")]
+            return [Listing(amount=2.0, currency="exalted", account="a")
+                    for _ in hashes]
+
+    class EmptyExchange:
+        def ids(self):
+            return {}
+
+    trade = Ladder()
+    priced = _price_item(
+        load("TriResMinionBelt"), {}, {"exalted": 1.0}, MODS, BASES, UNIQUES, NOTABLES,
+        trade, Cache(tmp_path / "c.sqlite"),
+        types.SimpleNamespace(status="any", max_searches=4, force=False),
+        exchange=EmptyExchange(),
+    )
+    assert priced.source == "trade" and priced.price_ex == 2.0
+    assert trade.stats[0] > trade.stats[1] > trade.stats[2], "each rung asks for less"
+    assert priced.rungs == ((trade.stats[0], 0, ()), (trade.stats[1], 1, (3406.0,)))
+
+
 def test_a_capped_search_with_no_book_keeps_the_sample_and_its_note(tmp_path):
     """Gear has no bulk book, so a capped gear search keeps the trade answer
     — the render already brands it a sample."""

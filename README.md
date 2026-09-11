@@ -117,7 +117,7 @@ session, so sox holds no credentials at all.
 The market row is a **ceiling**, not a comp: every listing returned is at
 least as good as your item on every constrained axis, so the cheapest one
 bounds what you can ask. The lower quartile and the median come with it,
-because a single cheapest listing is as often a dump as a price.
+because a single cheapest listing is as often a dump as a price. The rungs the ladder widened past print under it as `tighter` — one listing at 35 divine, or none at all, is an answer the priced rung cannot give.
 
 ## Data files
 

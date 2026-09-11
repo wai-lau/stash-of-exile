@@ -45,6 +45,14 @@ class TradeResult:
     p25_ex: float | None = None   # lower quartile; the ask is based on this
     skewed: bool = False          # low is far below the body of the market
     from_cache: bool = False      # replayed, so it cost nothing this time
+    stats: int = 0                # how many stat filters this rung asked for
+    prices: tuple[float, ...] = ()   # the cheapest listings fetched, in exalted
+    # The rungs walked before this one — (stats asked, matches, prices) —
+    # each too thin to price on, and each an answer about THIS item that
+    # the price below does not give. Live, a belt's rung 2 found one
+    # listing at 35 divine and the report priced it off 3,087 at 1 ex
+    # without a word about the one.
+    rungs: tuple[tuple[int, int, tuple[float, ...]], ...] = ()
 
 
 def _confidence(count: int) -> str:
@@ -86,6 +94,8 @@ def price_by_search(
 ) -> TradeResult:
     searches = 0
     best: TradeResult | None = None
+    best_at: int | None = None     # best's index in walked, when it is thin
+    walked: list[tuple[int, int, tuple[float, ...]]] = []
     seen: set[str] = set()
 
     # The budget is spent on SEARCHES, not on rungs. A rung answered from the
@@ -111,24 +121,30 @@ def price_by_search(
         # it, live: a spear that had relaxed to the last rung paid four
         # searches to arrive back at the answer already on disk, and then
         # reported the whole replay as costing nothing.
+        asked = sum(len(group["filters"]) for group in query["query"]["stats"])
         cached = cache.get("trade_price", key)
         if cached is not None:
             if cached.get("empty"):
                 # Searched before and it answered nothing. Widen, as the first
                 # walk did — re-asking cannot produce a different rung.
+                walked.append((asked, 0, ()))
                 continue
-            result = TradeResult(**{**cached, "from_cache": True})
-            if best is None:
-                best = result
+            result = TradeResult(**{**cached, "from_cache": True,
+                                    "prices": tuple(cached.get("prices", ())),
+                                    "rungs": ()})
             if result.confidence == "firm":
-                best = result
+                best, best_at = result, None
                 break
+            if best is None:
+                best, best_at = result, len(walked)
+            walked.append((result.stats or asked, result.matches, result.prices))
             continue
 
         query_id, hashes, matches = trade.search(query)
         searches += 1
         if matches < min_results:
             cache.put("trade_price", key, {"empty": True}, ttl=TTL["trade_price"])
+            walked.append((asked, matches, ()))
             continue
 
         # A listing can clear our defence floor purely on its socketed runes,
@@ -155,6 +171,7 @@ def price_by_search(
         prices = [p for p in (l.to_exalted(rates) for l in listings) if p is not None]
         if not prices:
             cache.put("trade_price", key, {"empty": True}, ttl=TTL["trade_price"])
+            walked.append((asked, matches, ()))
             continue
 
         cheapest = min(prices)
@@ -179,19 +196,25 @@ def price_by_search(
             confidence=_confidence(matches),
             relax_used=step,
             skewed=skewed,
+            stats=asked,
+            prices=tuple(prices[:FETCH_LIMIT]),
         )
         cache.put("trade_price", key, result.__dict__, ttl=TTL["trade_price"])
         # Keep the first usable answer, but keep relaxing while the sample is
         # too small to trust — a wider search finds the ordinary listings that
         # actually set the price.
-        if best is None:
-            best = result
         if result.confidence == "firm":
-            best = result
+            best, best_at = result, None
             break
+        if best is None:
+            best, best_at = result, len(walked)
+        walked.append((asked, matches, result.prices))
 
     if best is None:
-        return TradeResult(None, None, None, "unpriced:above-market", 0, searches)
+        return TradeResult(None, None, None, "unpriced:above-market", 0, searches,
+                           rungs=tuple(walked))
 
-    # What this run actually spent, which on a full replay is nothing.
-    return TradeResult(**{**best.__dict__, "searches_used": searches})
+    # What this run actually spent, which on a full replay is nothing — and
+    # the rungs above the answer, the thin one that IS the answer aside.
+    rungs = tuple(entry for i, entry in enumerate(walked) if i != best_at)
+    return TradeResult(**{**best.__dict__, "searches_used": searches, "rungs": rungs})

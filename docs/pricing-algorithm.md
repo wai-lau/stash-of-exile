@@ -394,7 +394,12 @@ number gets believed anyway.
 
 A price found only after widening carries its rung in the output, and
 the comparables behind it are weaker than the item — that price reads as
-a floor rather than a ceiling. Results are cached under a hash of the
+a floor rather than a ceiling. The rungs above it print under the market
+row as `tighter` — how many stats each asked for, how many listings
+matched, their prices — because a rung too thin to price on is still an
+answer about this item: a belt's rung 2 found one listing at 35 divine
+and the report had priced it off 3,087 at 1 ex without a word about the
+one. Nothing at all is listed too. Results are cached under a hash of the
 query, so re-copying the same item replays the answer and costs no API
 call.
 
