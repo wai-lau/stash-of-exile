@@ -1,0 +1,30 @@
+Item Class: Belts
+Rarity: Rare
+Onslaught Bond
+Mail Belt
+--------
+Requires: Level 64
+--------
+Item Level: 81
+--------
+{ Implicit Modifier }
+Has 2 Charm Slots
+--------
+{ Prefix Modifier "Athlete's" (Tier: 5) }
++120(120-129) to maximum Life
+{ Prefix Modifier "Cleansing" (Tier: 4) }
+14(12-14)% reduced Flask Charges used
+{ Prefix Modifier "Sipping" (Tier: 3) }
+29(25-30)% increased Flask Mana Recovery rate
+{ Suffix Modifier "of the Walrus" (Tier: 5) — Elemental, Cold, Resistance }
++20(19-22)% to Cold Resistance
+{ Suffix Modifier "of the Salamander" (Tier: 4) — Elemental, Fire, Resistance }
++24(23-25)% to Fire Resistance
+{ Suffix Modifier "of the Storm" (Tier: 2) — Elemental, Lightning, Resistance }
++36(36-40)% to Lightning Resistance
+--------
+On Corruption, Item gains two Enchantments — Unscalable Value
+Minions deal 45% increased Damage with Command Skills (enchant)
++29% to Cold Resistance (enchant)
+--------
+Corrupted

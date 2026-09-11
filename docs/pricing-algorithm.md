@@ -324,7 +324,11 @@ one, a build-defining mod is the only line that names a buyer and leads,
 and the defence rolls are generic value — two unlisted ES rolls on an
 amulet had made its +3 minion skills "unrelated". With no cluster there
 is nobody to be unrelated to and rank alone decides, a total ranking as
-its heaviest feeder, ahead of a lone roll of the same weight. Within a tier a
+its heaviest feeder, ahead of a lone roll of the same weight — and one
+rank higher when three or more rolls feed it: 107 resistance over four
+lines on a belt had ranked as a single weight-1 roll, under a weight-2
+minion enchant, and the ladder kept the enchant and priced a 2-divine
+belt at 1 ex. Within a tier a
 desecrated mod leads whatever the weights say — it was bone-crafted onto
 the item on purpose, the strongest buyer signal the item carries: on a
 minion ring the desecrated minion mod is what its 5-49 div comparables

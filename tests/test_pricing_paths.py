@@ -2070,6 +2070,25 @@ def test_an_exchange_listed_item_is_priced_off_its_book_not_the_search(tmp_path)
     assert priced.category == "map.breachstone"
 
 
+def test_with_no_cluster_a_total_of_three_rolls_outranks_a_lone_heavier_mod():
+    """Onslaught Bond, live: a corrupted belt with 120 life, 109 total
+    resistance over four lines, and a weight-2 minion mod the corruption
+    enchanted on. No cluster, so rank alone — and the resistance total
+    ranked as its heaviest feeder, weight 1, under the minion mod, so rung
+    3 kept life + minion: 3,087 belts at 1 ex, when life + resistance was
+    1,376 belts from 2 divine. Three rolls or more feeding a total are
+    worth one rank more than the heaviest of them."""
+    from sox.valuation.query import pseudo_totals
+
+    item = load("TriResMinionBelt")
+    totals = {pid: value for pid, value, _ in pseudo_totals(item, MODS)}
+    assert totals["pseudo.pseudo_total_elemental_resistance"] == 107   # tier floors, enchant counted
+    two = _stat_ids(build_query(item, category_for(item), MODS, NOTABLES, relax=3))
+    assert "pseudo.pseudo_total_life" in two
+    assert "pseudo.pseudo_total_elemental_resistance" in two
+    assert not any(s.endswith("stat_3742865955") for s in two), "minion command damage, weight 2, single"
+
+
 def test_with_no_cluster_a_total_ranks_as_its_heaviest_feeder():
     """No cluster: rank alone decides — and a total had none, so it led
     the ladder whatever fed it. On Armageddon Charm two totals of

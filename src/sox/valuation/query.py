@@ -1430,6 +1430,13 @@ def _build(
         labels = [e.text if (e := match_mod(t, index)) else t for t in used]
         feeders = [e for t in used if (e := match_mod(t, index)) is not None]
         weight = max((e.weight for e in feeders), default=0)
+        # Three rolls or more feeding one total are worth a rank more than
+        # the heaviest of them. Onslaught Bond, live: 107 resistance over
+        # four lines ranked as one weight-1 roll, under a weight-2 minion
+        # enchant, and rung 3 kept life + minion — 3,087 belts at 1 ex —
+        # when life + resistance was 1,376 belts from 2 divine.
+        if len(feeders) >= 3:
+            weight += 1
         cohering_totals.append(({"id": pseudo_id, "value": {"min": value}}, labels, weight))
     if order_key:
         ranked += [(row, labels) for row, labels, _ in cohering_totals]
@@ -1504,10 +1511,11 @@ def _build(
             cohering_rank.append((entry.weight, text in desecrated_texts, False))
 
     if not order_key:
-        # Rank alone decides: a total ranks as its heaviest feeder, ahead of
-        # a lone mod of the same weight — two rolls describe the item better
-        # than one — and behind a desecrated mod, which leads whatever the
-        # weights say. Totals arrive heaviest first and keep that order.
+        # Rank alone decides: a total ranks as its heaviest feeder — a rank
+        # higher from three feeders — ahead of a lone mod of the same weight,
+        # two rolls describing the item better than one, and behind a
+        # desecrated mod, which leads whatever the weights say. Totals
+        # arrive heaviest first and keep that order.
         for row, labels, weight in cohering_totals:
             at = next((i for i, (w, bone, total) in enumerate(cohering_rank)
                        if not bone and (w < weight or (w == weight and not total))),
