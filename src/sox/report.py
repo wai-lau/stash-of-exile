@@ -324,7 +324,12 @@ def _price_lines(priced: PricedItem, rates: dict[str, float]) -> list[str]:
                          "a sample — this is the bulk book instead")
 
     else:
-        out.append(f"  index      {fmt_price(priced.price_ex, rates)}"
+        # Dressed like the market and exchange rows: the source is not the
+        # price. Plain, a 1.31 div index price sat beside a lit 1 div
+        # exchange price and only one of them was worth spotting.
+        price = fmt_price(priced.price_ex, rates)
+        colour = MARKET_DIV if price.endswith(" div") else MARKET
+        out.append(f"  index      {colour}{price}{RESET}"
                      + (f"   ({priced.quantity:,} listed)" if priced.quantity else ""))
         if priced.quantity and priced.quantity < 20:
             out.append("             thin market — index price is weak evidence")

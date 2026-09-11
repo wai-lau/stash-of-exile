@@ -294,6 +294,25 @@ def test_a_divine_exchange_price_wears_the_unit_not_a_note():
     assert f"{report.MARKET_DIV}2.67 div{report.RESET}" in text
 
 
+def test_an_index_price_is_lit_like_the_market_row():
+    """Expansive Alloy off the exchange at 1 div lit up inverse; Protective
+    Alloy off the index at 1.31 div sat plain beside it. The source is not
+    the price: the index row dresses like the other two, lit, inverted
+    on div."""
+    from sox import report
+
+    divine = PricedItem(
+        name="Protective Alloy", item_class=ItemClass.CURRENCY, price_ex=446.2,
+        source="index", tag=None, quantity=11,
+    )
+    assert f"  index      {report.MARKET_DIV}1.31 div{report.RESET}" in render(ITEM, divine, RATES)
+    exalted = PricedItem(
+        name="Protective Alloy", item_class=ItemClass.CURRENCY, price_ex=40.0,
+        source="index", tag=None, quantity=11,
+    )
+    assert f"  index      {report.MARKET}40 ex{report.RESET}" in render(ITEM, exalted, RATES)
+
+
 def test_an_exalted_exchange_price_is_lit_like_the_market_row():
     from sox import report
 
