@@ -125,3 +125,22 @@ def test_the_banner_survives_a_checkout_without_git(monkeypatch, tmp_path):
     monkeypatch.setattr(watch, "__file__", str(tmp_path / "sox" / "watch.py"))
     assert watch.revision() is None
     assert __version__ in watch.banner("Runes of Aldur", 382.0, "test")
+
+
+def test_the_banner_reads_worktrees_and_packed_refs(monkeypatch, tmp_path):
+    """A worktree's .git is a file, and a gc moves the branch into
+    packed-refs; both used to drop the commit from the banner."""
+    from sox import watch
+
+    common = tmp_path / "main.git"
+    wt = common / "worktrees" / "wt"
+    wt.mkdir(parents=True)
+    (wt / "HEAD").write_text("ref: refs/heads/topic\n")
+    (wt / "commondir").write_text("../..\n")
+    (common / "packed-refs").write_text(
+        "# pack-refs with: peeled fully-peeled sorted\n"
+        "1111111aaaa refs/heads/master\n2222222bbbb refs/heads/topic\n")
+    (tmp_path / "co").mkdir()
+    (tmp_path / "co" / ".git").write_text(f"gitdir: {wt}\n")
+    monkeypatch.setattr(watch, "__file__", str(tmp_path / "co" / "src" / "sox" / "watch.py"))
+    assert watch.revision() == "2222222"

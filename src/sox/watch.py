@@ -69,10 +69,22 @@ def revision() -> str | None:
     nothing on screen could tell whether that build was the one running.
     """
     root = Path(__file__).resolve().parent.parent.parent
+    git = root / ".git"
     try:
-        ref = (root / ".git" / "HEAD").read_text().strip()
+        if git.is_file():  # a worktree: .git names the real dir
+            git = root / git.read_text().strip().removeprefix("gitdir: ")
+        common = git / "commondir"  # branch refs live in the main repo's dir
+        common = git / common.read_text().strip() if common.is_file() else git
+        ref = (git / "HEAD").read_text().strip()
         if ref.startswith("ref: "):
-            ref = (root / ".git" / ref[5:]).read_text().strip()
+            name = ref[5:]
+            loose = common / name
+            if loose.is_file():
+                ref = loose.read_text().strip()
+            else:  # after a gc the branch sits in packed-refs
+                packed = (common / "packed-refs").read_text().splitlines()
+                ref = next((line.split()[0] for line in packed
+                            if line.endswith(f" {name}")), "")
     except OSError:
         return None
     return ref[:7] or None
