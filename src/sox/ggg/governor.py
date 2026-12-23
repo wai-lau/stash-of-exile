@@ -5,13 +5,16 @@ tightens as soon as it sees headers. It sleeps BEFORE issuing a call that
 would breach a rule rather than reacting to a 429, because a 429 already
 costs a restriction window.
 
-Real limits, captured live 2026-08-18 (search) and 2026-08-27 (fetch):
+Real limits, captured live 2026-12-23, twelve days into 1.0. Search and
+fetch have not moved since August; exchange was never written down before:
 
     search  x-rate-limit-policy: trade-search-request-limit
             x-rate-limit-rules:  Ip
             x-rate-limit-ip:     5:10:60,15:60:300,30:300:1800,600:21600:3600
     fetch   x-rate-limit-policy: trade-fetch-request-limit
             x-rate-limit-ip:     12:4:10,16:12:300,50:300:300,1000:21600:1800
+    exchange  x-rate-limit-policy: trade-exchange-request-limit
+            x-rate-limit-ip:     5:15:60,10:90:300,30:300:1800
 
 One rule carries SEVERAL comma-separated clauses, all enforced at once.
 Parsing only the first would breach the longer windows.
@@ -45,6 +48,15 @@ MAX_BACKOFF = 300.0
 # behind it; instead the wait is recorded, the call refused, and the caller
 # prices without the search until it lapses.
 SEARCH_DOWN_AFTER = 60.0
+# The last hit of every window is left unspent, for the two requests the
+# local count cannot place. One is the first of a new process, sent before
+# any header has said what the run before it used. The other is a request
+# stamped here when it left and there when it landed: wait out exactly one
+# period on our clock and the server still counts the old one. Either would
+# be the hit over the line, and the line costs up to an hour. A window of a
+# few hits has none to spare and is used whole.
+RESERVE = 1
+RESERVE_FROM = 5
 
 
 def _header(headers: Mapping[str, str], key: str) -> str | None:
@@ -59,6 +71,11 @@ class Rule:
     limit: int
     period: int
     restriction: int
+
+    @property
+    def usable(self) -> int:
+        """Hits to spend before waiting: the limit, less the reserve."""
+        return self.limit - RESERVE if self.limit >= RESERVE_FROM else self.limit
 
 
 @dataclass(frozen=True)
@@ -194,8 +211,12 @@ class RateGovernor:
         waits = []
         for rule in self.rules:
             in_window = [t for t in self._history if now - t < rule.period]
-            if len(in_window) >= rule.limit:
-                waits.append(rule.period - (now - min(in_window)))
+            over = len(in_window) - rule.usable
+            if over >= 0:
+                # Under the limit again only once enough of the oldest have
+                # left, not just the first: a browser on the same IP can put
+                # the count well past where this would have stopped.
+                waits.append(rule.period - (now - sorted(in_window)[over]))
         return (max(waits) if waits else 0.0), "rate limit"
 
     def on_429(self, retry_after: float | None) -> bool:

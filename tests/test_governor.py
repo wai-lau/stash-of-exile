@@ -224,3 +224,23 @@ def test_a_short_429_is_still_slept():
     assert gov.on_429(retry_after=7.0) is True
     assert slept == [7.0]
     assert gov.wait() == 0.0, "slept through it; nothing left to wait"
+
+
+def test_the_last_hit_of_a_window_is_never_spent():
+    """Live limits, 2026-12-23. A fresh process sends one request before any
+    header tells it what the last run used; the hit left over is that one."""
+    gov, _, slept = make()
+    observe_state(gov, "5:10:60", "4:10:0")
+    gov.before_request()
+    assert slept, "a fifth hit of five leaves none for a request nobody counted"
+
+
+def test_a_window_someone_else_filled_is_waited_out_whole():
+    """A browser shares the IP. Two hits over what is usable means the two
+    oldest have to leave, not the first alone."""
+    gov, now, _ = make()
+    observe_state(gov, "6:10:60", "1:10:0")
+    now[0] = 4.0
+    observe_state(gov, "6:10:60", "6:10:0")
+    # The hit of t=0 leaves at 10; the five of t=4 leave at 14.
+    assert gov.wait() == 10.0
