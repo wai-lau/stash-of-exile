@@ -24,6 +24,9 @@ KEYWORDS = {
 }
 
 _FENCE = re.compile(r"```mermaid\n(.*?)```", re.S)
+# `%%{init: ...}%%` configures the renderer and holds no nodes; it spans
+# lines, so it goes before the block is read line by line.
+_DIRECTIVE = re.compile(r"%%\{.*?\}%%\s*", re.S)
 # A node id: a bare word at the start of a statement, or one straight after
 # a link arrow. Labels in brackets/quotes are stripped first so their words
 # are not read as ids.
@@ -32,7 +35,7 @@ _LINK = re.compile(r"(?:-->|---|-\.->|==>|--\s*[^-]+\s*-->|--\s*[^-]+\s*---)")
 
 
 def mermaid_blocks(markdown: str) -> list[str]:
-    return _FENCE.findall(markdown)
+    return [_DIRECTIVE.sub("", b) for b in _FENCE.findall(markdown)]
 
 
 def node_ids(block: str) -> set[str]:
@@ -59,6 +62,13 @@ def test_the_check_reads_past_labels_and_edge_text():
     ok = ('```mermaid\nflowchart TD\n    a["end of the line"] -- "class" --> kind{item class}\n'
           '    kind -- yes --> b([default])\n```')
     assert reserved_ids(ok) == set()
+
+
+def test_the_check_reads_past_an_init_directive():
+    ok = ('```mermaid\n%%{init: {"flowchart": {"htmlLabels": false},\n'
+          '  "themeCSS": ""}}%%\nflowchart TD\n    a --> b\n```')
+    assert reserved_ids(ok) == set()
+    assert node_ids(mermaid_blocks(ok)[0]) == {"a", "b"}
 
 
 @pytest.mark.parametrize("doc", DOCS, ids=[d.name for d in DOCS])
