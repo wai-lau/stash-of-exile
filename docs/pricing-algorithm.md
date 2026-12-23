@@ -14,6 +14,8 @@ places it is still wrong.
 ## The path an item takes
 
 ```mermaid
+%%{init: {"htmlLabels": false, "flowchart": {"htmlLabels": false},
+  "themeCSS": ".edgeLabel rect {opacity: 1}"}}%%
 flowchart TD
     clip[clipboard text] --> parse["parse — mods · properties · rolls · flags"]
     parse --> kind{item class}
