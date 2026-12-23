@@ -227,7 +227,11 @@ def equipment_minimum(item: dict, property_name: str, flat, percent) -> int | No
 ITEM_CLASS_CATEGORIES = {
     "body armours": "armour.chest", "helmets": "armour.helmet",
     "gloves": "armour.gloves", "boots": "armour.boots",
+    # 1.0 split shields three ways in the filters and kept `armour.shield`
+    # as "Any Shield". Listings name the narrow type, so both are read.
     "shields": "armour.shield", "foci": "armour.focus",
+    "tower shields": "armour.towershield", "targes": "armour.targe",
+    "crest shields": "armour.crestshield",
     "quivers": "armour.quiver", "bucklers": "armour.buckler",
     "amulets": "accessory.amulet", "rings": "accessory.ring",
     "belts": "accessory.belt",
@@ -248,6 +252,7 @@ ITEM_CLASS_CATEGORIES = {
     # while a missing one costs the whole price.
     "one hand swords": "weapon.onesword", "two hand swords": "weapon.twosword",
     "one hand axes": "weapon.oneaxe", "two hand axes": "weapon.twoaxe",
+    "traps": "weapon.trap",
     "jewels": "jewel",
     # A cut gem. The exchange and the index price the UNCUT ones by level
     # and had never seen a Lineage support: Styrn's Ferocity, an endgame-only

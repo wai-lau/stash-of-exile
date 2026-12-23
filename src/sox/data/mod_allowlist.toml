@@ -53,6 +53,7 @@ ids = ["explicit.stat_3033371881"]
 slug = "gain_deflection_rating_equal_to_of_evasion_rating"
 text = "Gain Deflection Rating equal to #% of Evasion Rating"
 weight = 3
+implicit_ids = ["implicit.stat_3033371881"]
 tags = ["defence", "evasion"]
 note = "top chest mod"
 
@@ -107,6 +108,7 @@ ids = ["explicit.stat_3984865854", "explicit.stat_1416406066"]
 slug = "increased_spirit"
 text = "#% increased Spirit"
 weight = 3
+implicit_ids = ["implicit.stat_1416406066"]
 tags = ["spirit"]
 ambiguous = true  # matched by OR across these ids
 
@@ -251,6 +253,7 @@ ids = ["explicit.stat_55876295"]
 slug = "leeches_of_physical_damage_as_life"
 text = "Leeches #% of Physical Damage as Life"
 weight = 2
+implicit_ids = ["implicit.stat_55876295"]
 tags = ["physical"]
 
 [[category.mod]]
@@ -835,6 +838,7 @@ ids = ["explicit.stat_3191479793"]
 slug = "offering_skills_have_increased_buff_effect"
 text = "Offering Skills have #% increased Buff effect"
 weight = 2
+implicit_ids = ["implicit.stat_3191479793"]
 tags = ["minion"]
 subject = "minion"
 
@@ -1036,6 +1040,7 @@ ids = ["explicit.stat_2487305362"]
 slug = "increased_magnitude_of_poison_you_inflict"
 text = "#% increased Magnitude of Poison you inflict"
 weight = 2
+implicit_ids = ["implicit.stat_2487305362"]
 tags = ["ailment"]
 
 [[category.mod]]
@@ -1114,6 +1119,14 @@ weight = 1
 implicit_ids = ["implicit.stat_1836676211"]
 
 [[category.mod]]
+ids = ["explicit.stat_1545858329"]
+slug = "to_level_of_all_lightning_spell_skills"
+text = "# to Level of all Lightning Spell Skills"
+weight = 3
+tags = ["elemental", "spell"]
+note = "skill levels are the top scaler"
+
+[[category.mod]]
 ids = ["explicit.stat_3417711605"]
 slug = "damage_penetrates_cold_resistance"
 text = "Damage Penetrates #% Cold Resistance"
@@ -1121,26 +1134,11 @@ weight = 3
 tags = ["elemental"]
 
 [[category.mod]]
-ids = ["explicit.stat_101878827"]
-slug = "increased_presence_area_of_effect"
-text = "#% increased Presence Area of Effect"
-weight = 2
-tags = ["aoe"]
-
-[[category.mod]]
 ids = ["explicit.stat_239367161"]
 slug = "increased_stun_buildup"
 text = "#% increased Stun Buildup"
 weight = 1
 implicit_ids = ["implicit.stat_239367161"]
-
-[[category.mod]]
-ids = ["explicit.stat_1545858329"]
-slug = "to_level_of_all_lightning_spell_skills"
-text = "# to Level of all Lightning Spell Skills"
-weight = 3
-tags = ["elemental", "spell"]
-note = "skill levels are the top scaler"
 
 [[category.mod]]
 ids = ["explicit.stat_3585532255"]
@@ -1165,18 +1163,11 @@ tags = ["elemental", "spell"]
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_2321178454"]
-slug = "chance_to_pierce_an_enemy"
-text = "#% chance to Pierce an Enemy"
+ids = ["explicit.stat_101878827"]
+slug = "increased_presence_area_of_effect"
+text = "#% increased Presence Area of Effect"
 weight = 2
-implicit_ids = ["implicit.stat_2321178454"]
-
-[[category.mod]]
-ids = ["explicit.stat_2653955271"]
-slug = "damage_penetrates_fire_resistance"
-text = "Damage Penetrates #% Fire Resistance"
-weight = 3
-tags = ["elemental"]
+tags = ["aoe"]
 
 [[category.mod]]
 ids = ["explicit.stat_2254480358"]
@@ -1187,15 +1178,16 @@ tags = ["elemental", "spell"]
 note = "skill levels are the top scaler"
 
 [[category.mod]]
+ids = ["explicit.stat_2653955271"]
+slug = "damage_penetrates_fire_resistance"
+text = "Damage Penetrates #% Fire Resistance"
+weight = 3
+tags = ["elemental"]
+
+[[category.mod]]
 ids = ["explicit.stat_21071013"]
 slug = "herald_skills_deal_increased_damage"
 text = "Herald Skills deal #% increased Damage"
-weight = 2
-
-[[category.mod]]
-ids = ["explicit.stat_970213192"]
-slug = "increased_skill_speed"
-text = "#% increased Skill Speed"
 weight = 2
 
 [[category.mod]]
@@ -1207,16 +1199,23 @@ tags = ["chaos", "spell"]
 note = "skill levels are the top scaler"
 
 [[category.mod]]
+ids = ["explicit.stat_970213192"]
+slug = "increased_skill_speed"
+text = "#% increased Skill Speed"
+weight = 2
+
+[[category.mod]]
 ids = ["explicit.stat_1594812856"]
 slug = "increased_damage_with_warcries"
 text = "#% increased Damage with Warcries"
 weight = 2
 
 [[category.mod]]
-ids = ["explicit.stat_2518900926"]
-slug = "increased_damage_with_plant_skills"
-text = "#% increased Damage with Plant Skills"
-weight = 2
+ids = ["explicit.stat_239953100"]
+slug = "to_level_of_all_trap_skills"
+text = "# to Level of all Trap Skills"
+weight = 3
+note = "skill levels are the top scaler"
 
 [[category.mod]]
 ids = ["explicit.stat_2214228141"]
@@ -1234,10 +1233,41 @@ implicit_ids = ["implicit.stat_3885405204"]
 tags = ["elemental"]
 
 [[category.mod]]
+ids = ["explicit.stat_2518900926"]
+slug = "increased_damage_with_plant_skills"
+text = "#% increased Damage with Plant Skills"
+weight = 2
+
+[[category.mod]]
 ids = ["explicit.stat_1453197917"]
 slug = "chance_to_gain_a_power_charge_on_hit"
 text = "#% chance to gain a Power Charge on Hit"
 weight = 2
+
+[[category.mod]]
+ids = ["explicit.stat_4245807640"]
+slug = "increased_damage_with_ambushing_skills"
+text = "#% increased Damage with Ambushing Skills"
+weight = 2
+
+[[category.mod]]
+ids = ["explicit.stat_3586984690"]
+slug = "increased_damage_with_daggers"
+text = "#% increased Damage with Daggers"
+weight = 2
+
+[[category.mod]]
+ids = ["explicit.stat_83050999"]
+slug = "increased_damage_with_swords"
+text = "#% increased Damage with Swords"
+weight = 2
+
+[[category.mod]]
+ids = ["explicit.stat_3814876985"]
+slug = "chance_to_gain_a_power_charge_on_critical_hit"
+text = "#% chance to gain a Power Charge on Critical Hit"
+weight = 2
+tags = ["crit"]
 
 [[category.mod]]
 ids = ["explicit.stat_2901213448"]
@@ -1248,11 +1278,17 @@ tags = ["elemental"]
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_3814876985"]
-slug = "chance_to_gain_a_power_charge_on_critical_hit"
-text = "#% chance to gain a Power Charge on Critical Hit"
+ids = ["explicit.stat_2101383955"]
+slug = "damage_penetrates_elemental_resistances"
+text = "Damage Penetrates #% Elemental Resistances"
+weight = 3
+tags = ["elemental"]
+
+[[category.mod]]
+ids = ["explicit.stat_1752964332"]
+slug = "chance_to_gain_a_frenzy_charge_when_you_consume_a_corpse"
+text = "#% chance to gain a Frenzy Charge when you Consume a Corpse"
 weight = 2
-tags = ["crit"]
 
 [[category.mod]]
 ids = ["explicit.stat_4015438188"]
@@ -1261,25 +1297,10 @@ text = "#% increased Damage with Hits against targets in your Presence"
 weight = 2
 
 [[category.mod]]
-ids = ["explicit.stat_2101383955"]
-slug = "damage_penetrates_elemental_resistances"
-text = "Damage Penetrates #% Elemental Resistances"
-weight = 3
-tags = ["elemental"]
-
-[[category.mod]]
-ids = ["explicit.stat_1992191903"]
-slug = "to_level_of_all_mark_skills"
-text = "# to Level of all Mark Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_1028592286"]
-slug = "chance_to_chain_an_additional_time"
-text = "#% chance to Chain an additional time"
+ids = ["explicit.stat_2037855018"]
+slug = "increased_damage_with_unarmed_attacks"
+text = "#% increased Damage with Unarmed Attacks"
 weight = 2
-implicit_ids = ["implicit.stat_1028592286"]
 
 [[category.mod]]
 ids = ["explicit.stat_448592698|44"]
@@ -1289,38 +1310,9 @@ weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|56"]
-slug = "to_level_of_all_detonating_arrow_skills"
-text = "+# to Level of all Detonating Arrow Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|42"]
-slug = "to_level_of_all_shockchain_arrow_skills"
-text = "+# to Level of all Shockchain Arrow Skills"
-weight = 3
-tags = ["ailment"]
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|85"]
-slug = "to_level_of_all_wave_of_frost_skills"
-text = "+# to Level of all Wave of Frost Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|67"]
-slug = "to_level_of_all_barrier_invocation_skills"
-text = "+# to Level of all Barrier Invocation Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|131"]
-slug = "to_level_of_all_war_banner_skills"
-text = "+# to Level of all War Banner Skills"
+ids = ["explicit.stat_448592698|12"]
+slug = "to_level_of_all_berserk_skills"
+text = "+# to Level of all Berserk Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
@@ -1333,99 +1325,37 @@ tags = ["elemental"]
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|31"]
-slug = "to_level_of_all_bone_offering_skills"
-text = "+# to Level of all Bone Offering Skills"
-weight = 3
-tags = ["minion"]
-subject = "minion"
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|148"]
-slug = "to_level_of_all_vine_arrow_skills"
-text = "+# to Level of all Vine Arrow Skills"
+ids = ["explicit.stat_448592698|67"]
+slug = "to_level_of_all_barrier_invocation_skills"
+text = "+# to Level of all Barrier Invocation Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|6"]
-slug = "to_level_of_all_elemental_conflux_skills"
-text = "+# to Level of all Elemental Conflux Skills"
-weight = 3
-tags = ["elemental"]
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|165"]
-slug = "to_level_of_all_escape_shot_skills"
-text = "+# to Level of all Escape Shot Skills"
+ids = ["explicit.stat_448592698|85"]
+slug = "to_level_of_all_wave_of_frost_skills"
+text = "+# to Level of all Wave of Frost Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|12"]
-slug = "to_level_of_all_berserk_skills"
-text = "+# to Level of all Berserk Skills"
+ids = ["explicit.stat_448592698|68"]
+slug = "to_level_of_all_lingering_illusion_skills"
+text = "+# to Level of all Lingering Illusion Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|72"]
-slug = "to_level_of_all_elemental_invocation_skills"
-text = "+# to Level of all Elemental Invocation Skills"
-weight = 3
-tags = ["elemental"]
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|87"]
-slug = "to_level_of_all_voltaic_grenade_skills"
-text = "+# to Level of all Voltaic Grenade Skills"
+ids = ["explicit.stat_448592698|63"]
+slug = "to_level_of_all_blasphemy_skills"
+text = "+# to Level of all Blasphemy Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|88"]
-slug = "to_level_of_all_siphoning_strike_skills"
-text = "+# to Level of all Siphoning Strike Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|105"]
-slug = "to_level_of_all_pain_offering_skills"
-text = "+# to Level of all Pain Offering Skills"
-weight = 3
-tags = ["minion"]
-subject = "minion"
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|8"]
-slug = "to_level_of_all_alchemist_s_boon_skills"
-text = "+# to Level of all Alchemist's Boon Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|55"]
-slug = "to_level_of_all_charged_staff_skills"
-text = "+# to Level of all Charged Staff Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|166"]
-slug = "to_level_of_all_glacial_cascade_skills"
-text = "+# to Level of all Glacial Cascade Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|2"]
-slug = "to_level_of_all_cast_on_dodge_skills"
-text = "+# to Level of all Cast on Dodge Skills"
+ids = ["explicit.stat_448592698|110"]
+slug = "to_level_of_all_electrocuting_arrow_skills"
+text = "+# to Level of all Electrocuting Arrow Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
@@ -1439,64 +1369,6 @@ subject = "minion"
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|86"]
-slug = "to_level_of_all_artillery_ballista_skills"
-text = "+# to Level of all Artillery Ballista Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|100"]
-slug = "to_level_of_all_barrage_skills"
-text = "+# to Level of all Barrage Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|120"]
-slug = "to_level_of_all_herald_of_ash_skills"
-text = "+# to Level of all Herald of Ash Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|143"]
-slug = "to_level_of_all_staggering_palm_skills"
-text = "+# to Level of all Staggering Palm Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|60"]
-slug = "to_level_of_all_mantra_of_destruction_skills"
-text = "+# to Level of all Mantra of Destruction Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|69"]
-slug = "to_level_of_all_cast_on_minion_death_skills"
-text = "+# to Level of all Cast on Minion Death Skills"
-weight = 3
-tags = ["minion"]
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|68"]
-slug = "to_level_of_all_lingering_illusion_skills"
-text = "+# to Level of all Lingering Illusion Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|53"]
-slug = "to_level_of_all_mana_tempest_skills"
-text = "+# to Level of all Mana Tempest Skills"
-weight = 3
-tags = ["mana"]
-note = "skill levels are the top scaler"
-
-[[category.mod]]
 ids = ["explicit.stat_448592698|4"]
 slug = "to_level_of_all_dread_banner_skills"
 text = "+# to Level of all Dread Banner Skills"
@@ -1504,44 +1376,47 @@ weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|78"]
-slug = "to_level_of_all_detonate_dead_skills"
-text = "+# to Level of all Detonate Dead Skills"
+ids = ["explicit.stat_448592698|42"]
+slug = "to_level_of_all_shockchain_arrow_skills"
+text = "+# to Level of all Shockchain Arrow Skills"
+weight = 3
+tags = ["ailment"]
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|166"]
+slug = "to_level_of_all_glacial_cascade_skills"
+text = "+# to Level of all Glacial Cascade Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|27"]
-slug = "to_level_of_all_magnetic_salvo_skills"
-text = "+# to Level of all Magnetic Salvo Skills"
+ids = ["explicit.stat_448592698|102"]
+slug = "to_level_of_all_wind_blast_skills"
+text = "+# to Level of all Wind Blast Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_805298720"]
-slug = "to_level_of_all_curse_skills"
-text = "# to Level of all Curse Skills"
+ids = ["explicit.stat_448592698|30"]
+slug = "to_level_of_all_ball_lightning_skills"
+text = "+# to Level of all Ball Lightning Skills"
 weight = 3
+tags = ["elemental"]
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|79"]
-slug = "to_level_of_all_sniper_s_mark_skills"
-text = "+# to Level of all Sniper's Mark Skills"
+ids = ["explicit.stat_448592698|72"]
+slug = "to_level_of_all_elemental_invocation_skills"
+text = "+# to Level of all Elemental Invocation Skills"
 weight = 3
+tags = ["elemental"]
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|62"]
-slug = "to_level_of_all_hand_of_chayula_skills"
-text = "+# to Level of all Hand of Chayula Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|43"]
-slug = "to_level_of_all_emergency_reload_skills"
-text = "+# to Level of all Emergency Reload Skills"
+ids = ["explicit.stat_448592698|159"]
+slug = "to_level_of_all_contagion_skills"
+text = "+# to Level of all Contagion Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
@@ -1553,65 +1428,45 @@ weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|70"]
-slug = "to_level_of_all_defiance_banner_skills"
-text = "+# to Level of all Defiance Banner Skills"
+ids = ["explicit.stat_448592698|172"]
+slug = "to_level_of_all_lightning_rod_skills"
+text = "+# to Level of all Lightning Rod Skills"
+weight = 3
+tags = ["elemental"]
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|33"]
+slug = "to_level_of_all_seismic_cry_skills"
+text = "+# to Level of all Seismic Cry Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|118"]
-slug = "to_level_of_all_freezing_salvo_skills"
-text = "+# to Level of all Freezing Salvo Skills"
+ids = ["explicit.stat_448592698|143"]
+slug = "to_level_of_all_staggering_palm_skills"
+text = "+# to Level of all Staggering Palm Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|75"]
-slug = "to_level_of_all_herald_of_plague_skills"
-text = "+# to Level of all Herald of Plague Skills"
+ids = ["explicit.stat_448592698|43"]
+slug = "to_level_of_all_emergency_reload_skills"
+text = "+# to Level of all Emergency Reload Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|5"]
-slug = "to_level_of_all_attrition_skills"
-text = "+# to Level of all Attrition Skills"
+ids = ["explicit.stat_448592698|120"]
+slug = "to_level_of_all_herald_of_ash_skills"
+text = "+# to Level of all Herald of Ash Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|115"]
-slug = "to_level_of_all_rapid_shot_skills"
-text = "+# to Level of all Rapid Shot Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|110"]
-slug = "to_level_of_all_electrocuting_arrow_skills"
-text = "+# to Level of all Electrocuting Arrow Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|9"]
-slug = "to_level_of_all_reaper_s_invocation_skills"
-text = "+# to Level of all Reaper's Invocation Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|142"]
-slug = "to_level_of_all_flash_grenade_skills"
-text = "+# to Level of all Flash Grenade Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|71"]
-slug = "to_level_of_all_time_of_need_skills"
-text = "+# to Level of all Time of Need Skills"
+ids = ["explicit.stat_448592698|100"]
+slug = "to_level_of_all_barrage_skills"
+text = "+# to Level of all Barrage Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
@@ -1630,94 +1485,9 @@ weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|7"]
-slug = "to_level_of_all_charge_regulation_skills"
-text = "+# to Level of all Charge Regulation Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|108"]
-slug = "to_level_of_all_toxic_growth_skills"
-text = "+# to Level of all Toxic Growth Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|102"]
-slug = "to_level_of_all_wind_blast_skills"
-text = "+# to Level of all Wind Blast Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|124"]
-slug = "to_level_of_all_ghost_dance_skills"
-text = "+# to Level of all Ghost Dance Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|169"]
-slug = "to_level_of_all_frozen_locus_skills"
-text = "+# to Level of all Frozen Locus Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|10"]
-slug = "to_level_of_all_sacrifice_skills"
-text = "+# to Level of all Sacrifice Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|96"]
-slug = "to_level_of_all_voltaic_mark_skills"
-text = "+# to Level of all Voltaic Mark Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|172"]
-slug = "to_level_of_all_lightning_rod_skills"
-text = "+# to Level of all Lightning Rod Skills"
-weight = 3
-tags = ["elemental"]
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|76"]
-slug = "to_level_of_all_combat_frenzy_skills"
-text = "+# to Level of all Combat Frenzy Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|163"]
-slug = "to_level_of_all_boneshatter_skills"
-text = "+# to Level of all Boneshatter Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|54"]
-slug = "to_level_of_all_oil_grenade_skills"
-text = "+# to Level of all Oil Grenade Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|40"]
-slug = "to_level_of_all_hailstorm_rounds_skills"
-text = "+# to Level of all Hailstorm Rounds Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|133"]
-slug = "to_level_of_all_shield_charge_skills"
-text = "+# to Level of all Shield Charge Skills"
+ids = ["explicit.stat_448592698|137"]
+slug = "to_level_of_all_infernal_cry_skills"
+text = "+# to Level of all Infernal Cry Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
@@ -1729,16 +1499,30 @@ weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|111"]
-slug = "to_level_of_all_snap_skills"
-text = "+# to Level of all Snap Skills"
+ids = ["explicit.stat_448592698|60"]
+slug = "to_level_of_all_mantra_of_destruction_skills"
+text = "+# to Level of all Mantra of Destruction Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|24"]
-slug = "to_level_of_all_siege_cascade_skills"
-text = "+# to Level of all Siege Cascade Skills"
+ids = ["explicit.stat_448592698|56"]
+slug = "to_level_of_all_detonating_arrow_skills"
+text = "+# to Level of all Detonating Arrow Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|104"]
+slug = "to_level_of_all_gas_grenade_skills"
+text = "+# to Level of all Gas Grenade Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|124"]
+slug = "to_level_of_all_ghost_dance_skills"
+text = "+# to Level of all Ghost Dance Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
@@ -1750,52 +1534,9 @@ weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|17"]
-slug = "to_level_of_all_skeletal_cleric_skills"
-text = "+# to Level of all Skeletal Cleric Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|152"]
-slug = "to_level_of_all_vaulting_impact_skills"
-text = "+# to Level of all Vaulting Impact Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|135"]
-slug = "to_level_of_all_armour_breaker_skills"
-text = "+# to Level of all Armour Breaker Skills"
-weight = 3
-tags = ["aoe", "attack", "melee", "physical"]
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|116"]
-slug = "to_level_of_all_ice_shards_skills"
-text = "+# to Level of all Ice Shards Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|90"]
-slug = "to_level_of_all_profane_ritual_skills"
-text = "+# to Level of all Profane Ritual Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|167"]
-slug = "to_level_of_all_killing_palm_skills"
-text = "+# to Level of all Killing Palm Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|18"]
-slug = "to_level_of_all_eye_of_winter_skills"
-text = "+# to Level of all Eye of Winter Skills"
+ids = ["explicit.stat_448592698|40"]
+slug = "to_level_of_all_hailstorm_rounds_skills"
+text = "+# to Level of all Hailstorm Rounds Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
@@ -1807,9 +1548,18 @@ weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|89"]
-slug = "to_level_of_all_gas_arrow_skills"
-text = "+# to Level of all Gas Arrow Skills"
+ids = ["explicit.stat_448592698|31"]
+slug = "to_level_of_all_bone_offering_skills"
+text = "+# to Level of all Bone Offering Skills"
+weight = 3
+tags = ["minion"]
+subject = "minion"
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|26"]
+slug = "to_level_of_all_cluster_grenade_skills"
+text = "+# to Level of all Cluster Grenade Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
@@ -1821,80 +1571,23 @@ weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|134"]
-slug = "to_level_of_all_enfeeble_skills"
-text = "+# to Level of all Enfeeble Skills"
+ids = ["explicit.stat_448592698|76"]
+slug = "to_level_of_all_combat_frenzy_skills"
+text = "+# to Level of all Combat Frenzy Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|162"]
-slug = "to_level_of_all_flame_wall_skills"
-text = "+# to Level of all Flame Wall Skills"
+ids = ["explicit.stat_448592698|62"]
+slug = "to_level_of_all_hand_of_chayula_skills"
+text = "+# to Level of all Hand of Chayula Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|63"]
-slug = "to_level_of_all_blasphemy_skills"
-text = "+# to Level of all Blasphemy Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|150"]
-slug = "to_level_of_all_high_velocity_rounds_skills"
-text = "+# to Level of all High Velocity Rounds Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|95"]
-slug = "to_level_of_all_freezing_mark_skills"
-text = "+# to Level of all Freezing Mark Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|33"]
-slug = "to_level_of_all_seismic_cry_skills"
-text = "+# to Level of all Seismic Cry Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|173"]
-slug = "to_level_of_all_fragmentation_rounds_skills"
-text = "+# to Level of all Fragmentation Rounds Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|73"]
-slug = "to_level_of_all_shard_scavenger_skills"
-text = "+# to Level of all Shard Scavenger Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|83"]
-slug = "to_level_of_all_vulnerability_skills"
-text = "+# to Level of all Vulnerability Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|30"]
-slug = "to_level_of_all_ball_lightning_skills"
-text = "+# to Level of all Ball Lightning Skills"
-weight = 3
-tags = ["elemental"]
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|104"]
-slug = "to_level_of_all_gas_grenade_skills"
-text = "+# to Level of all Gas Grenade Skills"
+ids = ["explicit.stat_448592698|9"]
+slug = "to_level_of_all_reaper_s_invocation_skills"
+text = "+# to Level of all Reaper's Invocation Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
@@ -1906,16 +1599,23 @@ weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|128"]
-slug = "to_level_of_all_wind_dancer_skills"
-text = "+# to Level of all Wind Dancer Skills"
+ids = ["explicit.stat_448592698|118"]
+slug = "to_level_of_all_freezing_salvo_skills"
+text = "+# to Level of all Freezing Salvo Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|20"]
-slug = "to_level_of_all_spiral_volley_skills"
-text = "+# to Level of all Spiral Volley Skills"
+ids = ["explicit.stat_448592698|108"]
+slug = "to_level_of_all_toxic_growth_skills"
+text = "+# to Level of all Toxic Growth Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|114"]
+slug = "to_level_of_all_molten_blast_skills"
+text = "+# to Level of all Molten Blast Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
@@ -1927,23 +1627,104 @@ weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|129"]
-slug = "to_level_of_all_grim_feast_skills"
-text = "+# to Level of all Grim Feast Skills"
+ids = ["explicit.stat_448592698|94"]
+slug = "to_level_of_all_storm_wave_skills"
+text = "+# to Level of all Storm Wave Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|121"]
-slug = "to_level_of_all_herald_of_ice_skills"
-text = "+# to Level of all Herald of Ice Skills"
+ids = ["explicit.stat_448592698|142"]
+slug = "to_level_of_all_flash_grenade_skills"
+text = "+# to Level of all Flash Grenade Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|122"]
-slug = "to_level_of_all_herald_of_thunder_skills"
-text = "+# to Level of all Herald of Thunder Skills"
+ids = ["explicit.stat_448592698|148"]
+slug = "to_level_of_all_vine_arrow_skills"
+text = "+# to Level of all Vine Arrow Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|70"]
+slug = "to_level_of_all_defiance_banner_skills"
+text = "+# to Level of all Defiance Banner Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|105"]
+slug = "to_level_of_all_pain_offering_skills"
+text = "+# to Level of all Pain Offering Skills"
+weight = 3
+tags = ["minion"]
+subject = "minion"
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|78"]
+slug = "to_level_of_all_detonate_dead_skills"
+text = "+# to Level of all Detonate Dead Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|6"]
+slug = "to_level_of_all_elemental_conflux_skills"
+text = "+# to Level of all Elemental Conflux Skills"
+weight = 3
+tags = ["elemental"]
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|86"]
+slug = "to_level_of_all_artillery_ballista_skills"
+text = "+# to Level of all Artillery Ballista Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|95"]
+slug = "to_level_of_all_freezing_mark_skills"
+text = "+# to Level of all Freezing Mark Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|150"]
+slug = "to_level_of_all_high_velocity_rounds_skills"
+text = "+# to Level of all High Velocity Rounds Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|90"]
+slug = "to_level_of_all_profane_ritual_skills"
+text = "+# to Level of all Profane Ritual Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|115"]
+slug = "to_level_of_all_rapid_shot_skills"
+text = "+# to Level of all Rapid Shot Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|69"]
+slug = "to_level_of_all_cast_on_minion_death_skills"
+text = "+# to Level of all Cast on Minion Death Skills"
+weight = 3
+tags = ["minion"]
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|75"]
+slug = "to_level_of_all_herald_of_plague_skills"
+text = "+# to Level of all Herald of Plague Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
@@ -1955,31 +1736,44 @@ weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|51"]
-slug = "to_level_of_all_siege_ballista_skills"
-text = "+# to Level of all Siege Ballista Skills"
+ids = ["explicit.stat_448592698|131"]
+slug = "to_level_of_all_war_banner_skills"
+text = "+# to Level of all War Banner Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|119"]
-slug = "to_level_of_all_arctic_armour_skills"
-text = "+# to Level of all Arctic Armour Skills"
-weight = 3
-tags = ["elemental", "spirit"]
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|11"]
-slug = "to_level_of_all_archmage_skills"
-text = "+# to Level of all Archmage Skills"
+ids = ["explicit.stat_448592698|71"]
+slug = "to_level_of_all_time_of_need_skills"
+text = "+# to Level of all Time of Need Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|97"]
-slug = "to_level_of_all_raise_zombie_skills"
-text = "+# to Level of all Raise Zombie Skills"
+ids = ["explicit.stat_448592698|133"]
+slug = "to_level_of_all_shield_charge_skills"
+text = "+# to Level of all Shield Charge Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|88"]
+slug = "to_level_of_all_siphoning_strike_skills"
+text = "+# to Level of all Siphoning Strike Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|83"]
+slug = "to_level_of_all_vulnerability_skills"
+text = "+# to Level of all Vulnerability Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|5"]
+slug = "to_level_of_all_attrition_skills"
+text = "+# to Level of all Attrition Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
@@ -1991,39 +1785,23 @@ weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|125"]
-slug = "to_level_of_all_mana_remnants_skills"
-text = "+# to Level of all Mana Remnants Skills"
-weight = 3
-tags = ["mana"]
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|127"]
-slug = "to_level_of_all_raging_spirits_skills"
-text = "+# to Level of all Raging Spirits Skills"
-weight = 3
-tags = ["spirit"]
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|164"]
-slug = "to_level_of_all_rolling_slam_skills"
-text = "+# to Level of all Rolling Slam Skills"
+ids = ["explicit.stat_448592698|170"]
+slug = "to_level_of_all_unearth_skills"
+text = "+# to Level of all Unearth Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|159"]
-slug = "to_level_of_all_contagion_skills"
-text = "+# to Level of all Contagion Skills"
+ids = ["explicit.stat_448592698|73"]
+slug = "to_level_of_all_shard_scavenger_skills"
+text = "+# to Level of all Shard Scavenger Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|77"]
-slug = "to_level_of_all_leap_slam_skills"
-text = "+# to Level of all Leap Slam Skills"
+ids = ["explicit.stat_448592698|27"]
+slug = "to_level_of_all_magnetic_salvo_skills"
+text = "+# to Level of all Magnetic Salvo Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
@@ -2036,176 +1814,72 @@ tags = ["crit"]
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|146"]
-slug = "to_level_of_all_stormcaller_arrow_skills"
-text = "+# to Level of all Stormcaller Arrow Skills"
+ids = ["explicit.stat_448592698|7"]
+slug = "to_level_of_all_charge_regulation_skills"
+text = "+# to Level of all Charge Regulation Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|151"]
-slug = "to_level_of_all_incendiary_shot_skills"
-text = "+# to Level of all Incendiary Shot Skills"
+ids = ["explicit.stat_448592698|24"]
+slug = "to_level_of_all_siege_cascade_skills"
+text = "+# to Level of all Siege Cascade Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|174"]
-slug = "to_level_of_all_armour_piercing_rounds_skills"
-text = "+# to Level of all Armour Piercing Rounds Skills"
-weight = 3
-tags = ["attack", "projectile"]
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|171"]
-slug = "to_level_of_all_poisonburst_arrow_skills"
-text = "+# to Level of all Poisonburst Arrow Skills"
-weight = 3
-tags = ["ailment"]
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|94"]
-slug = "to_level_of_all_storm_wave_skills"
-text = "+# to Level of all Storm Wave Skills"
+ids = ["explicit.stat_448592698|97"]
+slug = "to_level_of_all_raise_zombie_skills"
+text = "+# to Level of all Raise Zombie Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|170"]
-slug = "to_level_of_all_unearth_skills"
-text = "+# to Level of all Unearth Skills"
+ids = ["explicit.stat_448592698|2"]
+slug = "to_level_of_all_cast_on_dodge_skills"
+text = "+# to Level of all Cast on Dodge Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|58"]
-slug = "to_level_of_all_dark_effigy_skills"
-text = "+# to Level of all Dark Effigy Skills"
+ids = ["explicit.stat_448592698|152"]
+slug = "to_level_of_all_vaulting_impact_skills"
+text = "+# to Level of all Vaulting Impact Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|144"]
-slug = "to_level_of_all_tempest_bell_skills"
-text = "+# to Level of all Tempest Bell Skills"
+ids = ["explicit.stat_448592698|169"]
+slug = "to_level_of_all_frozen_locus_skills"
+text = "+# to Level of all Frozen Locus Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|158"]
-slug = "to_level_of_all_earthquake_skills"
-text = "+# to Level of all Earthquake Skills"
+ids = ["explicit.stat_448592698|17"]
+slug = "to_level_of_all_skeletal_cleric_skills"
+text = "+# to Level of all Skeletal Cleric Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|145"]
-slug = "to_level_of_all_bone_cage_skills"
-text = "+# to Level of all Bone Cage Skills"
+ids = ["explicit.stat_448592698|163"]
+slug = "to_level_of_all_boneshatter_skills"
+text = "+# to Level of all Boneshatter Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|39"]
-slug = "to_level_of_all_stampede_skills"
-text = "+# to Level of all Stampede Skills"
+ids = ["explicit.stat_448592698|165"]
+slug = "to_level_of_all_escape_shot_skills"
+text = "+# to Level of all Escape Shot Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|155"]
-slug = "to_level_of_all_falling_thunder_skills"
-text = "+# to Level of all Falling Thunder Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|21"]
-slug = "to_level_of_all_ancestral_warrior_totem_skills"
-text = "+# to Level of all Ancestral Warrior Totem Skills"
-weight = 3
-tags = ["totem"]
-subject = "totem"
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|114"]
-slug = "to_level_of_all_molten_blast_skills"
-text = "+# to Level of all Molten Blast Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|41"]
-slug = "to_level_of_all_shockburst_rounds_skills"
-text = "+# to Level of all Shockburst Rounds Skills"
-weight = 3
-tags = ["ailment"]
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|99"]
-slug = "to_level_of_all_incinerate_skills"
-text = "+# to Level of all Incinerate Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|156"]
-slug = "to_level_of_all_lightning_arrow_skills"
-text = "+# to Level of all Lightning Arrow Skills"
-weight = 3
-tags = ["elemental"]
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|23"]
-slug = "to_level_of_all_hammer_of_the_gods_skills"
-text = "+# to Level of all Hammer of the Gods Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|130"]
-slug = "to_level_of_all_scavenged_plating_skills"
-text = "+# to Level of all Scavenged Plating Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|147"]
-slug = "to_level_of_all_snipe_skills"
-text = "+# to Level of all Snipe Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|107"]
-slug = "to_level_of_all_bonestorm_skills"
-text = "+# to Level of all Bonestorm Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|137"]
-slug = "to_level_of_all_infernal_cry_skills"
-text = "+# to Level of all Infernal Cry Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|46"]
-slug = "to_level_of_all_despair_skills"
-text = "+# to Level of all Despair Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|106"]
-slug = "to_level_of_all_tempest_flurry_skills"
-text = "+# to Level of all Tempest Flurry Skills"
+ids = ["explicit.stat_448592698|121"]
+slug = "to_level_of_all_herald_of_ice_skills"
+text = "+# to Level of all Herald of Ice Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
@@ -2217,74 +1891,146 @@ weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|26"]
-slug = "to_level_of_all_cluster_grenade_skills"
-text = "+# to Level of all Cluster Grenade Skills"
+ids = ["explicit.stat_448592698|96"]
+slug = "to_level_of_all_voltaic_mark_skills"
+text = "+# to Level of all Voltaic Mark Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|113"]
-slug = "to_level_of_all_resonating_shield_skills"
-text = "+# to Level of all Resonating Shield Skills"
+ids = ["explicit.stat_448592698|135"]
+slug = "to_level_of_all_armour_breaker_skills"
+text = "+# to Level of all Armour Breaker Skills"
+weight = 3
+tags = ["aoe", "attack", "melee", "physical"]
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|125"]
+slug = "to_level_of_all_mana_remnants_skills"
+text = "+# to Level of all Mana Remnants Skills"
+weight = 3
+tags = ["mana"]
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|168"]
+slug = "to_level_of_all_explosive_grenade_skills"
+text = "+# to Level of all Explosive Grenade Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|57"]
-slug = "to_level_of_all_fireball_skills"
-text = "+# to Level of all Fireball Skills"
-weight = 3
-tags = ["elemental"]
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|92"]
-slug = "to_level_of_all_explosive_shot_skills"
-text = "+# to Level of all Explosive Shot Skills"
+ids = ["explicit.stat_448592698|58"]
+slug = "to_level_of_all_dark_effigy_skills"
+text = "+# to Level of all Dark Effigy Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|19"]
-slug = "to_level_of_all_lightning_conduit_skills"
-text = "+# to Level of all Lightning Conduit Skills"
-weight = 3
-tags = ["elemental"]
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|34"]
-slug = "to_level_of_all_hexblast_skills"
-text = "+# to Level of all Hexblast Skills"
+ids = ["explicit.stat_448592698|112"]
+slug = "to_level_of_all_perfect_strike_skills"
+text = "+# to Level of all Perfect Strike Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|103"]
-slug = "to_level_of_all_ice_strike_skills"
-text = "+# to Level of all Ice Strike Skills"
+ids = ["explicit.stat_448592698|87"]
+slug = "to_level_of_all_voltaic_grenade_skills"
+text = "+# to Level of all Voltaic Grenade Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|49"]
-slug = "to_level_of_all_sunder_skills"
-text = "+# to Level of all Sunder Skills"
+ids = ["explicit.stat_448592698|119"]
+slug = "to_level_of_all_arctic_armour_skills"
+text = "+# to Level of all Arctic Armour Skills"
+weight = 3
+tags = ["elemental", "spirit"]
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|8"]
+slug = "to_level_of_all_alchemist_s_boon_skills"
+text = "+# to Level of all Alchemist's Boon Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|84"]
-slug = "to_level_of_all_earthshatter_skills"
-text = "+# to Level of all Earthshatter Skills"
+ids = ["explicit.stat_448592698|10"]
+slug = "to_level_of_all_sacrifice_skills"
+text = "+# to Level of all Sacrifice Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|16"]
-slug = "to_level_of_all_skeletal_brute_skills"
-text = "+# to Level of all Skeletal Brute Skills"
+ids = ["explicit.stat_448592698|93"]
+slug = "to_level_of_all_glacial_bolt_skills"
+text = "+# to Level of all Glacial Bolt Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|128"]
+slug = "to_level_of_all_wind_dancer_skills"
+text = "+# to Level of all Wind Dancer Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|146"]
+slug = "to_level_of_all_stormcaller_arrow_skills"
+text = "+# to Level of all Stormcaller Arrow Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|164"]
+slug = "to_level_of_all_rolling_slam_skills"
+text = "+# to Level of all Rolling Slam Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|53"]
+slug = "to_level_of_all_mana_tempest_skills"
+text = "+# to Level of all Mana Tempest Skills"
+weight = 3
+tags = ["mana"]
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|79"]
+slug = "to_level_of_all_sniper_s_mark_skills"
+text = "+# to Level of all Sniper's Mark Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|122"]
+slug = "to_level_of_all_herald_of_thunder_skills"
+text = "+# to Level of all Herald of Thunder Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|116"]
+slug = "to_level_of_all_ice_shards_skills"
+text = "+# to Level of all Ice Shards Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|51"]
+slug = "to_level_of_all_siege_ballista_skills"
+text = "+# to Level of all Siege Ballista Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|11"]
+slug = "to_level_of_all_archmage_skills"
+text = "+# to Level of all Archmage Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
@@ -2297,17 +2043,111 @@ tags = ["elemental"]
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|123"]
-slug = "to_level_of_all_plague_bearer_skills"
-text = "+# to Level of all Plague Bearer Skills"
+ids = ["explicit.stat_448592698|162"]
+slug = "to_level_of_all_flame_wall_skills"
+text = "+# to Level of all Flame Wall Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|112"]
-slug = "to_level_of_all_perfect_strike_skills"
-text = "+# to Level of all Perfect Strike Skills"
+ids = ["explicit.stat_448592698|134"]
+slug = "to_level_of_all_enfeeble_skills"
+text = "+# to Level of all Enfeeble Skills"
 weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|167"]
+slug = "to_level_of_all_killing_palm_skills"
+text = "+# to Level of all Killing Palm Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|117"]
+slug = "to_level_of_all_shockburst_shards_skills"
+text = "+# to Level of all Shockburst Shards Skills"
+weight = 3
+tags = ["ailment"]
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|151"]
+slug = "to_level_of_all_incendiary_shot_skills"
+text = "+# to Level of all Incendiary Shot Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|173"]
+slug = "to_level_of_all_fragmentation_rounds_skills"
+text = "+# to Level of all Fragmentation Rounds Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|111"]
+slug = "to_level_of_all_snap_skills"
+text = "+# to Level of all Snap Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|55"]
+slug = "to_level_of_all_charged_staff_skills"
+text = "+# to Level of all Charged Staff Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|113"]
+slug = "to_level_of_all_resonating_shield_skills"
+text = "+# to Level of all Resonating Shield Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|174"]
+slug = "to_level_of_all_armour_piercing_rounds_skills"
+text = "+# to Level of all Armour Piercing Rounds Skills"
+weight = 3
+tags = ["attack", "projectile"]
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|18"]
+slug = "to_level_of_all_eye_of_winter_skills"
+text = "+# to Level of all Eye of Winter Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|155"]
+slug = "to_level_of_all_falling_thunder_skills"
+text = "+# to Level of all Falling Thunder Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|92"]
+slug = "to_level_of_all_explosive_shot_skills"
+text = "+# to Level of all Explosive Shot Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|77"]
+slug = "to_level_of_all_leap_slam_skills"
+text = "+# to Level of all Leap Slam Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|171"]
+slug = "to_level_of_all_poisonburst_arrow_skills"
+text = "+# to Level of all Poisonburst Arrow Skills"
+weight = 3
+tags = ["ailment"]
 note = "skill levels are the top scaler"
 
 [[category.mod]]
@@ -2318,65 +2158,16 @@ weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|93"]
-slug = "to_level_of_all_glacial_bolt_skills"
-text = "+# to Level of all Glacial Bolt Skills"
+ids = ["explicit.stat_448592698|123"]
+slug = "to_level_of_all_plague_bearer_skills"
+text = "+# to Level of all Plague Bearer Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|25"]
-slug = "to_level_of_all_plasma_blast_skills"
-text = "+# to Level of all Plasma Blast Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|15"]
-slug = "to_level_of_all_flameblast_skills"
-text = "+# to Level of all Flameblast Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|117"]
-slug = "to_level_of_all_galvanic_shards_skills"
-text = "+# to Level of all Galvanic Shards Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|126"]
-slug = "to_level_of_all_magma_barrier_skills"
-text = "+# to Level of all Magma Barrier Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|35"]
-slug = "to_level_of_all_whirling_assault_skills"
-text = "+# to Level of all Whirling Assault Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|168"]
-slug = "to_level_of_all_explosive_grenade_skills"
-text = "+# to Level of all Explosive Grenade Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|91"]
-slug = "to_level_of_all_shield_wall_skills"
-text = "+# to Level of all Shield Wall Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|38"]
-slug = "to_level_of_all_shattering_palm_skills"
-text = "+# to Level of all Shattering Palm Skills"
+ids = ["explicit.stat_448592698|129"]
+slug = "to_level_of_all_grim_feast_skills"
+text = "+# to Level of all Grim Feast Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
@@ -2388,25 +2179,94 @@ weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|136"]
-slug = "to_level_of_all_shockwave_totem_skills"
-text = "+# to Level of all Shockwave Totem Skills"
-weight = 3
-tags = ["ailment", "totem"]
-subject = "totem"
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|153"]
-slug = "to_level_of_all_ice_nova_skills"
-text = "+# to Level of all Ice Nova Skills"
+ids = ["explicit.stat_448592698|38"]
+slug = "to_level_of_all_shattering_palm_skills"
+text = "+# to Level of all Shattering Palm Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|61"]
-slug = "to_level_of_all_ice_shot_skills"
-text = "+# to Level of all Ice Shot Skills"
+ids = ["explicit.stat_448592698|130"]
+slug = "to_level_of_all_scavenged_plating_skills"
+text = "+# to Level of all Scavenged Plating Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|35"]
+slug = "to_level_of_all_whirling_assault_skills"
+text = "+# to Level of all Whirling Assault Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|127"]
+slug = "to_level_of_all_raging_spirits_skills"
+text = "+# to Level of all Raging Spirits Skills"
+weight = 3
+tags = ["spirit"]
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|20"]
+slug = "to_level_of_all_spiral_volley_skills"
+text = "+# to Level of all Spiral Volley Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|147"]
+slug = "to_level_of_all_snipe_skills"
+text = "+# to Level of all Snipe Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|54"]
+slug = "to_level_of_all_oil_grenade_skills"
+text = "+# to Level of all Oil Grenade Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|23"]
+slug = "to_level_of_all_hammer_of_the_gods_skills"
+text = "+# to Level of all Hammer of the Gods Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|84"]
+slug = "to_level_of_all_earthshatter_skills"
+text = "+# to Level of all Earthshatter Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|46"]
+slug = "to_level_of_all_despair_skills"
+text = "+# to Level of all Despair Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|25"]
+slug = "to_level_of_all_plasma_blast_skills"
+text = "+# to Level of all Plasma Blast Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|158"]
+slug = "to_level_of_all_earthquake_skills"
+text = "+# to Level of all Earthquake Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|99"]
+slug = "to_level_of_all_incinerate_skills"
+text = "+# to Level of all Incinerate Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
@@ -2418,9 +2278,38 @@ weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|3"]
-slug = "to_level_of_all_blink_skills"
-text = "+# to Level of all Blink Skills"
+ids = ["explicit.stat_448592698|57"]
+slug = "to_level_of_all_fireball_skills"
+text = "+# to Level of all Fireball Skills"
+weight = 3
+tags = ["elemental"]
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|39"]
+slug = "to_level_of_all_stampede_skills"
+text = "+# to Level of all Stampede Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|91"]
+slug = "to_level_of_all_shield_wall_skills"
+text = "+# to Level of all Shield Wall Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|107"]
+slug = "to_level_of_all_bonestorm_skills"
+text = "+# to Level of all Bonestorm Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|145"]
+slug = "to_level_of_all_bone_cage_skills"
+text = "+# to Level of all Bone Cage Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
@@ -2432,24 +2321,101 @@ weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|139"]
-slug = "to_level_of_all_essence_drain_skills"
-text = "+# to Level of all Essence Drain Skills"
+ids = ["explicit.stat_448592698|156"]
+slug = "to_level_of_all_lightning_arrow_skills"
+text = "+# to Level of all Lightning Arrow Skills"
+weight = 3
+tags = ["elemental"]
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|103"]
+slug = "to_level_of_all_ice_strike_skills"
+text = "+# to Level of all Ice Strike Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|199", "explicit.stat_448592698|186"]
-slug = "to_level_of_all_herald_of_blood_skills"
-text = "+# to Level of all Herald of Blood Skills"
+ids = ["explicit.stat_448592698|15"]
+slug = "to_level_of_all_flameblast_skills"
+text = "+# to Level of all Flameblast Skills"
 weight = 3
-ambiguous = true  # matched by OR across these ids
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|80"]
-slug = "to_level_of_all_flammability_skills"
-text = "+# to Level of all Flammability Skills"
+ids = ["explicit.stat_448592698|98"]
+slug = "to_level_of_all_arc_skills"
+text = "+# to Level of all Arc Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|34"]
+slug = "to_level_of_all_hexblast_skills"
+text = "+# to Level of all Hexblast Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|61"]
+slug = "to_level_of_all_ice_shot_skills"
+text = "+# to Level of all Ice Shot Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|49"]
+slug = "to_level_of_all_sunder_skills"
+text = "+# to Level of all Sunder Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|16"]
+slug = "to_level_of_all_skeletal_brute_skills"
+text = "+# to Level of all Skeletal Brute Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|109"]
+slug = "to_level_of_all_solar_orb_skills"
+text = "+# to Level of all Solar Orb Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|144"]
+slug = "to_level_of_all_tempest_bell_skills"
+text = "+# to Level of all Tempest Bell Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|3"]
+slug = "to_level_of_all_blink_skills"
+text = "+# to Level of all Blink Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|41"]
+slug = "to_level_of_all_galvanic_rounds_skills"
+text = "+# to Level of all Galvanic Rounds Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|106"]
+slug = "to_level_of_all_tempest_flurry_skills"
+text = "+# to Level of all Tempest Flurry Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_1992191903"]
+slug = "to_level_of_all_mark_skills"
+text = "# to Level of all Mark Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
@@ -2462,10 +2428,25 @@ tags = ["ailment"]
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|109"]
-slug = "to_level_of_all_solar_orb_skills"
-text = "+# to Level of all Solar Orb Skills"
+ids = ["explicit.stat_448592698|80"]
+slug = "to_level_of_all_flammability_skills"
+text = "+# to Level of all Flammability Skills"
 weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|89"]
+slug = "to_level_of_all_gas_arrow_skills"
+text = "+# to Level of all Gas Arrow Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|19"]
+slug = "to_level_of_all_lightning_conduit_skills"
+text = "+# to Level of all Lightning Conduit Skills"
+weight = 3
+tags = ["elemental"]
 note = "skill levels are the top scaler"
 
 [[category.mod]]
@@ -2484,6 +2465,29 @@ tags = ["ailment"]
 note = "skill levels are the top scaler"
 
 [[category.mod]]
+ids = ["explicit.stat_448592698|139"]
+slug = "to_level_of_all_essence_drain_skills"
+text = "+# to Level of all Essence Drain Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_805298720"]
+slug = "to_level_of_all_curse_skills"
+text = "# to Level of all Curse Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|21"]
+slug = "to_level_of_all_ancestral_warrior_totem_skills"
+text = "+# to Level of all Ancestral Warrior Totem Skills"
+weight = 3
+tags = ["totem"]
+subject = "totem"
+note = "skill levels are the top scaler"
+
+[[category.mod]]
 ids = ["explicit.stat_448592698|66"]
 slug = "to_level_of_all_cast_on_ignite_skills"
 text = "+# to Level of all Cast on Ignite Skills"
@@ -2491,9 +2495,39 @@ weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|98"]
-slug = "to_level_of_all_arc_skills"
-text = "+# to Level of all Arc Skills"
+ids = ["explicit.stat_448592698|153"]
+slug = "to_level_of_all_ice_nova_skills"
+text = "+# to Level of all Ice Nova Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|126"]
+slug = "to_level_of_all_magma_barrier_skills"
+text = "+# to Level of all Magma Barrier Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|37"]
+slug = "to_level_of_all_comet_skills"
+text = "+# to Level of all Comet Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|136"]
+slug = "to_level_of_all_shockwave_totem_skills"
+text = "+# to Level of all Shockwave Totem Skills"
+weight = 3
+tags = ["ailment", "totem"]
+subject = "totem"
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|141"]
+slug = "to_level_of_all_skeletal_arsonist_skills"
+text = "+# to Level of all Skeletal Arsonist Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
@@ -2501,20 +2535,6 @@ note = "skill levels are the top scaler"
 ids = ["explicit.stat_448592698|50"]
 slug = "to_level_of_all_skeletal_reaver_skills"
 text = "+# to Level of all Skeletal Reaver Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|178"]
-slug = "to_level_of_all_blood_hunt_skills"
-text = "+# to Level of all Blood Hunt Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|141"]
-slug = "to_level_of_all_skeletal_arsonist_skills"
-text = "+# to Level of all Skeletal Arsonist Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
@@ -2527,25 +2547,18 @@ ambiguous = true  # matched by OR across these ids
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|196"]
-slug = "to_level_of_all_elemental_sundering_skills"
-text = "+# to Level of all Elemental Sundering Skills"
-weight = 3
-tags = ["elemental"]
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|189"]
-slug = "to_level_of_all_fangs_of_frost_skills"
-text = "+# to Level of all Fangs of Frost Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
 ids = ["explicit.stat_448592698|101"]
 slug = "to_level_of_all_skeletal_frost_mage_skills"
 text = "+# to Level of all Skeletal Frost Mage Skills"
 weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|199", "explicit.stat_448592698|186"]
+slug = "to_level_of_all_herald_of_blood_skills"
+text = "+# to Level of all Herald of Blood Skills"
+weight = 3
+ambiguous = true  # matched by OR across these ids
 note = "skill levels are the top scaler"
 
 [[category.mod]]
@@ -2556,58 +2569,9 @@ weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|190"]
-slug = "to_level_of_all_wind_serpent_s_fury_skills"
-text = "+# to Level of all Wind Serpent's Fury Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|192"]
-slug = "to_level_of_all_bloodhound_s_mark_skills"
-text = "+# to Level of all Bloodhound's Mark Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|177"]
-slug = "to_level_of_all_disengage_skills"
-text = "+# to Level of all Disengage Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|37"]
-slug = "to_level_of_all_comet_skills"
-text = "+# to Level of all Comet Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|203"]
-slug = "to_level_of_all_cull_the_weak_skills"
-text = "+# to Level of all Cull The Weak Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|227"]
-slug = "to_level_of_all_wing_blast_skills"
-text = "+# to Level of all Wing Blast Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|217"]
-slug = "to_level_of_all_rolling_magma_skills"
-text = "+# to Level of all Rolling Magma Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|202"]
-slug = "to_level_of_all_convalescence_skills"
-text = "+# to Level of all Convalescence Skills"
+ids = ["explicit.stat_448592698|197"]
+slug = "to_level_of_all_trinity_skills"
+text = "+# to Level of all Trinity Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
@@ -2619,6 +2583,20 @@ weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
+ids = ["explicit.stat_448592698|188"]
+slug = "to_level_of_all_primal_strikes_skills"
+text = "+# to Level of all Primal Strikes Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|187"]
+slug = "to_level_of_all_whirlwind_lance_skills"
+text = "+# to Level of all Whirlwind Lance Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
 ids = ["explicit.stat_448592698|179"]
 slug = "to_level_of_all_whirling_slash_skills"
 text = "+# to Level of all Whirling Slash Skills"
@@ -2626,9 +2604,59 @@ weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|243"]
-slug = "to_level_of_all_feral_invocation_skills"
-text = "+# to Level of all Feral Invocation Skills"
+ids = ["explicit.stat_448592698|203"]
+slug = "to_level_of_all_cull_the_weak_skills"
+text = "+# to Level of all Cull The Weak Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|177"]
+slug = "to_level_of_all_disengage_skills"
+text = "+# to Level of all Disengage Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|196"]
+slug = "to_level_of_all_elemental_sundering_skills"
+text = "+# to Level of all Elemental Sundering Skills"
+weight = 3
+tags = ["elemental"]
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|178"]
+slug = "to_level_of_all_blood_hunt_skills"
+text = "+# to Level of all Blood Hunt Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|192"]
+slug = "to_level_of_all_bloodhound_s_mark_skills"
+text = "+# to Level of all Bloodhound's Mark Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|207"]
+slug = "to_level_of_all_forge_hammer_skills"
+text = "+# to Level of all Forge Hammer Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|202"]
+slug = "to_level_of_all_convalescence_skills"
+text = "+# to Level of all Convalescence Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|195"]
+slug = "to_level_of_all_storm_lance_skills"
+text = "+# to Level of all Storm Lance Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
@@ -2640,6 +2668,20 @@ weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
+ids = ["explicit.stat_448592698|210"]
+slug = "to_level_of_all_ice_tipped_arrows_skills"
+text = "+# to Level of all Ice-Tipped Arrows Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|189"]
+slug = "to_level_of_all_fangs_of_frost_skills"
+text = "+# to Level of all Fangs of Frost Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
 ids = ["explicit.stat_448592698|209"]
 slug = "to_level_of_all_toxic_domain_skills"
 text = "+# to Level of all Toxic Domain Skills"
@@ -2647,23 +2689,58 @@ weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|204"]
-slug = "to_level_of_all_ravenous_swarm_skills"
-text = "+# to Level of all Ravenous Swarm Skills"
+ids = ["explicit.stat_448592698|176"]
+slug = "to_level_of_all_rapid_assault_skills"
+text = "+# to Level of all Rapid Assault Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|225"]
-slug = "to_level_of_all_ferocious_roar_skills"
-text = "+# to Level of all Ferocious Roar Skills"
+ids = ["explicit.stat_448592698|154"]
+slug = "to_level_of_all_spark_skills"
+text = "+# to Level of all Spark Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|195"]
-slug = "to_level_of_all_storm_lance_skills"
-text = "+# to Level of all Storm Lance Skills"
+ids = ["explicit.stat_448592698|180"]
+slug = "to_level_of_all_spearfield_skills"
+text = "+# to Level of all Spearfield Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|184"]
+slug = "to_level_of_all_explosive_spear_skills"
+text = "+# to Level of all Explosive Spear Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|198"]
+slug = "to_level_of_all_trail_of_caltrops_skills"
+text = "+# to Level of all Trail of Caltrops Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|227"]
+slug = "to_level_of_all_wing_blast_skills"
+text = "+# to Level of all Wing Blast Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|231"]
+slug = "to_level_of_all_fury_of_the_mountain_skills"
+text = "+# to Level of all Fury of the Mountain Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|212"]
+slug = "to_level_of_all_mortar_cannon_skills"
+text = "+# to Level of all Mortar Cannon Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
@@ -2682,86 +2759,17 @@ weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|210"]
-slug = "to_level_of_all_ice_tipped_arrows_skills"
-text = "+# to Level of all Ice-Tipped Arrows Skills"
+ids = ["explicit.stat_448592698|215"]
+slug = "to_level_of_all_cast_on_elemental_ailment_skills"
+text = "+# to Level of all Cast on Elemental Ailment Skills"
 weight = 3
+tags = ["elemental"]
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|240"]
-slug = "to_level_of_all_savage_fury_skills"
-text = "+# to Level of all Savage Fury Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|213"]
-slug = "to_level_of_all_mirage_archer_skills"
-text = "+# to Level of all Mirage Archer Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|176"]
-slug = "to_level_of_all_rapid_assault_skills"
-text = "+# to Level of all Rapid Assault Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|212"]
-slug = "to_level_of_all_mortar_cannon_skills"
-text = "+# to Level of all Mortar Cannon Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|198"]
-slug = "to_level_of_all_trail_of_caltrops_skills"
-text = "+# to Level of all Trail of Caltrops Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|237"]
-slug = "to_level_of_all_arctic_howl_skills"
-text = "+# to Level of all Arctic Howl Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|214"]
-slug = "to_level_of_all_siphon_elements_skills"
-text = "+# to Level of all Siphon Elements Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|188"]
-slug = "to_level_of_all_primal_strikes_skills"
-text = "+# to Level of all Primal Strikes Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|197"]
-slug = "to_level_of_all_trinity_skills"
-text = "+# to Level of all Trinity Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|238"]
-slug = "to_level_of_all_briarpatch_skills"
-text = "+# to Level of all Briarpatch Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|223"]
-slug = "to_level_of_all_thunderstorm_skills"
-text = "+# to Level of all Thunderstorm Skills"
+ids = ["explicit.stat_448592698|205"]
+slug = "to_level_of_all_iron_ward_skills"
+text = "+# to Level of all Iron Ward Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
@@ -2773,37 +2781,51 @@ weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
+ids = ["explicit.stat_448592698|240"]
+slug = "to_level_of_all_savage_fury_skills"
+text = "+# to Level of all Savage Fury Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|221"]
+slug = "to_level_of_all_pounce_skills"
+text = "+# to Level of all Pounce Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|228"]
+slug = "to_level_of_all_oil_barrage_skills"
+text = "+# to Level of all Oil Barrage Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|214"]
+slug = "to_level_of_all_siphon_elements_skills"
+text = "+# to Level of all Siphon Elements Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|238"]
+slug = "to_level_of_all_briarpatch_skills"
+text = "+# to Level of all Briarpatch Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|217"]
+slug = "to_level_of_all_rolling_magma_skills"
+text = "+# to Level of all Rolling Magma Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
 ids = ["explicit.stat_448592698|242"]
 slug = "to_level_of_all_barkskin_skills"
 text = "+# to Level of all Barkskin Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|207"]
-slug = "to_level_of_all_forge_hammer_skills"
-text = "+# to Level of all Forge Hammer Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|205"]
-slug = "to_level_of_all_iron_ward_skills"
-text = "+# to Level of all Iron Ward Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|234"]
-slug = "to_level_of_all_devour_skills"
-text = "+# to Level of all Devour Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|231"]
-slug = "to_level_of_all_fury_of_the_mountain_skills"
-text = "+# to Level of all Fury of the Mountain Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
@@ -2815,45 +2837,9 @@ weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|236"]
-slug = "to_level_of_all_lunar_blessing_skills"
-text = "+# to Level of all Lunar Blessing Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|244"]
-slug = "to_level_of_all_living_bomb_skills"
-text = "+# to Level of all Living Bomb Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
 ids = ["explicit.stat_448592698|241"]
 slug = "to_level_of_all_walking_calamity_skills"
 text = "+# to Level of all Walking Calamity Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|180"]
-slug = "to_level_of_all_spearfield_skills"
-text = "+# to Level of all Spearfield Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|215"]
-slug = "to_level_of_all_cast_on_elemental_ailment_skills"
-text = "+# to Level of all Cast on Elemental Ailment Skills"
-weight = 3
-tags = ["elemental"]
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|187"]
-slug = "to_level_of_all_whirlwind_lance_skills"
-text = "+# to Level of all Whirlwind Lance Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
@@ -2865,9 +2851,30 @@ weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|224"]
-slug = "to_level_of_all_furious_slam_skills"
-text = "+# to Level of all Furious Slam Skills"
+ids = ["explicit.stat_448592698|225"]
+slug = "to_level_of_all_ferocious_roar_skills"
+text = "+# to Level of all Ferocious Roar Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|190"]
+slug = "to_level_of_all_wind_serpent_s_fury_skills"
+text = "+# to Level of all Wind Serpent's Fury Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|213"]
+slug = "to_level_of_all_projected_mirage_skills"
+text = "+# to Level of all Projected Mirage Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|223"]
+slug = "to_level_of_all_thunderstorm_skills"
+text = "+# to Level of all Thunderstorm Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
@@ -2882,6 +2889,27 @@ minion_subtype = "caster"
 note = "skill levels are the top scaler"
 
 [[category.mod]]
+ids = ["explicit.stat_448592698|183"]
+slug = "to_level_of_all_twister_skills"
+text = "+# to Level of all Twister Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|233"]
+slug = "to_level_of_all_lunar_assault_skills"
+text = "+# to Level of all Lunar Assault Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|236"]
+slug = "to_level_of_all_lunar_blessing_skills"
+text = "+# to Level of all Lunar Blessing Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
 ids = ["explicit.stat_448592698|191"]
 slug = "to_level_of_all_rake_skills"
 text = "+# to Level of all Rake Skills"
@@ -2889,37 +2917,9 @@ weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|221"]
-slug = "to_level_of_all_pounce_skills"
-text = "+# to Level of all Pounce Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|235"]
-slug = "to_level_of_all_thrashing_vines_skills"
-text = "+# to Level of all Thrashing Vines Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|182"]
-slug = "to_level_of_all_glacial_lance_skills"
-text = "+# to Level of all Glacial Lance Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|220"]
-slug = "to_level_of_all_wolf_pack_skills"
-text = "+# to Level of all Wolf Pack Skills"
-weight = 3
-note = "skill levels are the top scaler"
-
-[[category.mod]]
-ids = ["explicit.stat_448592698|184"]
-slug = "to_level_of_all_explosive_spear_skills"
-text = "+# to Level of all Explosive Spear Skills"
+ids = ["explicit.stat_448592698|224"]
+slug = "to_level_of_all_furious_slam_skills"
+text = "+# to Level of all Furious Slam Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
@@ -2927,6 +2927,48 @@ note = "skill levels are the top scaler"
 ids = ["explicit.stat_448592698|229"]
 slug = "to_level_of_all_flame_breath_skills"
 text = "+# to Level of all Flame Breath Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|204"]
+slug = "to_level_of_all_ravenous_swarm_skills"
+text = "+# to Level of all Ravenous Swarm Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|243"]
+slug = "to_level_of_all_feral_invocation_skills"
+text = "+# to Level of all Feral Invocation Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|244"]
+slug = "to_level_of_all_living_bomb_skills"
+text = "+# to Level of all Living Bomb Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|284"]
+slug = "to_level_of_all_blade_vortex_skills"
+text = "+# to Level of all Blade Vortex Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|237"]
+slug = "to_level_of_all_arctic_howl_skills"
+text = "+# to Level of all Arctic Howl Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|285"]
+slug = "to_level_of_all_viper_s_bite_skills"
+text = "+# to Level of all Viper's Bite Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
@@ -2939,23 +2981,51 @@ tags = ["elemental"]
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|228"]
-slug = "to_level_of_all_oil_barrage_skills"
-text = "+# to Level of all Oil Barrage Skills"
+ids = ["explicit.stat_448592698|271"]
+slug = "to_level_of_all_electrocution_trap_skills"
+text = "+# to Level of all Electrocution Trap Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|233"]
-slug = "to_level_of_all_lunar_assault_skills"
-text = "+# to Level of all Lunar Assault Skills"
+ids = ["explicit.stat_448592698|274"]
+slug = "to_level_of_all_ethereal_knives_skills"
+text = "+# to Level of all Ethereal Knives Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|222"]
-slug = "to_level_of_all_rampage_skills"
-text = "+# to Level of all Rampage Skills"
+ids = ["explicit.stat_448592698|182"]
+slug = "to_level_of_all_glacial_lance_skills"
+text = "+# to Level of all Glacial Lance Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|235"]
+slug = "to_level_of_all_thrashing_vines_skills"
+text = "+# to Level of all Thrashing Vines Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|270"]
+slug = "to_level_of_all_freezing_trap_skills"
+text = "+# to Level of all Freezing Trap Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|281"]
+slug = "to_level_of_all_cluster_trap_skills"
+text = "+# to Level of all Cluster Trap Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|280"]
+slug = "to_level_of_all_null_trap_skills"
+text = "+# to Level of all Null Trap Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
@@ -2967,16 +3037,66 @@ weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|183"]
-slug = "to_level_of_all_twister_skills"
-text = "+# to Level of all Twister Skills"
+ids = ["explicit.stat_448592698|290"]
+slug = "to_level_of_all_eclipse_skills"
+text = "+# to Level of all Eclipse Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
 [[category.mod]]
-ids = ["explicit.stat_448592698|154"]
-slug = "to_level_of_all_spark_skills"
-text = "+# to Level of all Spark Skills"
+ids = ["explicit.stat_448592698|245"]
+slug = "to_level_of_all_soul_extraction_skills"
+text = "+# to Level of all Soul Extraction Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|222"]
+slug = "to_level_of_all_rampage_skills"
+text = "+# to Level of all Rampage Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|298"]
+slug = "to_level_of_all_spirits_of_solerai_skills"
+text = "+# to Level of all Spirits of Solerai Skills"
+weight = 3
+tags = ["spirit"]
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|294"]
+slug = "to_level_of_all_gladiator_s_prowess_skills"
+text = "+# to Level of all Gladiator's Prowess Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|269"]
+slug = "to_level_of_all_concussive_trap_skills"
+text = "+# to Level of all Concussive Trap Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|266"]
+slug = "to_level_of_all_shroud_skills"
+text = "+# to Level of all Shroud Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|258"]
+slug = "to_level_of_all_echoing_strikes_skills"
+text = "+# to Level of all Echoing Strikes Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|293"]
+slug = "to_level_of_all_duplicity_skills"
+text = "+# to Level of all Duplicity Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
@@ -2984,6 +3104,268 @@ note = "skill levels are the top scaler"
 ids = ["explicit.stat_448592698|206"]
 slug = "to_level_of_all_fortifying_cry_skills"
 text = "+# to Level of all Fortifying Cry Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|220"]
+slug = "to_level_of_all_wolf_pack_skills"
+text = "+# to Level of all Wolf Pack Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|267"]
+slug = "to_level_of_all_poison_trap_skills"
+text = "+# to Level of all Poison Trap Skills"
+weight = 3
+tags = ["ailment"]
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|234"]
+slug = "to_level_of_all_devour_skills"
+text = "+# to Level of all Devour Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|296"]
+slug = "to_level_of_all_shock_and_awe_skills"
+text = "+# to Level of all Shock and Awe Skills"
+weight = 3
+tags = ["ailment"]
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|247"]
+slug = "to_level_of_all_earthrend_skills"
+text = "+# to Level of all Earthrend Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|300"]
+slug = "to_level_of_all_molten_forge_skills"
+text = "+# to Level of all Molten Forge Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|288"]
+slug = "to_level_of_all_grim_bargain_skills"
+text = "+# to Level of all Grim Bargain Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|264"]
+slug = "to_level_of_all_seething_metal_skills"
+text = "+# to Level of all Seething Metal Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|301"]
+slug = "to_level_of_all_weaver_s_trap_skills"
+text = "+# to Level of all Weaver's Trap Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|263"]
+slug = "to_level_of_all_intimidate_skills"
+text = "+# to Level of all Intimidate Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|282"]
+slug = "to_level_of_all_whispers_of_the_damned_skills"
+text = "+# to Level of all Whispers of the Damned Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|273"]
+slug = "to_level_of_all_detonate_skills"
+text = "+# to Level of all Detonate Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|253"]
+slug = "to_level_of_all_engage_skills"
+text = "+# to Level of all Engage Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|277"]
+slug = "to_level_of_all_shadow_assault_skills"
+text = "+# to Level of all Shadow Assault Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|283"]
+slug = "to_level_of_all_contingency_plan_skills"
+text = "+# to Level of all Contingency Plan Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|268"]
+slug = "to_level_of_all_fire_trap_skills"
+text = "+# to Level of all Fire Trap Skills"
+weight = 3
+tags = ["elemental"]
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|257"]
+slug = "to_level_of_all_haemorrhage_skills"
+text = "+# to Level of all Haemorrhage Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|278"]
+slug = "to_level_of_all_shadow_extraction_skills"
+text = "+# to Level of all Shadow Extraction Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|259"]
+slug = "to_level_of_all_worldcutter_skills"
+text = "+# to Level of all Worldcutter Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|248"]
+slug = "to_level_of_all_blade_plunge_skills"
+text = "+# to Level of all Blade Plunge Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|250"]
+slug = "to_level_of_all_bloodied_blade_skills"
+text = "+# to Level of all Bloodied Blade Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|262"]
+slug = "to_level_of_all_rain_of_steel_skills"
+text = "+# to Level of all Rain of Steel Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|289"]
+slug = "to_level_of_all_cloak_of_darkness_skills"
+text = "+# to Level of all Cloak of Darkness Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|291"]
+slug = "to_level_of_all_jagged_edge_skills"
+text = "+# to Level of all Jagged Edge Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|272"]
+slug = "to_level_of_all_blood_rage_skills"
+text = "+# to Level of all Blood Rage Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|287"]
+slug = "to_level_of_all_scrap_collector_skills"
+text = "+# to Level of all Scrap Collector Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|249"]
+slug = "to_level_of_all_arcane_parry_skills"
+text = "+# to Level of all Arcane Parry Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|275"]
+slug = "to_level_of_all_pestilent_volley_skills"
+text = "+# to Level of all Pestilent Volley Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|295"]
+slug = "to_level_of_all_skewer_skills"
+text = "+# to Level of all Skewer Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|299"]
+slug = "to_level_of_all_rhoa_mount_skills"
+text = "+# to Level of all Rhoa Mount Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|246"]
+slug = "to_level_of_all_viper_strike_skills"
+text = "+# to Level of all Viper Strike Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|286"]
+slug = "to_level_of_all_cobra_lash_skills"
+text = "+# to Level of all Cobra Lash Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|251"]
+slug = "to_level_of_all_sand_scour_skills"
+text = "+# to Level of all Sand Scour Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|265"]
+slug = "to_level_of_all_blade_conduit_skills"
+text = "+# to Level of all Blade Conduit Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|255"]
+slug = "to_level_of_all_perforate_skills"
+text = "+# to Level of all Perforate Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|260"]
+slug = "to_level_of_all_slicing_winds_skills"
+text = "+# to Level of all Slicing Winds Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|254"]
+slug = "to_level_of_all_rending_dash_skills"
+text = "+# to Level of all Rending Dash Skills"
 weight = 3
 note = "skill levels are the top scaler"
 
@@ -2996,9 +3378,58 @@ tags = ["elemental"]
 note = "skill levels are the top scaler"
 
 [[category.mod]]
+ids = ["explicit.stat_448592698|256"]
+slug = "to_level_of_all_charged_slash_skills"
+text = "+# to Level of all Charged Slash Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|279"]
+slug = "to_level_of_all_whirling_blades_skills"
+text = "+# to Level of all Whirling Blades Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|276"]
+slug = "to_level_of_all_blade_of_night_skills"
+text = "+# to Level of all Blade of Night Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|297"]
+slug = "to_level_of_all_sandblast_skills"
+text = "+# to Level of all Sandblast Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
 ids = ["explicit.stat_448592698|230"]
 slug = "to_level_of_all_entangle_skills"
 text = "+# to Level of all Entangle Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|252"]
+slug = "to_level_of_all_cyclone_skills"
+text = "+# to Level of all Cyclone Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|261"]
+slug = "to_level_of_all_eviscerate_skills"
+text = "+# to Level of all Eviscerate Skills"
+weight = 3
+note = "skill levels are the top scaler"
+
+[[category.mod]]
+ids = ["explicit.stat_448592698|292"]
+slug = "to_level_of_all_nightmare_skills"
+text = "+# to Level of all Nightmare Skills"
 weight = 3
 note = "skill levels are the top scaler"
 

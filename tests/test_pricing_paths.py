@@ -722,7 +722,7 @@ def test_the_allowlisted_mods_with_an_implicit_twin_are_exactly_known():
     from sox.valuation.allowlists import load_mods
 
     with_twin = [m for m in load_mods() if m.implicit_ids]
-    assert len(with_twin) == 41
+    assert len(with_twin) == 44
     for entry in with_twin:
         assert all(i.startswith("implicit.") for i in entry.implicit_ids)
         # Same numeric stat, different table.
