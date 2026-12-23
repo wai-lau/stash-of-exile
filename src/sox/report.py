@@ -302,8 +302,6 @@ def _price_lines(priced: PricedItem, rates: dict[str, float]) -> list[str]:
                        f"  ·  ask {colour}{ask}{RESET}")
         elif priced.ask_ex is not None and priced.offers:
             out.append("             ask only — nobody is bidding for these")
-        if priced.stock and priced.stock < 20:
-            out.append("             thin book — few units are actually offered")
         # A fills price rests on completed trades, not listings — the one
         # measurement bait cannot touch — and the row says which it is.
         if priced.quoted == "fills":

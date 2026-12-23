@@ -2117,6 +2117,42 @@ def test_an_exchange_listed_item_is_priced_off_its_book_not_the_search(tmp_path)
     assert priced.category == "map.breachstone"
 
 
+def test_one_sellers_book_does_not_outrank_the_index(tmp_path):
+    """Omen of Sinistral Crystallisation, live: the exalted book was empty,
+    the divine book was one seller holding one unit at 468 divine, and the
+    headline read 468 div over a "thin book" caveat while the game's own
+    exchange filled the omen at a twelfth of a divine. The exchange answers
+    first for anything it lists, so a book it cannot price on must decline
+    outright, and the index answers instead."""
+    import types
+
+    from sox.cache import Cache
+    from sox.cli import _price_item
+    from sox.ggg.exchange import Book, Offer
+    from sox.scout import IndexEntry
+
+    class OneSeller:
+        def ids(self):
+            return {"Omen of Sinistral Crystallisation":
+                    "omen-of-sinistral-crystallisation"}
+
+        def book(self, item_id, have="exalted"):
+            if have == "divine" and item_id == "omen-of-sinistral-crystallisation":
+                return Book([Offer(ratio=468.0, stock=1)], 1)
+            return Book([], 0)
+
+    index = {"Omen of Sinistral Crystallisation":
+             IndexEntry("Omen of Sinistral Crystallisation", 275.0, 118, {})}
+    priced = _price_item(
+        load("OmenSinistral"), index, {"exalted": 1.0, "divine": 580.0},
+        MODS, BASES, UNIQUES, NOTABLES, None, Cache(tmp_path / "c.sqlite"),
+        types.SimpleNamespace(status="any", max_searches=4, force=False),
+        exchange=OneSeller(),
+    )
+    assert priced.source == "index"
+    assert priced.price_ex == 275.0
+
+
 def test_a_minions_resistance_is_not_the_players_total():
     """Woe Nail, live: "Minions have +25% to all Elemental Resistances" was
     summed three times into the ring's elemental total — 89 with the Ruby

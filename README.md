@@ -105,7 +105,7 @@ session, so sox holds no credentials at all.
 
 | Item | How it is priced |
 |---|---|
-| Anything the exchange lists by name — currency, runes, essences, omens, fragments, breachstones, uncut gems | the game's own Currency Exchange first — fills cannot be faked by bait listings, but must amount to a market: 5,000 ex and twenty units of the item — then the bulk trade book, read from sellers who are online in league, against both exalted and divine, the broader book answering |
+| Anything the exchange lists by name: currency, runes, essences, omens, uncut gems | in-game exchange fills, then the trade site's bulk book, then the index |
 | Most uniques | poe2scout index — free, no API call |
 | Cut gems (skill, support, meta) | the index when it names the gem; otherwise a trade search for that gem by name, floored at its level and quality. Its effect lines are never stat filters — a gem is one good at one level |
 | Rares, jewels | trade search for "the cheapest item at least as good as yours", every mod on the item in the first search, each compared at the floor of its roll's tier — a point under your roll is the same good |
@@ -113,6 +113,12 @@ session, so sox holds no credentials at all.
 | Waystones | the tier's bulk exchange book — a stone's search caps at 10,000 matches, a commodity. A stone worth running (loot 70 up) is run, not sold, and not searched; one under that with a single total at its market cliff is searched to sell, on that total; a Tier 16 is always searched, its book being bait. What the market pays, measured: [docs/waystones.md](docs/waystones.md) |
 | Tablets, relics, charms | trade search; no index covers them. A plain unit the exchange lists by name takes its bulk book instead — a rolled one is searched on its mods |
 | Anything allocating a notable | searched by the exact notable — a Megalomaniac's rolled notables, or a corrupted amulet's instill. An uncorrupted amulet's instill is never searched: the buyer can redo it, so it is not the good |
+
+Exchange fills come first because bait listings cannot fake them, but they
+must add up to a market: 5,000 ex traded and twenty units of the item. The
+bulk book is read from sellers who are online in league, in exalted and then
+in divine. A book holding under twenty units is skipped, since one seller
+can ask anything; when both are that thin the index price is used.
 
 The market row is a **ceiling**, not a comp: every listing returned is at
 least as good as your item on every constrained axis, so the cheapest one

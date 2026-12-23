@@ -31,6 +31,8 @@ STATIC = {"result": [
     ]},
     {"id": "Ritual", "label": "Ritual", "entries": [
         {"id": "omen-of-the-sovereign", "text": "Omen of the Sovereign"},
+        {"id": "omen-of-sinistral-crystallisation",
+         "text": "Omen of Sinistral Crystallisation"},
     ]},
     {"id": "Abyss", "label": "Abyss", "entries": [
         {"id": "preserved-cranium", "text": "Preserved Cranium"},
@@ -311,17 +313,32 @@ def test_a_deep_online_book_stands_without_a_divine_read(tmp_path):
     assert (priced.price_ex, priced.quoted) == (6.0, "exalted")
 
 
-def test_the_deeper_of_the_two_books_wins(tmp_path):
-    """A thin exalted book is a reason to look, not a reason to switch: the
-    divine side can be thinner still."""
+def test_two_thin_books_are_no_market(tmp_path):
+    """A thin exalted book is a reason to look at the divine side, and when
+    that is thinner still there is no book to price on at all: nine units
+    and two are a handful of stragglers either way, and the index answers."""
     from sox.valuation.exchange_pricer import price_by_exchange
 
     client = four_sided(tmp_path, {
         ("exalted", "omen-of-the-sovereign"): [(10, 1, 5), (10, 1, 4)],
         ("divine", "omen-of-the-sovereign"): [(2.67, 1, 2)],
     })
-    priced = price_by_exchange("Omen of the Sovereign", client, divine_ex=340.0)
-    assert (priced.price_ex, priced.quoted) == (10.0, "exalted")
+    assert price_by_exchange("Omen of the Sovereign", client, divine_ex=340.0) is None
+
+
+def test_one_seller_is_not_a_book(tmp_path):
+    """Omen of Sinistral Crystallisation, live: the exalted book was empty
+    and the divine book was ONE seller holding ONE unit at 468 divine, while
+    the game's own exchange filled it at a twelfth of a divine. The stock
+    quantile of one offer is that offer, and the report printed 468 div over
+    its own "thin book" caveat. Under twenty units no side is a market."""
+    from sox.valuation.exchange_pricer import price_by_exchange
+
+    client = four_sided(tmp_path, {
+        ("divine", "omen-of-sinistral-crystallisation"): [(468, 1, 1)],
+    })
+    assert price_by_exchange("Omen of Sinistral Crystallisation", client,
+                             divine_ex=580.0) is None
 
 
 def test_a_broad_book_beats_a_fat_paged_one(tmp_path):
@@ -415,7 +432,7 @@ def test_divine_is_never_priced_against_itself(tmp_path):
     from sox.valuation.exchange_pricer import price_by_exchange
 
     client = four_sided(tmp_path, {
-        ("exalted", "divine"): [(340, 1, 9)],
+        ("exalted", "divine"): [(340, 1, 90)],
         ("divine", "divine"): [(1, 1, 90000)],
     })
     priced = price_by_exchange("Divine Orb", client, divine_ex=340.0)

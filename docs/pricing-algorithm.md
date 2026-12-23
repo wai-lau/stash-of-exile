@@ -170,10 +170,20 @@ real depth begins. Read against the bid at 301, the midpoint prints
 | The price | `(ask + bid) / 2` | Neither side alone is a price: divine asked 420 and bid 301 while every other source said 358 — the midpoint said 360.5. The bid book is the same market read the other way round (sellers of exalted who want this item), so its units-per-exalted ratio inverts. |
 | No bid side | `ask alone` | Most cheap currency has no buyers at all — 1,303 sellers of that omen and not one bid — and there the ask is the only evidence there is. |
 | A crossed book | `decline, use the index` | If the bid comes back *above* the ask, one of the two sides is bait and the book does not say which. On Preserved Cranium every one of the 100 offers on the cheapest page read "1 Exalted for 1 Cranium", so the ask returned 1 against a real 500 ex bid and the midpoint printed 250 for an item the index prices at 3,449. Buy at the ask and sell at the bid forever — no market survives that, so the exchange declines rather than guessing. |
-| A thin book | `read again in divine, broader answers` | Under 20 units an exalted book cannot support a price, and for a dear item that is because nobody trades it in exalted: Khatal's Rejuvenation held 9 units at 10 ex while the divine side said 908. The broader book — more sellers quoting the item in that currency — answers, never the fatter page: the divine side of every cheap item is a wall of lazy one-divine asks, and comparing any size to it handed a ~6 ex omen to the wrong book at 362. The gate is sound only because of what sits in front of it — fills catch the deep-bait class, online status keeps ghosts out of the depth it measures. Divine itself is exempt: against itself the query says nothing, exactly as exalted's does. |
+| A thin book | `read again in divine, then the index` | Under 20 units a book cannot support a price. |
 | Sub-exalted prices | `bundles divide out` | One exalted for 40 Scrolls of Wisdom is 0.025 each. A bundle is how a price below one exalted is expressed at all. |
 | The rate table | `divine, chaos repriced` | Prices and the rate that renders them must come from one book. Reading a Divine Orb off the exchange while converting it with the index's rate printed it as `1.12 div` — the same orb measured twice. |
 | Coverage | `~780 ids, 14 groups` | Currency, runes, essences, omens, fragments, gems — and waystones, which the index does not price at all. Gear, jewels and uniques have no book, and that is the signal to fall back to the index. |
+
+A thin exalted book sends the item to its divine one because dear items do
+not trade in exalted: Khatal's Rejuvenation held 9 units at 10 ex while the
+divine side said 908. A divine book under 20 units is no market either, and
+the index answers. A deep exalted book is never compared with the divine
+side, which on every cheap item is a wall of lazy one-divine asks: any size
+comparison handed a ~6 ex omen to the wrong book at 362. The gate is sound
+only because of what sits in front of it. Fills catch the deep-bait class,
+and online status keeps ghosts out of the depth it measures. Divine itself
+is exempt: against itself the query says nothing, exactly as exalted's does.
 
 Every endpoint gets its **own rate governor**. Search answers
 `trade-search-request-limit` at 5:10:60, fetch answers
@@ -215,7 +225,6 @@ there is no exchange either, and everything falls back to the index.
 | `exchange 32.5 ex (1,303 offers, 18,520 in stock)` | Always. Depth is the evidence here, not a listing count. |
 | `bid 301 · ask 420` | Both sides exist. The spread is the honest width of the answer. |
 | `ask only — nobody is bidding for these` | The book has offers but no bids. |
-| `thin book — few units are actually offered` | Under 20 units in stock. |
 | `the game's own exchange — 84,602 ex of it traded in the last snapshot` | The price rests on completed in-game trades, not listings — the one measurement bait cannot touch. |
 | `the item search capped at 10,000 and reads a sample — this is the bulk book instead` | Past 10,000 matches the trade engine sorts only a kept sample — measured live, tier 15+ floored at 3 ex while its own subsets floored at 1 ex and at 1 transmute — so a capped search has described a commodity and its bulk book answers instead. A capped search with no book keeps the trade answer, branded `every search past the cap reads a sample`. |
 
@@ -461,8 +470,8 @@ currency never reached the trade search and nothing contradicted it.
 Bulk pricing fixes that reading, and inherits the same shape of risk:
 the tenth percentile and the ask/bid midpoint are chosen constants,
 checked against a handful of live books. A tenth clears the trap offers
-on a book 18,520 units deep; on a shallow one it can still land on a
-single seller, which is what the `thin book` row is for.
+on a book 18,520 units deep; on one barely past the
+twenty units a book needs, it can still land on a single seller.
 
 ### Uniques and gear still price off the index, unchecked
 

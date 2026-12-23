@@ -1,0 +1,10 @@
+Item Class: Omen
+Rarity: Currency
+Omen of Sinistral Crystallisation
+--------
+Stack Size: 1/10
+--------
+While this item is active in your inventory your next
+Perfect or Corrupted Essence will remove only Prefix modifiers
+--------
+Right click this item in your inventory to set it to be active. This item is consumed when triggered.

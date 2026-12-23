@@ -73,15 +73,18 @@ def fill_floor_ex(price_ex: float) -> float:
     """How much of an item must have traded for its fills to be a price."""
     return max(FILL_FLOOR_EX, FILL_FLOOR_UNITS * price_ex)
 
-# Below this many units an exalted book cannot support a price and the
-# divine book is read as well. Above it the exalted answer stands: the
-# divine side of every cheap item is a wall of lazy one-divine asks from
-# sellers who never expect a fill — the omen's held 14 online offers against
-# 12 exalted ones, and any size comparison hands a ~6 ex omen to the wrong
-# book at 362. The gate was unsound only while the books were read at "any",
-# where bait made the exalted side look deep; online books are not bait-deep,
-# and the bait class the gate once missed (Masterwork Rune) is priced by its
-# fills before any book is opened.
+# Below this many units a book is not a market and does not price: the
+# stock quantile of one offer is that offer, and Omen of Sinistral
+# Crystallisation's divine book — one seller, one unit, 468 divine over an
+# in-game fill of a twelfth — was reported as a 468 div item. An exalted
+# book under this is read against divine as well; above it the exalted
+# answer stands, because the divine side of every cheap item is a wall of
+# lazy one-divine asks from sellers who never expect a fill — the omen's
+# held 14 online offers against 12 exalted ones, and any size comparison
+# hands a ~6 ex omen to the wrong book at 362. The gate was unsound only
+# while the books were read at "any", where bait made the exalted side look
+# deep; online books are not bait-deep, and the bait class the gate once
+# missed (Masterwork Rune) is priced by its fills before any book is opened.
 THIN_STOCK = 20
 
 @dataclass(frozen=True)
@@ -106,6 +109,12 @@ def _read_book(exchange, item_id: str, unit: str, unit_ex: float) -> BulkPrice |
     asks = exchange.book(item_id, have=unit)
     ask = stock_weighted_quantile(asks.offers, QUANTILE)
     if ask is None:
+        return None
+    # Depth is what steps over the junk at the bottom of a book, and a page
+    # this shallow has nothing to step to: whatever one seller asks is the
+    # quantile. The bid side is not even read.
+    stock = sum(o.stock for o in asks.offers)
+    if stock < THIN_STOCK:
         return None
 
     # The bid book is the same market read the other way round: sellers of the
@@ -132,7 +141,7 @@ def _read_book(exchange, item_id: str, unit: str, unit_ex: float) -> BulkPrice |
     return BulkPrice(
         price_ex=((ask + bid) / 2 if bid else ask) * unit_ex,
         offers=asks.total,
-        stock=sum(o.stock for o in asks.offers),
+        stock=stock,
         ask_ex=ask * unit_ex,
         bid_ex=bid * unit_ex if bid is not None else None,
         quoted=unit,
@@ -163,18 +172,20 @@ def price_by_exchange(
     Most cheap currency has no bid side at all — sellers by the dozen and
     not a single buyer — and there the ask is the only evidence there is.
 
-    A book too thin to price is read AGAIN against divine, because the unit
-    an item trades in is a fact about the item: the dear ones are quoted in
-    divine and their exalted book is whoever happened to list one — Khatal's
-    Rejuvenation held 9 exalted-book units at 10 ex while the divine side
-    said 908. The gate is only sound because of what sits in front of it:
-    fills catch the items whose exalted book is deep BAIT (Masterwork Rune,
-    745 offers of "1 Exalted for 1"), and reading from online sellers keeps
-    the ghosts out of the depth the gate measures.
+    A book too thin to price is no book, and the item is read AGAIN against
+    divine, because the unit an item trades in is a fact about the item: the
+    dear ones are quoted in divine and their exalted book is whoever
+    happened to list one — Khatal's Rejuvenation held 9 exalted-book units
+    at 10 ex while the divine side said 908. When the divine side is thin
+    too there is no market here at all. The gate is only sound because of
+    what sits in front of it: fills catch the items whose exalted book is
+    deep BAIT (Masterwork Rune, 745 offers of "1 Exalted for 1"), and
+    reading from online sellers keeps the ghosts out of the depth the gate
+    measures.
 
     None is the signal to fall back to the index: uniques, gear and jewels
-    have no exchange book, neither do items nobody is offering, and neither
-    does a book whose two sides cross.
+    have no exchange book, neither do items nobody is offering, neither does
+    a book whose two sides cross, and neither does one seller.
     """
     item_id = exchange.ids().get(name)
     if item_id is None:
@@ -193,21 +204,13 @@ def price_by_exchange(
                              quoted="fills", traded_ex=traded)
 
     priced = _read_book(exchange, item_id, UNIT, 1.0)
-    if priced is not None and priced.stock >= THIN_STOCK:
+    if priced is not None:
         return priced
     # Divine against itself is the same meaningless query exalted against
     # itself is, and without a rate there is nothing to convert the book with.
     if item_id == DIVINE or not divine_ex:
-        return priced
-    deeper = _read_book(exchange, item_id, DIVINE, divine_ex)
-    if deeper is None:
-        return priced
-    # Breadth, not page stock: the page's stock is what a wall of lazy asks
-    # inflates most cheaply. How many sellers quote the item in a currency is
-    # what says which currency it trades in.
-    if priced is None or deeper.offers > priced.offers:
-        return deeper
-    return priced
+        return None
+    return _read_book(exchange, item_id, DIVINE, divine_ex)
 
 
 # Only the currencies listings are actually quoted in. Every trade price is
