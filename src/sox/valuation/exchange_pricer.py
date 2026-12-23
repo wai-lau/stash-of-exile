@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from sox.ggg.exchange import Offer
+from sox.ggg.session import SearchDown
 from sox.scout import STALE_SNAPSHOT_S
 
 if TYPE_CHECKING:
@@ -231,14 +232,22 @@ def exchange_rates(
     Prices and the rate that renders them must come from ONE book. Reading
     the price of a Divine Orb off the exchange while converting it with the
     index's rate printed it as "1.12 div" — the same orb measured twice.
+
+    A lockout on the exchange bucket is not an answer either way: the rates
+    are repriced every hour the fills refresh, days into a session, and a
+    refused read at that moment must not end it. The index rate stands, as
+    it does for every currency the book does not quote.
     """
     rates = dict(index_rates)
     names = {"divine": "Divine Orb", "chaos": "Chaos Orb"}
     for code in RATE_CURRENCIES:
         # Divine is priced first and against exalted, so by the time anything
         # else is read there is a rate to quote a divine book in.
-        bulk = price_by_exchange(names[code], exchange, rates.get("divine"),
-                                 fills=fills)
+        try:
+            bulk = price_by_exchange(names[code], exchange, rates.get("divine"),
+                                     fills=fills)
+        except SearchDown:
+            continue
         if bulk is not None:
             rates[code] = bulk.price_ex
     return rates

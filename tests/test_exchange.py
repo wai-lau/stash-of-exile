@@ -427,6 +427,25 @@ def test_fills_off_a_stale_snapshot_stand_aside(tmp_path):
     assert priced.quoted == "fills"
 
 
+def test_a_locked_out_exchange_leaves_the_index_rates_standing(tmp_path):
+    """The rates are repriced off the book every hour the fills refresh,
+    days into a session; a lockout on the exchange bucket at that moment
+    must not end the session. The index rate stands, as it does for every
+    currency the book does not quote."""
+    from sox.ggg.session import SearchDown
+    from sox.valuation.exchange_pricer import exchange_rates
+
+    class LockedOut:
+        def ids(self):
+            return {"Divine Orb": "divine", "Chaos Orb": "chaos"}
+
+        def book(self, item_id, have="exalted"):
+            raise SearchDown(61.0)
+
+    rates = {"exalted": 1.0, "divine": 471.0, "chaos": 30.0}
+    assert exchange_rates(LockedOut(), rates) == rates
+
+
 def test_divine_is_never_priced_against_itself(tmp_path):
     """Its own book is 1:1 and says nothing, exactly as exalted's does."""
     from sox.valuation.exchange_pricer import price_by_exchange

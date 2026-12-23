@@ -210,7 +210,9 @@ clause has left. A lockout longer than a minute — the `30:300` clause
 hands out 1,800 seconds — is never slept: the call is refused, nothing
 queues behind it, and every copy is priced with what is left (the
 index, the bulk book, a waystone's loot score) while the status line
-counts the lockout down.
+counts the lockout down. The exchange locks out the same way: a refused
+book leaves the index price standing, and the report prints
+`exchange down, 1 min left — priced without it`.
 Static ids are cached for a week, books for six hours.
 
 Books are league-scoped, and so is the index: sox reads the **softcore**

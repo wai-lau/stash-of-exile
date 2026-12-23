@@ -2153,6 +2153,41 @@ def test_one_sellers_book_does_not_outrank_the_index(tmp_path):
     assert priced.price_ex == 275.0
 
 
+def test_with_the_exchange_locked_out_a_commodity_is_priced_off_the_index(tmp_path):
+    """"ERROR   SearchDown: locked out for 61s", live, for an omen the index
+    priced fine. The exchange bucket locks out exactly as the search one
+    does — its 429 hands out a minute — but only the search was guarded,
+    and the refusal escaped the item entirely. A refused book is set aside
+    like a refused search: the item is priced off what is left, and says
+    the exchange was down."""
+    import types
+
+    from sox.cache import Cache
+    from sox.cli import _price_item
+    from sox.ggg.session import SearchDown
+    from sox.scout import IndexEntry
+
+    class LockedOut:
+        def ids(self):
+            return {"Omen of Sinistral Crystallisation":
+                    "omen-of-sinistral-crystallisation"}
+
+        def book(self, item_id, have="exalted"):
+            raise SearchDown(61.0)
+
+    index = {"Omen of Sinistral Crystallisation":
+             IndexEntry("Omen of Sinistral Crystallisation", 275.0, 118, {})}
+    priced = _price_item(
+        load("OmenSinistral"), index, {"exalted": 1.0, "divine": 580.0},
+        MODS, BASES, UNIQUES, NOTABLES, None, Cache(tmp_path / "c.sqlite"),
+        types.SimpleNamespace(status="any", max_searches=4, force=False),
+        exchange=LockedOut(),
+    )
+    assert priced.source == "index"
+    assert priced.price_ex == 275.0
+    assert priced.exchange_down == 61.0
+
+
 def test_a_minions_resistance_is_not_the_players_total():
     """Woe Nail, live: "Minions have +25% to all Elemental Resistances" was
     summed three times into the ring's elemental total — 89 with the Ruby

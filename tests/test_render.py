@@ -556,6 +556,14 @@ def test_an_item_priced_while_the_search_was_down_says_so():
     assert "search down" in text and "28 min" in text
 
 
+def test_an_item_priced_while_the_exchange_was_down_says_so():
+    priced = PricedItem(
+        name="Omen", item_class=ItemClass.CURRENCY, price_ex=275.0,
+        source="index", tag=None, quantity=118, exchange_down=61.0,
+    )
+    assert "exchange down, 1 min left — priced without it" in render(ITEM, priced, RATES)
+
+
 def test_a_stone_priced_off_the_book_while_the_search_is_down_says_so():
     priced = PricedItem(
         name="Stone", item_class=ItemClass.ENDGAME, price_ex=6.0,

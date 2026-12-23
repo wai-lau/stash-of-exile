@@ -394,6 +394,34 @@ def price_one(block, index, rates, mod_index, base_rules, unique_rules,
 def _price_item(item, index, rates, mod_index, base_rules, unique_rules,
                 notables, trade, cache, cfg, exchange=None,
                 fills=None) -> report.PricedItem:
+    """One item priced off every source it has, whichever are up.
+
+    The exchange bucket locks out exactly as the search one does — its 429
+    hands out a minute — and live that refusal escaped the item entirely:
+    "ERROR   SearchDown: locked out for 61s" for an omen the index priced
+    fine. A refused book is set aside like a refused search: the item is
+    priced off what is left, and the report says the exchange was down. The
+    books are still asked, since a cached one answers under any lockout —
+    the cache is read before the session is.
+    """
+    refused = 0.0
+
+    def book(name: str):
+        nonlocal refused
+        try:
+            return price_by_exchange(name, exchange, rates.get("divine"), fills=fills)
+        except SearchDown as exc:
+            refused = exc.seconds
+            return None
+
+    priced = _price(item, index, rates, mod_index, base_rules, unique_rules,
+                    notables, trade, cache, cfg, exchange, book)
+    return replace(priced, exchange_down=refused) if refused else priced
+
+
+def _price(item, index, rates, mod_index, base_rules, unique_rules,
+           notables, trade, cache, cfg, exchange, book) -> report.PricedItem:
+    """`book(name)` is the exchange read, or None when it is refused."""
     item_class = classify(item)
     entry = index_price_for(item, index)
 
@@ -417,8 +445,7 @@ def _price_item(item, index, rates, mod_index, base_rules, unique_rules,
     if category_for(item) == "map.waystone" and (search_down or not (sale or sixteen)):
         bulk = None
         if exchange is not None and item.get("baseType") and not sixteen:
-            bulk = price_by_exchange(item["baseType"], exchange,
-                                     rates.get("divine"), fills=fills)
+            bulk = book(item["baseType"])
         if bulk is None:
             return report.PricedItem(
                 name=display_name(item), item_class=item_class, price_ex=None,
@@ -446,8 +473,7 @@ def _price_item(item, index, rates, mod_index, base_rules, unique_rules,
     # its baseType is the affixed line, and the exchange names plain units.
     if (exchange is not None and category_for(item) != "map.waystone"
             and index_key(item) in exchange.ids()):
-        bulk = price_by_exchange(index_key(item), exchange, rates.get("divine"),
-                                 fills=fills)
+        bulk = book(index_key(item))
         if bulk is not None:
             return report.PricedItem(
                 name=display_name(item), item_class=item_class,
@@ -500,8 +526,7 @@ def _price_item(item, index, rates, mod_index, base_rules, unique_rules,
                                 **_identity_fields(item),
                             )
                     elif exchange is not None:
-                        bulk = price_by_exchange(item["baseType"], exchange,
-                                                 rates.get("divine"), fills=fills)
+                        bulk = book(item["baseType"])
                         if bulk is not None:
                             return report.PricedItem(
                                 name=display_name(item), item_class=item_class,
@@ -524,8 +549,7 @@ def _price_item(item, index, rates, mod_index, base_rules, unique_rules,
                 # A sixteen keeps the sample: its book is the bait above.
                 if (result.matches >= report.SEARCH_CAP and exchange is not None
                         and item.get("baseType") and not sixteen):
-                    bulk = price_by_exchange(item["baseType"], exchange,
-                                             rates.get("divine"), fills=fills)
+                    bulk = book(item["baseType"])
                     if bulk is not None:
                         return report.PricedItem(
                             name=display_name(item), item_class=item_class,
@@ -570,8 +594,7 @@ def _price_item(item, index, rates, mod_index, base_rules, unique_rules,
     # cross-check the index gets: chaos sat indexed at 17.6 ex against a
     # book that says 32.5.
     if exchange is not None:
-        bulk = price_by_exchange(index_key(item), exchange, rates.get("divine"),
-                                 fills=fills)
+        bulk = book(index_key(item))
         if bulk is not None:
             return report.PricedItem(
                 name=display_name(item), item_class=item_class,
