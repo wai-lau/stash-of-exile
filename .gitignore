@@ -17,3 +17,4 @@ cache.sqlite*
 # generated / disposable
 /graphify-out/
 /.archaeology/
+/OPEN-QUESTIONS.md
