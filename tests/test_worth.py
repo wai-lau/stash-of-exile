@@ -99,3 +99,15 @@ def test_a_jewels_only_tier_is_not_a_tier_1_roll():
     text = "Item Class: {}\nRarity: Rare\nDoom Spark\n{}\n--------\nItem Level: 80\n--------\n"
     assert features(itemtext.parse(text.format("Rings", "Gold Ring") + mod))[1]["tier 1"] == 1
     assert features(itemtext.parse(text.format("Jewels", "Emerald") + mod))[1]["tier 1"] == 0
+
+
+@pytest.mark.parametrize("base", ["Tawhoan Tower Shield", "Sigil Crest Shield", "Grand Targe"])
+def test_each_kind_of_shield_is_priced_by_its_mods(base):
+    """The mod is one whose worth is settled on all three; life is not."""
+    def price(*mods: str) -> float:
+        return estimate(itemtext.parse(
+            f"Item Class: Shields\nRarity: Rare\nDoom Ward\n{base}\n"
+            "--------\nItem Level: 81\n--------\n" + "".join(mods))).price_ex
+
+    armour = "{{ Suffix Modifier }}\n+{}% of Armour also applies to Elemental Damage\n"
+    assert 0.1 < price() < price(armour.format(20)) < price(armour.format(45))

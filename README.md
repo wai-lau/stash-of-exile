@@ -118,7 +118,7 @@ bulk book is read from sellers who are online in league, in exalted and then
 in divine. A book holding under twenty units is skipped, since one seller
 can ask anything; when both are that thin the index price is used.
 
-Rares on most slots are also priced mod by mod, from tables fitted on what
+Rare gear and jewels are also priced mod by mod, from tables fitted on what
 listed rares ask ([how it works](docs/pricing-algorithm.md#04--price-the-mods)).
 It is a rough price, typically off by about 4x, which is as close as the search
 gets. The running total in `sox watch` counts a rare at this price.

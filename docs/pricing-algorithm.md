@@ -239,7 +239,7 @@ by, and how much more a bigger roll adds. Defences, DPS, item level and
 a fractured, crafted, desecrated or tier 1 mod have figures of their own.
 The product is the `mods` row, and it costs no search.
 
-The tables are fitted on about 14,000 rares listed in the first days of
+The tables are fitted on about 15,500 rares listed in the first days of
 1.0, all mods of a slot at once, so a mod is not paid for the company it
 keeps. Each check leaves out every item of the sellers it is judged on.
 
@@ -255,8 +255,8 @@ price. The row therefore prints the range half of such items fall in,
 names the mods that move the price most, and lists the mods it has no
 figure for as `not counted`. It reads junk too high: rares asking under
 75 ex are typically put at over five times that, and under 30 ex at over
-ten. Shields have no table yet, and nobody lists a rare claw, flail or
-axe, so those show the market row alone.
+ten. Nobody lists a rare claw, flail or axe, so those show the market row
+alone.
 
 The running total in `sox watch` counts a rare at this price, found in
 the market or not, and everything else at its price row.
@@ -579,6 +579,8 @@ the 25th percentile and median are shown beside it.
 **rough.** They say what sellers ask, not what buyers paid, and they age:
 a league's prices move fastest at the start. The estimate follows the
 divine's exalted price and nothing else until the tables are refitted.
+Some figures are not settled: life on crest shields and targes reads just
+under 1x, and the sample allows anything from a third to one and a half.
 
 ### The search order is still hand-assigned
 
