@@ -356,6 +356,9 @@ mature overlays leave to the player.
 | Rune sockets | `min` | A floor like the defences: a listing with fewer sockets is a worse item wearing our numbers, whatever else it shows. Counted from the "Sockets: S S" line — a meta gem's G sockets are not rune sockets. |
 | Attacks/sec, crit | — | Traded off against damage rather than added to it. |
 
+A shield is searched as the type its base name gives: tower shield, crest
+shield or targe. The site's "Any Shield" also returns foci and bucklers.
+
 Anything covered by an equipment filter stops being a stat filter, or it
 is asked for twice. Stat ids are group-scoped: `implicit.`, `enchant.`
 and `explicit.` are different tables for the same numeric stat, and

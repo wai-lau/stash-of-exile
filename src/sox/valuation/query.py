@@ -228,7 +228,8 @@ ITEM_CLASS_CATEGORIES = {
     "body armours": "armour.chest", "helmets": "armour.helmet",
     "gloves": "armour.gloves", "boots": "armour.boots",
     # 1.0 split shields three ways in the filters and kept `armour.shield`
-    # as "Any Shield". Listings name the narrow type, so both are read.
+    # as "Any Shield". Listings name the narrow type, so both are read; the
+    # clipboard says "Shields" for all three, so see SHIELD_TYPES.
     "shields": "armour.shield", "foci": "armour.focus",
     "tower shields": "armour.towershield", "targes": "armour.targe",
     "crest shields": "armour.crestshield",
@@ -264,6 +265,16 @@ ITEM_CLASS_CATEGORIES = {
     "relics": "sanctum.relic", "charms": "flask.charm",
     "life flasks": "flask.life", "mana flasks": "flask.mana",
 }
+
+
+# The base name says which of the three a "Shields" item is. "Any Shield" is
+# no fallback to be happy with: it answers with foci and bucklers too, and of
+# 350 rares taken from it on 2026-12-25, 201 were one of those.
+SHIELD_TYPES = (
+    ("tower shield", "armour.towershield"),
+    ("crest shield", "armour.crestshield"),
+    ("targe", "armour.targe"),
+)
 
 
 class _Notable:
@@ -611,6 +622,9 @@ BASE_NAME_CATEGORIES = (
 
 def category_for(item: dict) -> str | None:
     by_class = ITEM_CLASS_CATEGORIES.get((item.get("itemClass") or "").casefold())
+    if by_class == "armour.shield":
+        base = (item.get("baseType") or "").casefold()
+        return next((c for name, c in SHIELD_TYPES if name in base), by_class)
     if by_class:
         return by_class
     haystack = f"{item.get('itemClass') or ''} {item.get('baseType') or ''}".casefold()

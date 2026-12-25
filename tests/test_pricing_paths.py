@@ -243,6 +243,26 @@ def test_unique_absent_from_index_is_searched_not_abandoned():
     assert should_search_unique(item, None, UNIQUES) == "not-indexed"
 
 
+def test_a_shield_is_searched_among_its_own_type():
+    """The clipboard says "Shields" for all three; only the base name tells.
+
+    `armour.shield` is "Any Shield" on the trade site, and it answers with
+    foci and bucklers as well.
+    """
+    def category(base: str) -> str:
+        return category_for(itemtext.parse(
+            f"Item Class: Shields\nRarity: Rare\nDoom Ward\n{base}\n"
+            "--------\nItem Level: 81\n"))
+
+    assert category("Tawhoan Tower Shield") == "armour.towershield"
+    assert category("Runeforged Blacksteel Crest Shield") == "armour.crestshield"
+    assert category("Grand Targe") == "armour.targe"
+    # A name that says none of them still gets a search.
+    assert category("Odd Bulwark") == "armour.shield"
+    assert {"armour.towershield", "armour.crestshield", "armour.targe"} <= set(
+        load_bases().slots)
+
+
 def test_roll_score_from_advanced_descriptions_needs_no_index():
     """PoE2 inlines actual(min-max), so roll quality is free to compute."""
     from sox.valuation.rolls import roll_score_from_item

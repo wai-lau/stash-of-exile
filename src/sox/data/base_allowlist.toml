@@ -45,9 +45,25 @@ defence_axes = "ar,ev,es"
 note = "movement speed gates value"
 
 [[slot]]
+category = "armour.towershield"
+weight = 2
+defence_axes = "ar,block"
+
+[[slot]]
+category = "armour.crestshield"
+weight = 2
+defence_axes = "ar,es,block"
+
+[[slot]]
+category = "armour.targe"
+weight = 2
+defence_axes = "ar,ev,block"
+
+[[slot]]
 category = "armour.shield"
 weight = 2
 defence_axes = "ar,ev,es,block"
+note = "a shield whose base name says none of the three"
 
 [[slot]]
 category = "armour.focus"
