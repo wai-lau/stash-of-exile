@@ -23,6 +23,7 @@ from sox.ggg.governor import RateGovernor
 from sox.ggg.session import GGGError, GGGSession, SearchDown
 from sox.ggg.exchange import ExchangeClient
 from sox.ggg.trade import TradeClient
+from sox.net import http_client
 from sox.scout import REFRESH_SNAPSHOT_S, STALE_SNAPSHOT_S, LiveFills, ScoutClient, Snapshot
 from sox.valuation import candidates
 from sox.valuation.allowlists import load_bases, load_mods, load_notables, load_uniques
@@ -92,7 +93,7 @@ def main(argv: list[str] | None = None) -> int:
         cfg = replace(cfg, force=True)
 
     cache = Cache(cfg.cache_path)
-    scout = ScoutClient(httpx.Client(timeout=30), cache, cfg.user_agent)
+    scout = ScoutClient(http_client(), cache, cfg.user_agent)
 
     try:
         hardcore = args.hardcore or cfg.hardcore
@@ -218,7 +219,7 @@ def _ggg_session(cfg, announce) -> GGGSession:
     The governor's name is what the wait line prints.
     """
     return GGGSession(lambda name: RateGovernor(on_wait=announce, name=name),
-                      httpx.Client(timeout=30), cfg.user_agent)
+                      http_client(), cfg.user_agent)
 
 
 def _mod_index(listed, trade: TradeClient | None):

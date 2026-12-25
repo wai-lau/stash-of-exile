@@ -9,18 +9,18 @@ docs/waystones.md; re-run after a patch or a league and update the page.
 """
 import json, sys, time
 from pathlib import Path
-import httpx
 from sox.cache import Cache
 from sox.cli import _ggg_session
 from sox.config import load_config
 from sox.ggg.trade import TradeClient
+from sox.net import http_client
 from sox.scout import ScoutClient
 from sox.valuation.trade_pricer import _median, _percentile
 
 OUT = Path(sys.argv[1])
 cfg = load_config()
 cache = Cache(cfg.cache_path)
-scout = ScoutClient(httpx.Client(timeout=30), cache, cfg.user_agent)
+scout = ScoutClient(http_client(), cache, cfg.user_agent)
 league = scout.current_league(cfg.hardcore)
 rates = scout.currency_rates(scout.prices(league.short))
 session = _ggg_session(cfg, lambda s, r: print(f"  … waiting {s:.0f}s ({r})", flush=True))
