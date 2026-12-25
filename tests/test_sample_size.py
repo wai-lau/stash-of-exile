@@ -758,9 +758,9 @@ def test_the_items_own_defence_type_counts_toward_coherence():
         "{ Suffix Modifier }\n25(20-30)% increased Energy Shield Recharge Rate\n"
     )
     assert defence_seed(chest) == {"es": 1}
-    group, count, bonus = coherence_of(chest, MODS)
+    group, count, _ = coherence_of(chest, MODS)
     assert group == "es", "the base names the archetype, not the umbrella tag"
-    assert count >= 2 and bonus >= 1, "the base and the mod cluster together"
+    assert count == 2, "the base and the mod cluster together"
 
     # The same mod on a ring has nothing to cluster with.
     ring = itemtext.parse(
@@ -769,8 +769,8 @@ def test_the_items_own_defence_type_counts_toward_coherence():
         "{ Suffix Modifier }\n25(20-30)% increased Energy Shield Recharge Rate\n"
     )
     assert defence_seed(ring) == {}
-    _, ring_count, ring_bonus = coherence_of(ring, MODS)
-    assert ring_bonus == 0
+    group, ring_count, _ = coherence_of(ring, MODS)
+    assert group is None and ring_count < 2
 
 
 def _wand():
@@ -1110,8 +1110,8 @@ def test_a_minion_mod_does_not_tie_with_its_own_subtypes():
     assert dominant_archetype(matched(item_mods(ring), MODS)) == ("minion", 4)
     # Reported as the family, not as one of its subtypes. Four, counting the
     # conditional minion damage the allowlist once missed.
-    assert coherence_of(ring, MODS) == ("minion", 4, 3)
-    assert score_gear(ring, MODS, BASES)[0] == 15, "12 on mods, +3 for the cluster"
+    assert coherence_of(ring, MODS) == ("minion", 4, 1)
+    assert score_gear(ring, MODS, BASES)[0] == 13, "12 on mods, +1 for the cluster"
 
 
 def test_the_cluster_decides_which_mods_survive_widening():

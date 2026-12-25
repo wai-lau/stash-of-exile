@@ -68,9 +68,11 @@ def open_affix_bonus(item: dict, mod_score: int, has_premium: bool) -> tuple[int
         return 0, ""
 
     rarity = rarity_of(item)
-    # Normal items are excluded: their value IS open affix space, which the
-    # base score (ilvl + base type + rune family) already measures.
-    if rarity not in (Rarity.RARE, Rarity.MAGIC):
+    # Magic only. A normal item's value IS open affix space, which the base
+    # score (ilvl + base type + rune family) already measures. A rare's open
+    # slots ask less, not more: 0.81 of what its mods add up to with one open
+    # and 0.67 with two, over 10,467 listed rares.
+    if rarity is not Rarity.MAGIC:
         return 0, ""
 
     open_slots = AFFIX_CAPACITY[rarity] - used_affixes(item)

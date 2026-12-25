@@ -239,11 +239,10 @@ anything is searched.
 Two scored items, one bar unit per point:
 
 - **spell wand · ilvl 82** — mods +6 (+3 spell skills · +2 spell damage
-  · +1 mana · +1 more mana, capped, scores 0), coherence +2, open
-  affixes +2, base +1 → **11 → search**
-- **blank rare · ilvl 79** — four weight-1 mods; the cap allows two of
-  them, and open affixes pay nothing below a score of 4 → **2 → junk, no
+  · +1 mana · +1 more mana, capped, scores 0), base +1 → **7 →
   search**
+- **blank rare · ilvl 79** — four weight-1 mods; the cap allows two of
+  them → **2 → junk, no search**
 
 The threshold is the only place the score is used — above it the item
 gets a query built, below it the tool spends nothing.
@@ -251,8 +250,8 @@ gets a query built, below it the tool spends nothing.
 | Contribution | Range | Rule |
 |---|---|---|
 | Mods | `3 / 2 / 1 each` | Matched against an allowlist generated from build guides: 3 build-defining, 2 strong, 1 supporting. Weight-1 mods total **at most 2** — four low-tier mods make an item worth *less*, since they occupy affixes a buyer would craft into. Rune mods and unrevealed desecrated mods are not scored. The allowlist decides weight, not what can be searched: every other mod in GGG's trade stats table is searched at weight 0 — in the first rung, tagged by the same rules as the allowlist so it coheres with the weighted mods serving its buyer, and widened away by class first and weight second. Map and monster wordings are refused, as the generator refuses them: a waystone's mods are difficulty, searched through its totals, and as floors they would ask for a harder stone. Glyph Beads: two amulet mods the allowlist never named printed as `(unsearchable)`, and the first rung searched an item two mods short of the one in hand. |
-| Coherence | `0 … 3` | Cluster size − 1, capped at 3. Needs two mods on one archetype; a group of one is not a cluster. |
-| Open affixes | `0 … 3` | Room left to craft. Rare holds 6 affixes, magic 2, normal none. With a weight-3 mod present, up to 3 points; otherwise 1, and only once the mods already score 4. **Zero on corrupted or mirrored items** — their empty slots are permanently empty. An unrevealed mod still occupies its slot. |
+| Coherence | `0 … 3` | One point from the fourth mod for one buyer, one more per mod after it. Two ask 0.91 of their sum, four 1.24. |
+| Open affixes | `0 … 1` | Magic only, never on a corrupted or mirrored item. A rare with one open slot asks 0.81 of its mods' sum. |
 | Base — rare | `0 or 1` | A single point when the base's own score reaches 4. On a rare the mods are the item; the base is a tiebreak. |
 | Base — magic, normal | `added whole` | ilvl 82+ is 3, 81 is 2, 80 is 1; a named crafting base and a `Runeforged`/`Runemastered` prefix add 2 each; a base the guides say to skip loses 3. On an unmodded item the base *is* the value. |
 
@@ -276,7 +275,7 @@ within the defence family, and the umbrella groups every build pays into
 
 | Archetype | Votes | |
 |---|---|---|
-| energy-shield | 3 | dominant, +2 |
+| energy-shield | 3 | dominant |
 | spell | 1 | not a cluster |
 | resistance | 1 | not a cluster |
 

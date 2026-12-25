@@ -191,7 +191,7 @@ def test_unrevealed_desecrated_mods_are_useless_but_occupy_slots():
 def test_unrevealed_mods_reduce_the_open_affix_bonus():
     from sox.valuation.candidates import open_affix_bonus
 
-    base = ("Item Class: Body Armours\nRarity: Rare\nDoom Guardian\nVaal Cuirass\n"
+    base = ("Item Class: Body Armours\nRarity: Magic\nVaal Cuirass\n"
             "--------\nItem Level: 82\n--------\n"
             "{ Prefix Modifier }\n+96 to maximum Life\n")
     clean = itemtext.parse(base)
@@ -200,8 +200,19 @@ def test_unrevealed_mods_reduce_the_open_affix_bonus():
     )
     clean_bonus, _ = open_affix_bonus(clean, mod_score=3, has_premium=True)
     veiled_bonus, veiled_reason = open_affix_bonus(veiled, mod_score=3, has_premium=True)
-    assert veiled_bonus <= clean_bonus
-    assert "open4" in veiled_reason, "6 capacity - 1 real - 1 unrevealed = 4 open"
+    assert clean_bonus == 1, "2 capacity - 1 real = 1 open"
+    assert (veiled_bonus, veiled_reason) == (0, ""), "the unrevealed mod fills it"
+
+
+def test_open_slots_add_nothing_on_a_rare():
+    """Listed rares with open slots ask less than their mods add up to."""
+    from sox.valuation.candidates import open_affix_bonus
+
+    rare = itemtext.parse(
+        "Item Class: Body Armours\nRarity: Rare\nDoom Guardian\nVaal Cuirass\n"
+        "--------\nItem Level: 82\n--------\n"
+        "{ Prefix Modifier }\n+96 to maximum Life\n")
+    assert open_affix_bonus(rare, mod_score=6, has_premium=True) == (0, "")
 
 
 def test_never_searched_on_an_unrevealed_mod():
@@ -287,8 +298,9 @@ def test_score_line_shows_how_the_total_was_reached():
     total, reason = score_gear(item, MODS, load_bases())
     # The total is printed on its own line; the reason lists the components
     # beneath it, so it must NOT repeat the total.
-    assert "mods" in reason and "elemental" in reason
+    assert "mods" in reason and "ilvl" in reason
     assert total > 0
+    assert "elemental" not in reason, "two mods for one buyer are not yet a cluster"
 
 
 def test_breakdown_rows_plus_coherence_sum_to_the_total():
