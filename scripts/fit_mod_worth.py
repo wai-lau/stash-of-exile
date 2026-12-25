@@ -29,7 +29,10 @@ import numpy as np
 from sox import itemtext
 from sox.valuation.worth import ROLL_CAP, features
 
-MIN_SEEN = 20          # listings a mod needs on a slot before it gets a figure
+# Five is enough because the fit shrinks what few listings show. At 20 the
+# check was no better on average, and jewels had figures for 18 of their
+# mods instead of 139, with a typical miss of 4.8x instead of 4.4x.
+MIN_SEEN = 5           # listings a mod needs on a slot before it gets a figure
 MIN_ITEMS = 150        # listings a slot needs before it gets a table
 STRENGTHS = (10.0, 30.0, 100.0, 300.0, 1000.0)
 FOLDS = 5

@@ -90,4 +90,12 @@ def test_the_shipped_tables_price_every_fixture_rare_they_cover():
     assert covered >= 3
     for slot, row in table["slots"].items():
         assert row["miss"] > 1.0 and row["items"] >= 150, slot
-        assert all(typical > 0 for _, _, typical in row["mods"].values()), slot
+        # A roll is divided by it. A penalty on enemies is typically negative.
+        assert all(typical != 0 for _, _, typical in row["mods"].values()), slot
+
+
+def test_a_jewels_only_tier_is_not_a_tier_1_roll():
+    mod = '{ Prefix Modifier "Acrid" (Tier: 1) }\n12% increased Attack Damage\n'
+    text = "Item Class: {}\nRarity: Rare\nDoom Spark\n{}\n--------\nItem Level: 80\n--------\n"
+    assert features(itemtext.parse(text.format("Rings", "Gold Ring") + mod))[1]["tier 1"] == 1
+    assert features(itemtext.parse(text.format("Jewels", "Emerald") + mod))[1]["tier 1"] == 0

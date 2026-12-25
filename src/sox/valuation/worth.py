@@ -72,7 +72,9 @@ def features(item: dict) -> tuple[dict[str, float], dict[str, float]]:
         "fractured": float(len(item.get("fracturedMods") or [])),
         "desecrated": float(len(item.get("desecratedMods") or [])),
         "crafted": float(len(item.get("craftedMods") or [])),
-        "tier 1": float(sum(tier == 1 for tier in (item.get("modTiers") or {}).values())),
+        # A jewel's mods come in one tier, so there it would only count them.
+        "tier 1": 0.0 if category_for(item) == "jewel" else float(
+            sum(tier == 1 for tier in (item.get("modTiers") or {}).values())),
         "corrupted": float(bool(item.get("corrupted"))),
         "ilvl": float(item.get("ilvl") or 0),
         "dps": rune_free_dps(item) or 0.0,
