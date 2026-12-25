@@ -15,7 +15,9 @@ from sox.valuation.classify import (
     display_name,
     rarity_of,
 )
+from sox.valuation.mods import COHERENCE_FROM
 from sox.valuation.query import quality_percent, socket_count
+from sox.valuation.worth import Worth, ask_for
 
 # The market row is the answer; everything else on screen explains it.
 # The query the price rests on is blue; the mods it does not rest on are dim.
@@ -101,7 +103,6 @@ class PricedItem:
     coherence_group: str | None = None
     coherence_count: int = 0
     coherence_bonus: int = 0
-    suggested_ask_ex: float | None = None
     searches_used: int = 0
     quantity: int = 0
     offers: int = 0        # exchange: sellers in the book
@@ -123,6 +124,7 @@ class PricedItem:
     category: str | None = None            # the trade category searched
     roll_pct: float | None = None
     best_roll_pct: float | None = None
+    worth: Worth | None = None            # a rare's mods, priced one by one
 
 
 # The trade engine never reports more matches than this, and past it the
@@ -198,7 +200,10 @@ def _price_lines(priced: PricedItem, rates: dict[str, float]) -> list[str]:
         elif priced.tag == "unpriced:above-market":
             out.append("  price      no comparable listing")
             out.append("             nothing at least as good is listed — "
-                         "price this one by hand, it may be the good one")
+                         + ("go by the mods above" if priced.worth is not None else
+                            "price this one by hand, it may be the good one"))
+        elif priced.tag == "mods-only":
+            out.append("  price      not searched — go by the mods above")
         elif priced.tag == "unpriced:search-down":
             out.append(f"  price      not priced — search down, "
                        f"{priced.search_down / 60:.0f} min left")
@@ -351,6 +356,43 @@ def _price_lines(priced: PricedItem, rates: dict[str, float]) -> list[str]:
     return out
 
 
+# Mods worth naming on the mods row: the ones that move the price most.
+TOP_MODS = 3
+# A mod that moves the price by less than this says nothing worth a line.
+WORTH_NAMING = 1.15
+# How long the seller is willing to wait, on the "list at" row.
+WAITS = ((3, "to sell in 3 days"), (7, "in a week"), (14, "in two weeks"))
+
+
+def _about(ex: float, rates: dict[str, float]) -> str:
+    """Two figures, in the currency it would be listed in: the estimate is
+    not good for a third."""
+    rate = rates.get("divine") or 0.0
+    in_divine = rate > 0 and ex >= rate
+    value = float(f"{ex / rate if in_divine else ex:.2g}")
+    return f"{value:,.6g} {'div' if in_divine else 'ex'}"
+
+
+def _worth_lines(worth: Worth, rates: dict[str, float]) -> list[str]:
+    """What the mods ask for elsewhere, and what to ask for a quick sale."""
+    value = worth.price_ex
+    shown, low, high = (_about(v, rates) for v in
+                        (value, value / worth.miss, value * worth.miss))
+    lines = [f"  mods       about {MARKET}{shown}{RESET} by the mods alone  ·  "
+             f"half of such items ask {low} to {high}"]
+    named = [row for row in worth.rows if row[1] >= WORTH_NAMING][:TOP_MODS]
+    lines += [f"             {BLUE}x{times:.1f}  {text}{RESET}" for text, times in named]
+    if worth.unmeasured:
+        lines.append(f"             {UNSEARCHED}not counted: "
+                     f"{', '.join(worth.unmeasured)}{RESET}")
+    asks = [ask_for(days, value) for days, _ in WAITS]
+    if None not in asks:
+        lines.append("  list at    " + "  ·  ".join(
+            f"{_about(ask, rates)} {wait}" for ask, (_, wait) in zip(asks, WAITS))
+            + "   (even odds)")
+    return lines
+
+
 def render(item: dict, priced: PricedItem, rates: dict[str, float]) -> str:
     # The rarity in words as well as in the title's colour: colour does not
     # grep, and a junk rare is never searched, so the search pin that names
@@ -428,14 +470,14 @@ def render(item: dict, priced: PricedItem, rates: dict[str, float]) -> str:
         lines.append(f"  unsearched {rows[0]}")
         lines += [f"             {row}" for row in rows[1:]]
     # Not for a waystone: its mods are difficulty, and a cluster of them
-    # serves no buyer.
-    if priced.breakdown and not priced.loot:
-        if priced.coherence_group and priced.coherence_count > 1:
-            gain = f"  +{priced.coherence_bonus}" if priced.coherence_bonus else ""
-            lines.append(f"  coherence  {priced.coherence_count} mods cluster on "
-                         f"{priced.coherence_group}{gain}")
-        else:
-            lines.append("  coherence  none — the mods serve different builds")
+    # serves no buyer. Only from the size that asks more: two or three mods
+    # for one buyer ask what the same mods ask apart.
+    if priced.coherence_group and priced.coherence_count >= COHERENCE_FROM \
+            and not priced.loot:
+        lines.append(f"  coherence  {priced.coherence_count} mods cluster on "
+                     f"{priced.coherence_group}")
+    if priced.worth is not None:
+        lines += _worth_lines(priced.worth, rates)
 
     # Last: the rows above explain how the number was arrived at, and the
     # number is what you read off the end.

@@ -203,6 +203,9 @@ def parse(text: str) -> dict:
         "desecratedMods": [],
         "enchantMods": [],
         "unrevealedMods": [],
+        # The explicit mods the game marks "(crafted)", listed a second time:
+        # they are searched as explicits, and worth more than one.
+        "craftedMods": [],
         "modTiers": {},
         "modRanges": {},
     }
@@ -422,6 +425,8 @@ def _parse_mod_section(section: list[str], item: dict) -> None:
         # appear inside a Prefix Modifier block and is still fractured.
         target = _KIND_TO_FIELD.get(marker, field) if marker else field
         item[target].append(plain)
+        if marker == "crafted":
+            item["craftedMods"].append(plain)
         if tier is not None:
             item["modTiers"][plain] = tier
         rolls = parse_rolls(line)

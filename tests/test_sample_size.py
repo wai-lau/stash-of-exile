@@ -14,7 +14,7 @@ from sox.cache import Cache
 from sox.ggg.trade import Listing
 from sox.valuation.allowlists import load_bases, load_mods, load_notables
 from sox.valuation.mods import build_index
-from sox.valuation.query import RELAX_STEPS, build_query, category_for
+from sox.valuation.query import RELAX_STEPS, build_query, category_for, query_hash
 from sox.valuation.trade_pricer import MIN_SAMPLE, price_by_search
 
 MODS = build_index(load_mods())
@@ -85,24 +85,43 @@ def test_firm_requires_a_real_sample():
     assert MIN_SAMPLE >= 8
 
 
-def test_ask_ignores_a_dump_listing(tmp_path):
-    """One person dumping at 0.2ex does not make the item worth 0.2ex.
-
-    A low far under the body of the market is a dump, and an ask derived from
-    it tells you to give the item away.
-    """
+def test_a_dump_listing_is_marked(tmp_path):
+    """One person dumping at 0.2ex does not make the item worth 0.2ex: a low
+    far under the body of the market is a dump, and the report says so."""
     trade = ScriptedTrade([(12, [0.2, 30.0, 36.0, 40.0, 45.0])])
     result = price(trade, tmp_path)
     assert result.ceiling_ex == 0.2, "the low is still reported"
     assert result.skewed is True
-    assert result.suggested_ask_ex > 1.0, "ask must not follow the dump listing"
 
 
-def test_ask_follows_the_low_when_the_market_is_tight(tmp_path):
+def test_a_tight_market_has_no_dump(tmp_path):
     trade = ScriptedTrade([(12, [10.0, 11.0, 12.0, 13.0])])
-    result = price(trade, tmp_path)
-    assert result.skewed is False
-    assert result.suggested_ask_ex == 9.0     # 10 * 0.9
+    assert price(trade, tmp_path).skewed is False
+
+
+def test_a_price_cached_by_an_older_version_still_replays(tmp_path):
+    """The row on disk can carry a field this version no longer has."""
+    cache = Cache(tmp_path / "c.sqlite")
+    query = build_query(ITEM, category_for(ITEM), MODS, NOTABLES, status="any")
+    first = price(ScriptedTrade([(12, [10.0, 11.0])]), tmp_path, cache=cache)
+    cache.put("trade_price", query_hash(query),
+              {**first.__dict__, "suggested_ask_ex": 9.0}, ttl=3600)
+    replay = ScriptedTrade([(12, [99.0])])
+    assert price(replay, tmp_path, cache=cache).ceiling_ex == 10.0
+    assert replay.searches == 0
+
+
+def test_a_rare_with_priced_mods_is_never_priced_as_a_bare_base(tmp_path):
+    """The last rung keeps no mods, and what it finds is a base."""
+    trade = ScriptedTrade([(0, [])])
+    price(trade, tmp_path)
+    walked = trade.searches
+    trade = ScriptedTrade([(0, [])])
+    result = price_by_search(ITEM, category_for(ITEM), MODS, NOTABLES, trade,
+                             Cache(tmp_path / "d.sqlite"), RATES, base_only=False)
+    assert trade.searches == walked - 1
+    assert result.ceiling_ex is None
+    assert min(asked for asked, _, _ in result.rungs) >= 1
 
 
 def test_result_records_which_rung_priced_it(tmp_path):

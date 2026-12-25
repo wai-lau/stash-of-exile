@@ -1,0 +1,150 @@
+"""What an item's mods add up to, priced one by one in its own slot.
+
+The same mod is worth different things on different slots, so every slot has
+its own table: what having the mod is worth, and how much of that rides on
+the roll. The tables are fitted by scripts/fit_mod_worth.py on what listed
+rares ask, and the estimate is their product, read off the item in hand with
+no search at all.
+
+It is an ASKING price, and a rough one: a typical item asks three to five
+times more or less than its mods say. A full search of the market misses by as
+much. Among items on the same base at the same price, it picks the one that
+leaves first two times in three.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+from dataclasses import dataclass
+from functools import lru_cache
+
+from sox.valuation.allowlists import DATA
+from sox.valuation.classify import Rarity, rarity_of
+from sox.valuation.mods import normalize_mod
+from sox.valuation.query import (
+    DEFENCE_PROPERTIES,
+    category_for,
+    rune_free_defence,
+    rune_free_dps,
+)
+from sox.valuation.rolls import parse_values
+
+# A roll counts up to this many times the slot's typical one. Past it the fit
+# has seen too few to say what the rest is worth.
+ROLL_CAP = 3.0
+
+# What the item is worth beyond its mods' own worth, each counted per mod.
+EXTRAS = {"fractured": "a fractured mod", "desecrated": "a desecrated mod",
+          "crafted": "a crafted mod", "tier 1": "tier 1 mods", "corrupted": "corrupted"}
+
+# Asks this many times over or under the estimate are as far as the tracked
+# listings reach, so no ask is suggested beyond it.
+SALE_REACH = 16.0
+
+
+@dataclass(frozen=True)
+class Worth:
+    price_ex: float
+    rows: tuple[tuple[str, float], ...]     # (mod or extra, times the price)
+    unmeasured: tuple[str, ...]             # mods this slot has no figure for
+    miss: float                             # typical miss, as a factor
+    items: int                              # how many listings the slot rests on
+    measured: str                           # when, YYYY-MM-DD
+
+
+def mod_texts(item: dict) -> list[str]:
+    return (list(item.get("explicitMods") or [])
+            + list(item.get("fracturedMods") or [])
+            + list(item.get("desecratedMods") or []))
+
+
+def features(item: dict) -> tuple[dict[str, float], dict[str, float]]:
+    """`(mods, rest)`: each mod's roll by its wording, then the base's own
+    numbers and the extras. One reading for the fit and for the item in hand,
+    or the two would drift apart."""
+    mods: dict[str, float] = {}
+    for text in mod_texts(item):
+        values = parse_values(text)
+        key = normalize_mod(text)
+        mods[key] = mods.get(key, 0.0) + (sum(values) / len(values) if values else 1.0)
+    rest = {
+        "fractured": float(len(item.get("fracturedMods") or [])),
+        "desecrated": float(len(item.get("desecratedMods") or [])),
+        "crafted": float(len(item.get("craftedMods") or [])),
+        "tier 1": float(sum(tier == 1 for tier in (item.get("modTiers") or {}).values())),
+        "corrupted": float(bool(item.get("corrupted"))),
+        "ilvl": float(item.get("ilvl") or 0),
+        "dps": rune_free_dps(item) or 0.0,
+    }
+    for name, (code, flat, percent) in DEFENCE_PROPERTIES.items():
+        if code in ("ar", "ev", "es"):
+            total = rune_free_defence(item, name, flat, percent) or 0.0
+            rest[code] = max(rest.get(code, 0.0), total)
+    return mods, rest
+
+
+@lru_cache(maxsize=1)
+def load_worth() -> dict:
+    path = DATA / "mod_worth.json"
+    return json.loads(path.read_text()) if path.is_file() else {"slots": {}}
+
+
+def estimate(item: dict, table: dict | None = None,
+             divine_ex: float | None = None) -> Worth | None:
+    """None when the slot was never measured, or the item is not a rare:
+    a magic or normal item is priced as a base, not on its mods."""
+    if rarity_of(item) is not Rarity.RARE:
+        return None
+    table = table or load_worth()
+    slot = table["slots"].get(category_for(item) or "")
+    if slot is None:
+        return None
+    mods, rest = features(item)
+    log_price = slot["base"]
+    rows, unmeasured = [], []
+    for text in dict.fromkeys(mod_texts(item)):
+        key = normalize_mod(text)
+        if key not in mods:
+            continue
+        roll = mods.pop(key)
+        known = slot["mods"].get(key)
+        if known is None:
+            unmeasured.append(text)
+            continue
+        have, per_roll, typical = known
+        part = have + per_roll * min(roll / typical, ROLL_CAP)
+        log_price += part
+        rows.append((text, math.exp(part)))
+    for name, value in rest.items():
+        part = slot["rest"].get(name, 0.0) * value
+        log_price += part
+        if name in EXTRAS and value:
+            rows.append((EXTRAS[name], math.exp(part)))
+    price = math.exp(log_price)
+    # Fitted in exalted at one day's rate. Gear is quoted in divine, so the
+    # figure follows the divine when that moves.
+    if divine_ex and table.get("divine_ex"):
+        price *= divine_ex / table["divine_ex"]
+    rows.sort(key=lambda row: -row[1])
+    return Worth(price, tuple(rows), tuple(unmeasured), slot["miss"], slot["items"],
+                 table["measured"])
+
+
+def ask_for(days: float, worth_ex: float, table: dict | None = None) -> float | None:
+    """What to ask for even odds that the listing is gone within `days`.
+
+    From listings read twice: the rate at which they left, by what they asked
+    against their mods' worth and by how long they had been up, since a
+    listing slows down as it ages. A listing taken down looks the same as one
+    sold, so the real odds are a little worse.
+    """
+    fit = (table or load_worth()).get("sale")
+    if not fit or worth_ex <= 0:
+        return None
+    base, per_doubling, per_age = fit
+    slope = 1.0 + per_age
+    # The chance is 1 - exp(-rate * hours ** slope / slope); solved for the rate.
+    needed = math.log(math.log(2.0) * slope / (days * 24.0) ** slope)
+    doublings = (needed - base + per_age * math.log(24.0)) / per_doubling
+    return worth_ex * min(max(2.0 ** doublings, 1 / SALE_REACH), SALE_REACH)

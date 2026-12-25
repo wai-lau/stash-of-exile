@@ -48,6 +48,7 @@ from sox.valuation.query import (
     waystone_tier,
 )
 from sox.valuation.trade_pricer import price_by_search
+from sox.valuation.worth import estimate
 
 ITEM_SEPARATOR = "\n\n"
 
@@ -449,6 +450,7 @@ def _price(item, index, rates, mod_index, base_rules, unique_rules,
     loot = loot_score(item)
     sale = for_sale(item)          # the totals that sell it; the search floors on these
     selling = sale_texts(item)     # the same, worded for the report
+    worth = estimate(item, divine_ex=rates.get("divine"))  # a rare's mods, priced
     sixteen = waystone_tier(item) == 16
     # A lockout longer than a minute: nothing is queued behind it. Every
     # item is priced with what is left — the index, the book, the loot
@@ -504,7 +506,7 @@ def _price(item, index, rates, mod_index, base_rules, unique_rules,
                 result = price_by_search(
                     item, category, mod_index, notables, trade, cache, rates,
                     status=cfg.status, max_searches=cfg.max_searches,
-                    only=sale or None,
+                    only=sale or None, base_only=worth is None,
                 )
             except SearchDown as exc:
                 # Locked out mid-ladder: this item and the next ones are
@@ -586,7 +588,6 @@ def _price(item, index, rates, mod_index, base_rules, unique_rules,
                     median_ex=result.median_ex, p25_ex=result.p25_ex,
                     confidence=result.confidence, skewed=result.skewed,
                     relax_used=result.relax_used, rungs=result.rungs,
-                    suggested_ask_ex=result.suggested_ask_ex,
                     searches_used=result.searches_used, from_cache=result.from_cache,
                     searched_group=group, searched_stats=stats,
                     sale=selling,
@@ -595,7 +596,7 @@ def _price(item, index, rates, mod_index, base_rules, unique_rules,
                     unsearched=tuple(candidates.unsearched_rows(
                         item, mod_index, notables, relax=result.relax_used)),
                     map_stats=tuple(waystone_stat_texts(item, category, only=sale or None)),
-                    loot=loot,
+                    loot=loot, worth=worth,
                 )
 
     # The exchange answers first: the game's own fills when the item traded
@@ -637,6 +638,8 @@ def _price(item, index, rates, mod_index, base_rules, unique_rules,
         # and "no-index" read as a fact about the market rather than a gap in
         # a table in this repo.
         tag = f"unpriced:no-category:{item.get('itemClass') or item_class}"
+    elif worth is not None and not search_down:
+        tag = "mods-only"
     elif not verdict.should_search:
         # Scored too low to be worth one of a limited number of searches.
         # Called junk rather than unpriced: "unpriced" reads as a failure,
@@ -652,7 +655,7 @@ def _price(item, index, rates, mod_index, base_rules, unique_rules,
         name=display_name(item), item_class=item_class, price_ex=None,
         source="unpriced", tag=tag, reason=verdict.reason, score=verdict.score,
         breakdown=tuple(candidates.score_rows(item, mod_index, base_rules)),
-        search_down=search_down,
+        search_down=search_down, worth=worth,
         **_coherence_fields(item, mod_index), **_identity_fields(item),
     )
 

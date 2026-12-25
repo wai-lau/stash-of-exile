@@ -44,7 +44,7 @@ copy an item in game (Ctrl+C) and it is priced here · Ctrl-D to stop
   unsearched +13% to Chaos Resistance                 (widened away)
              Adds 9 to 18 Physical Damage to Attacks  (widened away)
              +23% to Chaos Resistance                 (widened away)
-  coherence  4 mods cluster on minion  +3
+  coherence  4 mods cluster on minion
   market     low <b>11 div</b>  ·  25th <b>20 div</b>  ·  median <b>32.5 div</b>
              cheapest 10 of 98 listings, relaxed:1
              found only after widening, so these comparables are weaker than your item — read the price as a floor
@@ -58,7 +58,6 @@ copy an item in game (Ctrl+C) and it is priced here · Ctrl-D to stop
              <ins>total elemental resistance ≥ 88</ins>
              <ins>Minions deal #% increased Damage if you've Hit Recently ≥ 10</ins>
   unsearched 13% increased Fire Damage  (widened away)
-  coherence  none — the mods serve different builds
   market     low 168 ex (dump)  ·  25th <b>719 ex</b>  ·  median <b>1,798 ex</b>
              cheapest 10 of 21 listings, relaxed:2
              found only after widening, so these comparables are weaker than your item — read the price as a floor
@@ -66,6 +65,16 @@ copy an item in game (Ctrl+C) and it is priced here · Ctrl-D to stop
 ────────────────────────────────────────────────────────────────
 <ins>total 4,125 ex (11.5 div)</ins>  ·  2 priced  ·  4 searches  ·  11/15 left (60s window)
 ────────────────────────────────────────────────────────────────</pre>
+
+A rare also gets a price from its mods alone, which takes no search, and
+what to ask for the time you are willing to wait:
+
+<pre>
+  mods       about <b>2.3 div</b> by the mods alone  ·  half of such items ask 150 ex to 12 div
+             <ins>x1.7  Minions have 37% increased Critical Hit Chance</ins>
+             <ins>x1.6  Minions deal 22% increased Damage</ins>
+  list at    180 ex to sell in 3 days  ·  2.6 div in a week  ·  9.3 div in two weeks   (even odds)
+</pre>
 
 ## Config
 
@@ -123,6 +132,11 @@ bulk book is read from sellers who are online in league, in exalted and then
 in divine. A book holding under twenty units is skipped, since one seller
 can ask anything; when both are that thin the index price is used.
 
+Rares on most slots are also priced mod by mod, from tables fitted on what
+listed rares ask ([how it works](docs/pricing-algorithm.md#04--price-the-mods)).
+It is a rough price, typically off by about 4x, which is as close as the search
+gets.
+
 The market row is a **ceiling**, not a comp: every listing returned is at
 least as good as your item on every constrained axis, so the cheapest one
 bounds what you can ask. The lower quartile and the median come with it,
@@ -130,7 +144,7 @@ because a single cheapest listing is as often a dump as a price. The rungs the l
 
 ## Data files
 
-`src/sox/data/` is generated from GGG's live tables — never hand-edited:
+`src/sox/data/` is generated and never hand-edited:
 
 | File | Contents |
 |---|---|
@@ -141,6 +155,7 @@ because a single cheapest listing is as often a dump as a price. The rungs the l
 | `item_bases.toml` | Every base name, for pinning what a normal, magic or unique item IS |
 | `base_allowlist.toml` | ilvl tiers, equipment slots, named crafting bases |
 | `unique_allowlist.toml` | Build-relevant uniques with escalation thresholds |
+| `mod_worth.json` | What each mod is worth on each slot, and how asking more slows a sale |
 
 Regenerate after a patch:
 
@@ -152,6 +167,14 @@ python3 scripts/resolve_skills.py stats.json > src/sox/data/skills.toml
 python3 scripts/resolve_flag_mods.py stats.json > src/sox/data/flag_mods.toml
 curl -A 'sox' https://www.pathofexile.com/api/trade2/data/items -o items.json
 python3 scripts/resolve_bases.py items.json > src/sox/data/item_bases.toml
+```
+
+`mod_worth.json` is fitted from a file of listed rares, one JSON object a line
+(the script's header has the format):
+
+```
+uv run --with numpy python scripts/fit_mod_worth.py listings.jsonl \
+    --league "Conquerors of Wraeclast" --divine 325.7 --measured 2026-12-25
 ```
 
 The generators fail loudly rather than dropping an entry they cannot resolve,

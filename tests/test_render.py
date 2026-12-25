@@ -8,6 +8,7 @@ import pytest
 
 from sox.report import PricedItem, render
 from sox.valuation.classify import ItemClass
+from sox.valuation.worth import Worth
 
 # Live rates. Chaos is present in the table but never quoted into.
 RATES = {"exalted": 1.0, "chaos": 33.4, "divine": 340.6}
@@ -75,6 +76,8 @@ def test_the_market_block_is_the_last_thing_rendered():
         source="trade", tag="exact", listings=10, matches=196,
         median_ex=4480.0, p25_ex=2240.0, score=4, breakdown=ROWS,
         searched_group="defence", searched_stats=("# to maximum Life",),
+        coherence_group="defence", coherence_count=4,
+        worth=Worth(500.0, (("+96 to maximum Life", 2.0),), (), 3.0, 700, "2026-12-25"),
     )
     import re
 
@@ -83,7 +86,7 @@ def test_the_market_block_is_the_last_thing_rendered():
     labels = [re.match(r"  (\w+)", l).group(1) for l in body
               if re.match(r"  \w", l)]
     assert labels[-1] == "market", labels
-    assert {"coherence", "searched"} <= set(labels[:-1])
+    assert labels[:-1] == ["type", "searched", "coherence", "mods", "list"]
     assert "score" not in labels
 
 
@@ -570,3 +573,29 @@ def test_a_stone_priced_off_the_book_while_the_search_is_down_says_so():
         source="exchange", tag="waystone", loot=(83, "juice it"), search_down=1700.0,
     )
     assert "search down, 28 min left — priced without it" in render(ITEM, priced, RATES)
+
+
+def test_two_mods_for_one_buyer_are_not_reported_as_a_cluster():
+    priced = PricedItem(
+        name="Doom Shield", item_class=ItemClass.GEAR, price_ex=12.5,
+        source="trade", tag="exact", listings=9, median_ex=12.5, p25_ex=12.5,
+        coherence_group="defence", coherence_count=2,
+    )
+    assert "coherence" not in render(ITEM, priced, RATES)
+
+
+def test_the_mods_row_says_what_moves_the_price_and_what_to_ask():
+    """The estimate, its spread, the mods behind it, and an ask per wait."""
+    priced = PricedItem(
+        name="Doom Shield", item_class=ItemClass.GEAR, price_ex=None,
+        source="unpriced", tag="unpriced:above-market",
+        worth=Worth(681.2, (("+96 to maximum Life", 2.04), ("+8% to Fire Resistance", 1.02)),
+                    ("Gain 5 Rage",), 4.0, 700, "2026-12-25"),
+    )
+    text = render(ITEM, priced, RATES)
+    assert "2 div" in text and "half of such items ask 170 ex to 8 div" in text
+    assert "x2.0  +96 to maximum Life" in text
+    assert "Fire Resistance" not in text, "a mod that moves nothing is not named"
+    assert "not counted: Gain 5 Rage" in text
+    assert "to sell in 3 days" in text and "in two weeks" in text
+    assert "go by the mods above" in text, "no comparable, but not no answer"

@@ -27,10 +27,9 @@ flowchart TD
     desc -- escalated --> build[build query]
     book -- no book --> index["index price (poe2scout)"]
     index -- "cut gem it never saw" --> build
-    kind -- gear --> score[score the mods]
-    score --> qual{"qualifies? or not indexed"}
-    qual -- no --> junk["junk — no search"]
-    qual -- yes --> build
+    kind -- gear --> build
+    kind -- "rare, measured slot" --> worth[price each mod]
+    worth --> ask(["mods row · what to list at"])
     kind -- "endgame · notable jewel" --> listed{"exchange lists it by name?"}
     listed -- yes --> fills
     listed -- no --> build
@@ -99,7 +98,8 @@ their book-or-search choice is deliberate per stone.
 | Waystones | exchange; search to sell, or a sixteen | The tier's bulk book prices the commodity and the tooltip totals become a loot score. A stone worth running (70 up) is run, not sold, and is not searched; one under that with a single total at its market cliff looks good, is not, and is searched to sell. A sixteen is always searched — its book is bait. See stage 05, and [waystones.md](waystones.md) for what the market was measured to pay. |
 | Jewel allocating a notable | always search | Value is *which* notables; the index reports ~1 ex for all 25,000 Megalomaniacs. |
 | Unique | index unless escalated | See below. |
-| Rare / magic / normal gear | search if it scores | Rare needs score ≥ 6, or ≥ 4 at ilvl 80+. Everything else ≥ 4. Gear has no exchange book, so an item that does not qualify stays junk. |
+| Rare gear | always search | Its mods are also priced one by one (stage 04), which needs no search. |
+| Magic, normal gear | always search | No index covers gear. `--no-trade` calls one scoring under 4 junk instead. |
 
 A unique escalates from index to search when *any* holds:
 
@@ -230,48 +230,91 @@ there is no exchange either, and everything falls back to the index.
 | `the game's own exchange — 84,602 ex of it traded in the last snapshot` | The price rests on completed in-game trades, not listings — the one measurement bait cannot touch. |
 | `the item search capped at 10,000 and reads a sample — this is the bulk book instead` | Past 10,000 matches the trade engine sorts only a kept sample — measured live, tier 15+ floored at 3 ex while its own subsets floored at 1 ex and at 1 transmute — so a capped search has described a commodity and its bulk book answers instead. A capped search with no book keeps the trade answer, branded `every search past the cap reads a sample`. |
 
-### 04 — Score the mods
+### 04 — Price the mods
 
-The score answers one question: *is this item worth an API call?* It
-never becomes the price. Four things add to it, and a rare needs 6 before
-anything is searched.
+A rare is worth what its mods are worth on its slot. The same roll pays
+differently on a helmet and on a ring, so every slot has its own table,
+`src/sox/data/mod_worth.json`: what having the mod multiplies the price
+by, and how much more a bigger roll adds. Defences, DPS, item level and
+a fractured, crafted, desecrated or tier 1 mod have figures of their own.
+The product is the `mods` row, and it costs no search.
 
-Two scored items, one bar unit per point:
+The tables are fitted on about 11,000 rares listed in the first days of
+1.0, all mods of a slot at once, so a mod is not paid for the company it
+keeps. Each check leaves out every item of the sellers it is judged on.
 
-- **spell wand · ilvl 82** — mods +6 (+3 spell skills · +2 spell damage
-  · +1 mana · +1 more mana, capped, scores 0), base +1 → **7 →
-  search**
-- **blank rare · ilvl 79** — four weight-1 mods; the cap allows two of
-  them → **2 → junk, no search**
+| Judged on 169 rares listed minutes before | Typical miss |
+|---|---|
+| Mods, one by one | 3.9x |
+| Search, median | 4.8x |
+| Search, low | 10x |
 
-The threshold is the only place the score is used — above it the item
-gets a query built, below it the tool spends nothing.
+Of two items on the same base at the same price, the mods also name the
+one that leaves first 65% of the time. Off by 3.9x is still a rough
+price. The row therefore prints the range half of such items fall in,
+names the mods that move the price most, and lists the mods it has no
+figure for as `not counted`. It reads junk too high: rares asking under
+75 ex are typically put at over ten times that. Shields, jewels and the
+weapons few people list have no table yet, and their rares show the
+market row alone.
+
+#### What to ask for the time you will wait
+
+Listings read twice show how fast they leave: 278 of 7,963 had gone a
+day or less later. Asking twice as much slows
+a sale by only a fifth, and a listing slows down by itself as it ages, so
+patience is worth a lot. The `list at` row turns that around: the ask
+that gives even odds of being gone in 3 days, a week or two weeks.
+
+| Gone within (even odds) | Ask, against the mods' worth | 90% range |
+|---|---|---|
+| 3 days | 0.23x | 0.10x to 0.38x |
+| 7 days | 1.1x | 0.7x to 1.6x |
+| 14 days | 4x | 2.7x to 6.5x |
+
+A listing its seller took down looks the same as a sold one, so the real
+odds are a little worse.
+
+#### The score, for what has no table
+
+Magic and normal items, and rares on a slot with no table, keep a
+hand-set score. It no longer decides whether to search; it only words the
+answer when there is no search (`--no-trade`): below the threshold the
+item is called junk.
 
 | Contribution | Range | Rule |
 |---|---|---|
-| Mods | `3 / 2 / 1 each` | Matched against an allowlist generated from build guides: 3 build-defining, 2 strong, 1 supporting. Weight-1 mods total **at most 2** — four low-tier mods make an item worth *less*, since they occupy affixes a buyer would craft into. Rune mods and unrevealed desecrated mods are not scored. The allowlist decides weight, not what can be searched: every other mod in GGG's trade stats table is searched at weight 0 — in the first rung, tagged by the same rules as the allowlist so it coheres with the weighted mods serving its buyer, and widened away by class first and weight second. Map and monster wordings are refused, as the generator refuses them: a waystone's mods are difficulty, searched through its totals, and as floors they would ask for a harder stone. Glyph Beads: two amulet mods the allowlist never named printed as `(unsearchable)`, and the first rung searched an item two mods short of the one in hand. |
-| Coherence | `0 … 3` | One point from the fourth mod for one buyer, one more per mod after it. Two ask 0.91 of their sum, four 1.24. |
-| Open affixes | `0 … 1` | Magic only, never on a corrupted or mirrored item. A rare with one open slot asks 0.81 of its mods' sum. |
-| Base — rare | `0 or 1` | A single point when the base's own score reaches 4. On a rare the mods are the item; the base is a tiebreak. |
-| Base — magic, normal | `added whole` | ilvl 82+ is 3, 81 is 2, 80 is 1; a named crafting base and a `Runeforged`/`Runemastered` prefix add 2 each; a base the guides say to skip loses 3. On an unmodded item the base *is* the value. |
+| Mods | `3 / 2 / 1 each` | 3 build-defining, 2 strong, 1 supporting; weight-1 mods total at most 2. |
+| Coherence | `0 … 3` | One point from the fourth mod for one buyer, one more per mod after it. |
+| Open affixes | `0 … 1` | Magic only, never on a corrupted or mirrored item. |
+| Base, rare | `0 or 1` | A single point when the base's own score reaches 4. |
+| Base, magic and normal | `added whole` | ilvl 82+ is 3, 81 is 2, 80 is 1; a named base or rune prefix adds 2. |
 
-| Rarity | Searched when | Why that number |
-|---|---|---|
-| Rare | `score ≥ 6, or ≥ 4 at ilvl 80+` | Two strong mods and a cluster, or a high-ilvl base worth crafting on. |
-| Magic, normal | `score ≥ 4` | These price as bases, and the base score carries in full. |
-| Unique, notable jewel, endgame | `not scored` | Routed in stage 02 — the score never enters it. |
+Two rules went when they were measured on 10,467 listed rares. Open slots
+used to add points; a rare with one open slot asks 0.81 of what its mods
+add up to, and with two 0.67. Coherence used to pay from the second mod;
+two mods for one buyer ask 0.91 of their sum, three 1.04, four 1.24 and
+five or more 1.26.
+
+The allowlist's weights still order the search. Every other mod in GGG's
+trade stats table is searched too, at weight 0: in the first rung, tagged
+by the same rules so it coheres with the mods serving its buyer, and
+widened away by class first and weight second. Map and monster wordings
+are refused, because a waystone's mods are difficulty and are searched
+through its totals.
 
 #### Coherence: does one buyer want the whole item?
 
-Coherence is separate from the score — it is the clustering of mods onto
-one buyer archetype, and it decides *which stats get searched* in the
-next stage. The item's own defence type votes: an Energy Shield chest is
-an ES item before a mod is read. Generic value never elects the buyer:
-a resistance mod's "elemental" tag once let three res rolls crown an
-elemental buyer on a minion ring — widening then dropped the minion mod
-its 5-49 div comparables shared — so a defence-tagged mod votes only
-within the defence family, and the umbrella groups every build pays into
-(defence, resistance, life) are not electable at all.
+Coherence is the clustering of mods onto one buyer archetype, and it
+decides *which stats get searched* in the next stage. The report names a
+cluster from four mods up, where it starts to raise the price. The
+item's own defence type votes: an Energy Shield chest is an ES item
+before a mod is read. Generic value never elects the buyer: a resistance
+mod's "elemental" tag once let three res rolls crown an elemental buyer
+on a minion ring — widening then dropped the minion mod its 5-49 div
+comparables shared — so a defence-tagged mod votes only within the
+defence family, and the umbrella groups every build pays into (defence,
+resistance, life) are not electable at all.
 
 | Archetype | Votes | |
 |---|---|---|
@@ -361,7 +404,14 @@ resistance to rung 3: 42 listings at 5 ex.
 | 2 | 3 | ⋮ |
 | 3 | 2 | ⋮ |
 | 4 | 1 | One stat left. |
-| 5 | 0 | Category, rarity, requirements and the equipment totals — plus the pinned item level when the item is a craft base. On a weapon that is DPS plus requirements, which is how you would search by hand. Notable jewels still keep one notable. |
+| 5 | 0 | Category, rarity, requirements and the equipment totals. Skipped on a rare whose mods have a price. |
+
+The last rung finds a bare base, not your item. Over the 28 rares it
+priced, the real ask was typically 64 times off on weapons and over a
+thousand on armour, where the mods one by one were off by 4 and 6. So a
+rare with a table stops at one stat and shows its `mods` row instead. The
+rung stays for everything else: a craft base keeps its item level there,
+and a notable jewel keeps one notable.
 
 A rung is accepted the moment its sample is *firm* — at least 8 matches.
 Fewer than 8 is kept as a fallback but the ladder keeps going; fewer
@@ -375,23 +425,14 @@ thin the sample. A listing that clears our floor — defences or DPS —
 their own, so it is a worse item wearing our numbers. On one Forgotten
 Warden, 20 of the first 30 matches were rune-inflated.
 
-From what survives come three numbers — the low, the 25th percentile and
-the median — and one derived from them: the **suggested ask**, 0.9 × the
-low. Undercutting the cheapest comparable is what actually sells an
-item. The ask is computed on every priced item and carried through to
-the report, but *no row currently prints it*; the market row is what you
-read.
-
-In an ordinary market the ask sits just under the low: low 4.7 div,
-25th 6.58, median 13.15 → ask 4.23 = 0.9 × low. When one dump listing
-sits far below the body of the market — low 0.2, 25th 32, median 117 —
-the low is one person dumping, not the market (`low × 10 < median` is
-the test), and an ask derived from it tells you to give the item away,
-so the quartile becomes the basis instead: ask 29 = 0.9 × 25th, not
-0.18. The low is still what the row leads with and what the session
-total counts, so the row marks it — `low 1 ex (dump)`, dimmed beside the
-two lit prices — and the line under the market block says how far under
-the median it sits.
+From what survives come three numbers: the low, the 25th percentile and
+the median. When one listing sits far below the rest (`low × 10 <
+median`), it is one person dumping, not the market. The row still leads
+with it, because the session total counts it, but marks it `low 1 ex
+(dump)`, dimmed beside the two lit prices, and the line under the market
+block says how far under the median it sits. Rares that left within a day
+had asked about 1.4 times the median and 5 times the low, so undercutting
+the low gives an item away.
 
 The sample size is reported as confidence, and a weak one is printed
 *above* the number rather than under it — buried as a footnote, the
@@ -402,7 +443,7 @@ number gets believed anyway.
 | ≥ 8 | firm | The ladder stops here — this rung is the answer. |
 | 3 – 7 | thin | `!! THIN` — kept as a fallback while the ladder keeps widening. |
 | < 3 | very-thin | `!! GUESS … this is NOT a price`. With three results the cheapest is easily a mispriced outlier: a quarterstaff worth ~3 ex once reported 320 ex. |
-| 0, every rung | — | `no comparable listing` — nothing at least as good is listed. Those are the items most worth pricing by hand, so they are flagged, never zeroed. |
+| 0, every rung | — | `no comparable listing`: nothing at least as good is listed. Flagged, never zeroed. |
 
 A price found only after widening carries its rung in the output, and
 the comparables behind it are weaker than the item — that price reads as
@@ -426,15 +467,27 @@ call.
   unsearched 40% increased Thorns damage                                                             (widened away)
              +76 to Deflection Rating per 50 missing Energy Shield                                   (widened away)
              14% of Damage from Deflected Hits is taken from Damageable Companion's Life before you  (widened away)
-  coherence  none — the mods serve different builds
   market     low <b>360 ex</b>  ·  25th <b>719 ex</b>  ·  median <b>1,079 ex</b>
              cheapest 19 of 1,153 listings, exact
              1 skipped — met your numbers only with their runes</pre>
 
+A rare on a measured slot also prints what its mods add up to and what to
+ask, here a ring priced with `--no-trade`:
+
+<pre>Corruption Hold  [Amethyst Ring]
+  type       rare · Rings → accessory.ring   ilvl 80
+  coherence  4 mods cluster on minion
+  mods       about <b>2.3 div</b> by the mods alone  ·  half of such items ask 150 ex to 12 div
+             <ins>x1.7  Minions have 37% increased Critical Hit Chance</ins>
+             <ins>x1.6  Minions deal 22% increased Damage</ins>
+             <ins>x1.4  Adds 9 to 18 Physical Damage to Attacks</ins>
+             not counted: Minions have 10% increased Attack and Cast Speed, …
+  list at    180 ex to sell in 3 days  ·  2.6 div in a week  ·  9.3 div in two weeks   (even odds)
+  price      not searched — go by the mods above</pre>
+
 The title is painted in the game's own rarity colour — yellow rare,
 blue magic, orange unique, white normal — and the `type` row says the
-word, since colour does not grep and a junk item is never searched, so
-nothing else would.
+word, since colour does not grep.
 
 The blue lines under `searched` (underlined here) are the query itself.
 The first names the market the search is scoped to — the rarity, and
@@ -490,14 +543,6 @@ the item search is junk for anything stackable, which is why bulk items
 are priced off the exchange book instead and why the item search is not
 a fallback for them.
 
-### The suggested ask is computed and then not shown
-
-**sharp edge.** `suggested_ask_ex` is derived on every priced item —
-0.9 × the low, or 0.9 × the quartile on a skewed market — and reaches
-the report object, but no output row renders it. The market row is
-complete without it, so nothing is wrong on screen; the number is simply
-doing no work.
-
 ### A craft base is floored at its item level
 
 **sharp edge.** On a normal or magic item `ilvl` takes a min and
@@ -524,14 +569,20 @@ constrained axis, and being *listed* is not being *sold*. Nobody may
 have paid the low. This is the whole basis of the method and the reason
 the 25th percentile and median are shown beside it.
 
-### The weights are hand-assigned
+### The mod prices come from asks, in one league's first days
 
-**unvalidated.** Mod weights come from reading build guides, not from
-regression against realised prices. Coherence tags likewise. They order
-the search sensibly; they are not calibrated. Of the endgame item
-classes only waystones have been price-verified live — the
-tier-and-item-rarity rule was measured against the market — and the rest
-never have been.
+**rough.** They say what sellers ask, not what buyers paid, and they age:
+a league's prices move fastest at the start. The estimate follows the
+divine's exalted price and nothing else until the tables are refitted.
+
+### The search order is still hand-assigned
+
+**unvalidated.** The weights that decide which mods the ladder keeps come
+from reading build guides, and so do the coherence tags. Measured against
+the fitted tables, some are off: mana on six slots, leech on gloves and
+four weapons, and life on body armour are kept longer than they deserve.
+Of the endgame item classes only waystones have been checked against live
+prices.
 
 ### Prices are cached
 

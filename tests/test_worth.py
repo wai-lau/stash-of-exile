@@ -1,0 +1,93 @@
+"""What a rare's mods add up to, slot by slot, without a search."""
+
+import math
+from pathlib import Path
+
+import pytest
+
+from sox import itemtext
+from sox.valuation.query import category_for
+from sox.valuation.worth import ROLL_CAP, ask_for, estimate, features, load_worth
+
+FIXTURES = Path(__file__).parent / "fixtures" / "items"
+TABLE = {
+    "league": "Test", "measured": "2026-12-25", "divine_ex": 300.0,
+    "sale": [-5.2, -0.23, -0.39],
+    "slots": {"accessory.ring": {
+        "items": 500, "miss": 3.0, "base": math.log(10.0),
+        # [having it, per typical roll, the typical roll]
+        "mods": {"# to maximum life": [0.0, math.log(2.0), 50.0]},
+        "rest": {"fractured": math.log(1.5), "ilvl": 0.0},
+    }},
+}
+
+
+def ring(*mods: str, rarity: str = "Rare") -> dict:
+    return itemtext.parse(
+        f"Item Class: Rings\nRarity: {rarity}\nDoom Loop\nGold Ring\n"
+        "--------\nItem Level: 80\n--------\n" + "".join(f"{m}\n" for m in mods))
+
+
+def life(roll: int, marker: str = "") -> str:
+    return f"{{ Prefix Modifier }}\n+{roll} to maximum Life{marker}"
+
+
+def test_a_roll_counts_against_the_slots_typical_one():
+    assert estimate(ring(life(50)), TABLE).price_ex == pytest.approx(20.0)
+    assert estimate(ring(life(100)), TABLE).price_ex == pytest.approx(40.0)
+    # Past the cap nothing was measured, so nothing more is paid.
+    assert estimate(ring(life(500)), TABLE).price_ex == pytest.approx(10 * 2 ** ROLL_CAP)
+
+
+def test_a_mod_the_slot_never_measured_is_named_not_guessed():
+    worth = estimate(ring(life(50), "{ Suffix Modifier }\n10% increased Test Speed"), TABLE)
+    assert worth.price_ex == pytest.approx(20.0)
+    assert worth.unmeasured == ("10% increased Test Speed",)
+
+
+def test_a_fractured_mod_counts_as_the_mod_and_as_fractured():
+    worth = estimate(ring(life(50, " (fractured)")), TABLE)
+    assert worth.price_ex == pytest.approx(30.0)
+    assert dict(worth.rows)["a fractured mod"] == pytest.approx(1.5)
+
+
+def test_the_estimate_follows_the_divine():
+    assert estimate(ring(life(50)), TABLE, divine_ex=600.0).price_ex == pytest.approx(40.0)
+
+
+def test_only_a_rare_on_a_measured_slot_has_an_estimate():
+    assert estimate(ring(life(50), rarity="Magic"), TABLE) is None
+    bow = itemtext.parse((FIXTURES / "RareItem.txt").read_text())
+    assert category_for(bow) not in TABLE["slots"]
+    assert estimate(bow, TABLE) is None
+
+
+def test_crafted_mods_are_counted_and_still_searched_as_explicits():
+    item = ring(life(50, " (crafted)"))
+    assert item["craftedMods"] == item["explicitMods"] == ["+50 to maximum Life"]
+    assert features(item)[1]["crafted"] == 1.0
+
+
+def test_waiting_longer_allows_a_higher_ask():
+    asks = [ask_for(days, 100.0, TABLE) for days in (3, 7, 14)]
+    assert asks == sorted(asks) and asks[0] < 100.0 < asks[2]
+    base, per_doubling, per_age = TABLE["sale"]
+    slope = 1 + per_age
+    rate = math.exp(base + per_doubling * math.log2(asks[1] / 100.0)
+                    - per_age * math.log(24.0))
+    assert 1 - math.exp(-rate * 168 ** slope / slope) == pytest.approx(0.5)
+
+
+def test_the_shipped_tables_price_every_fixture_rare_they_cover():
+    """The real file: every figure finite, every slot a category sox asks for."""
+    table = load_worth()
+    covered = 0
+    for path in sorted(FIXTURES.glob("*.txt")):
+        worth = estimate(itemtext.parse(path.read_text()))
+        if worth is not None:
+            covered += 1
+            assert 0.1 < worth.price_ex < 1e7, path.name
+    assert covered >= 3
+    for slot, row in table["slots"].items():
+        assert row["miss"] > 1.0 and row["items"] >= 150, slot
+        assert all(typical > 0 for _, _, typical in row["mods"].values()), slot

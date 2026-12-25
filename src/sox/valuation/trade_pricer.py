@@ -7,7 +7,7 @@ so they are flagged rather than dropped.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
 
 from sox.cache import TTL, Cache
 from sox.valuation.allowlists import ModEntry
@@ -18,7 +18,6 @@ from sox.valuation.query import (
     query_hash,
 )
 
-SUGGESTED_ASK_FACTOR = 0.9
 FETCH_LIMIT = 10   # the fetch endpoint takes at most 10 hashes per call
 FETCH_CEILING = 30  # at most three calls when rune-inflated listings thin it
 
@@ -34,7 +33,6 @@ THIN_SAMPLE = 3
 class TradeResult:
     ceiling_ex: float | None      # cheapest comparable listing
     median_ex: float | None       # middle of the sample; outlier-resistant
-    suggested_ask_ex: float | None
     tag: str
     listings: int                 # how many we priced: the cheapest FETCH_LIMIT
     searches_used: int
@@ -42,7 +40,7 @@ class TradeResult:
     rune_inflated: int = 0        # dropped: only cleared the floor via runes
     confidence: str = "firm"      # firm | thin | very-thin
     relax_used: int = 0           # which ladder rung produced this
-    p25_ex: float | None = None   # lower quartile; the ask is based on this
+    p25_ex: float | None = None   # lower quartile
     skewed: bool = False          # low is far below the body of the market
     from_cache: bool = False      # replayed, so it cost nothing this time
     stats: int = 0                # how many stat filters this rung asked for
@@ -53,6 +51,9 @@ class TradeResult:
     # listing at 35 divine and the report priced it off 3,087 at 1 ex
     # without a word about the one.
     rungs: tuple[tuple[int, int, tuple[float, ...]], ...] = ()
+
+
+_FIELDS = {field.name for field in fields(TradeResult)}
 
 
 def _confidence(count: int) -> str:
@@ -91,7 +92,12 @@ def price_by_search(
     min_results: int = 1,
     max_searches: int = 6,
     only: tuple[str, ...] | None = None,
+    base_only: bool = True,
 ) -> TradeResult:
+    """`base_only` allows the last rung, which keeps no mods at all. On a rare
+    whose mods have a price of their own it answers far worse than they do:
+    over the 28 rares it priced, the ask was typically 64 times off on weapons
+    and over a thousand on armour, against 4 and 6 for the mods."""
     searches = 0
     best: TradeResult | None = None
     best_at: int | None = None     # best's index in walked, when it is thin
@@ -104,6 +110,8 @@ def price_by_search(
     # stopped a replay short of the answer already on disk.
     for step in range(len(RELAX_STEPS)):
         if searches >= max_searches:
+            break
+        if step and not RELAX_STEPS[step] and not base_only:
             break
         query = build_query(item, category, index, notables, status=status,
                             relax=step, only=only)
@@ -129,7 +137,9 @@ def price_by_search(
                 # walk did — re-asking cannot produce a different rung.
                 walked.append((asked, 0, ()))
                 continue
-            result = TradeResult(**{**cached, "from_cache": True,
+            # An older version's row can carry a field this one dropped.
+            kept = {k: v for k, v in cached.items() if k in _FIELDS}
+            result = TradeResult(**{**kept, "from_cache": True,
                                     "prices": tuple(cached.get("prices", ())),
                                     "rungs": ()})
             if result.confidence == "firm":
@@ -179,15 +189,10 @@ def price_by_search(
         quartile = _percentile(prices, 0.25)
         skewed = middle > 0 and cheapest * SKEW_RATIO < middle
 
-        # Base the ask on the lower quartile, not the single cheapest listing.
-        # One person dumping an item at 0.2ex does not make it worth 0.2ex,
-        # and an ask derived from that tells you to give the item away.
-        basis = quartile if skewed else cheapest
         result = TradeResult(
             ceiling_ex=round(cheapest, 2),
             median_ex=round(middle, 2),
             p25_ex=round(quartile, 2),
-            suggested_ask_ex=round(basis * SUGGESTED_ASK_FACTOR, 2),
             tag="exact" if step == 0 else f"relaxed:{step}",
             listings=len(prices),
             matches=matches,
@@ -211,7 +216,7 @@ def price_by_search(
         walked.append((asked, matches, result.prices))
 
     if best is None:
-        return TradeResult(None, None, None, "unpriced:above-market", 0, searches,
+        return TradeResult(None, None, "unpriced:above-market", 0, searches,
                            rungs=tuple(walked))
 
     # What this run actually spent, which on a full replay is nothing — and
