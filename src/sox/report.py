@@ -28,8 +28,7 @@ MARKET = "\033[1;33m"
 # reads from across the room where a second hue would just be another colour.
 MARKET_DIV = "\033[1;33;7m"
 # The dump listing at the bottom of a skewed book. Lit like the other two it
-# reads as a price; dimmed, it reads as what it is — the number the row has to
-# carry because the session total counts it, and the one not to trade on.
+# reads as a price; dimmed, it reads as what it is: the one not to trade on.
 DIM = "\033[2m"
 RESET = "\033[0m"
 # The mods the price does NOT account for are the reason to doubt the
@@ -125,6 +124,12 @@ class PricedItem:
     roll_pct: float | None = None
     best_roll_pct: float | None = None
     worth: Worth | None = None            # a rare's mods, priced one by one
+
+    @property
+    def counted_ex(self) -> float | None:
+        """What the session total counts: the mods' worth where there is one.
+        It misses the real ask by 3.9 times, the cheapest comparable by 10."""
+        return self.price_ex if self.worth is None else self.worth.price_ex
 
 
 # The trade engine never reports more matches than this, and past it the
@@ -229,9 +234,9 @@ def _price_lines(priced: PricedItem, rates: dict[str, float]) -> list[str]:
         # the low is what says which unit this price is in.
         colour = MARKET_DIV if low.endswith(" div") else MARKET
         # A low more than ten times under the median is one seller dumping.
-        # The row still leads with it — it is the number the session total
-        # counts — but marked, so the row itself says which of its three
-        # prices to read rather than leaving that to a line above it.
+        # The row still leads with it, but marked, so the row itself says which
+        # of its three prices to read rather than leaving that to a line
+        # above it.
         market = (f"low {DIM}{low} (dump){RESET}" if priced.skewed
                   else f"low {colour}{low}{RESET}")
         if priced.p25_ex is not None:

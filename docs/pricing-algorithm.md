@@ -258,6 +258,9 @@ figure for as `not counted`. It reads junk too high: rares asking under
 weapons few people list have no table yet, and their rares show the
 market row alone.
 
+The running total in `sox watch` counts a rare at this price, found in
+the market or not, and everything else at its price row.
+
 #### What to ask for the time you will wait
 
 Listings read twice show how fast they leave: 278 of 7,963 had gone a
@@ -427,9 +430,8 @@ Warden, 20 of the first 30 matches were rune-inflated.
 
 From what survives come three numbers: the low, the 25th percentile and
 the median. When one listing sits far below the rest (`low × 10 <
-median`), it is one person dumping, not the market. The row still leads
-with it, because the session total counts it, but marks it `low 1 ex
-(dump)`, dimmed beside the two lit prices, and the line under the market
+median`), it is one person dumping, not the market. The row marks it
+`low 1 ex (dump)`, dimmed beside the two lit prices, and the line under the market
 block says how far under the median it sits. Rares that left within a day
 had asked about 1.4 times the median and 5 times the low, so undercutting
 the low gives an item away.

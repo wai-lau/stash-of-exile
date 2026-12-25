@@ -232,8 +232,8 @@ def _traded(**kwargs):
 def test_a_dump_listing_is_marked_in_the_row_it_sits_in():
     """1 ex against a 45 ex median is somebody dumping, not the market.
 
-    The row leads with that 1 ex and the session total counts it, so the row
-    itself has to say which of its three numbers to read.
+    The row leads with that 1 ex, so the row itself has to say which of its
+    three numbers to read.
     """
     text = render(ITEM, _traded(skewed=True), RATES)
     market = next(line for line in text.splitlines() if "market" in line)
@@ -599,3 +599,19 @@ def test_the_mods_row_says_what_moves_the_price_and_what_to_ask():
     assert "not counted: Gain 5 Rage" in text
     assert "to sell in 3 days" in text and "in two weeks" in text
     assert "go by the mods above" in text, "no comparable, but not no answer"
+
+
+def test_the_session_total_counts_a_rare_at_its_mods_price():
+    """Its cheapest comparable is typically ten times under the real ask."""
+    from sox.watch import Session
+
+    worth = Worth(681.2, (), (), 4.0, 700, "2026-12-25")
+    session = Session()
+    for priced in (_traded(worth=worth),
+                   PricedItem(name="No comparable", item_class=ItemClass.GEAR,
+                              price_ex=None, source="unpriced",
+                              tag="unpriced:above-market", worth=worth),
+                   _traded()):
+        session.record(priced.name, priced.counted_ex, 0)
+    assert session.total_ex == 681.2 * 2 + _traded().price_ex
+    assert (session.priced, session.unpriced) == (3, 0)
