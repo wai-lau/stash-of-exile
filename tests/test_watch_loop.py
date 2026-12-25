@@ -144,3 +144,47 @@ def test_the_banner_reads_worktrees_and_packed_refs(monkeypatch, tmp_path):
     (tmp_path / "co" / ".git").write_text(f"gitdir: {wt}\n")
     monkeypatch.setattr(watch, "__file__", str(tmp_path / "co" / "src" / "sox" / "watch.py"))
     assert watch.revision() == "2222222"
+
+
+def test_the_clipboard_is_open_before_the_network_is_touched(monkeypatch, capsys):
+    """Opened last, the clipboard counted every item copied during a slow
+    start as already there, and the feed sat silent on all of them."""
+    order = []
+
+    class Scout(_Scout):
+        def __init__(self, *_args):
+            pass
+
+        def league(self, *_args, **_kw):
+            order.append("network")
+            return LEAGUE
+
+    def listen(_poll):
+        order.append("clipboard")
+        return iter(())
+
+    monkeypatch.setattr(cli, "ScoutClient", Scout)
+    monkeypatch.setattr(cli, "Cache",
+                        lambda _path: types.SimpleNamespace(close=lambda: None))
+    monkeypatch.setattr(clipboard, "listen", listen)
+    monkeypatch.setattr(clipboard, "watch", lambda _poll: order.append("reopened"))
+    monkeypatch.setattr(cli.sys, "stdin", io.StringIO(""))
+    assert cli.main(["watch", "--no-trade"]) == 0
+    assert order == ["clipboard", "network"], "and the loop reads that same feed"
+
+
+def test_an_interrupt_leaves_the_startup_feed_for_a_new_one(monkeypatch, capsys):
+    """The feed dies with the interrupt that crosses it, so the next round
+    has to open its own."""
+    def first():
+        raise KeyboardInterrupt
+        yield
+
+    opened = []
+    monkeypatch.setattr(clipboard, "watch", lambda _poll: opened.append(1) or iter(()))
+    monkeypatch.setattr(cli.sys, "stdin", io.StringIO(""))
+    monkeypatch.setattr(cli.sys.stdin, "isatty", lambda: True, raising=False)
+    monkeypatch.setattr(cli.threading, "Thread",
+                        lambda **kw: types.SimpleNamespace(start=lambda: None))
+    assert cli.run_watch(ARGS, CFG, None, _Scout(), LEAGUE, first()) == 0
+    assert opened == [1]

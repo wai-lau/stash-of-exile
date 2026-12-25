@@ -108,3 +108,21 @@ def test_a_polled_backend_opens_with_the_clipboard_it_found(monkeypatch):
     reads = ["stale", "stale", "a", "b"]
     assert _polled(monkeypatch, reads, 3) == [("stale", True), ("a", False),
                                               ("b", False)]
+
+
+def test_listening_takes_the_stale_clipboard_before_it_returns(monkeypatch):
+    """`listen` is called before the prices load, which can take a while. What
+    was on the clipboard by the time it returns is stale; everything after is
+    a copy, however long the session takes to ask for it."""
+    read = []
+
+    def backend(_poll):
+        for value in [("stale", True), ("copied while loading", False)]:
+            read.append(value[0])
+            yield value
+
+    monkeypatch.setattr(clipboard, "_powershell", lambda: "powershell.exe")
+    monkeypatch.setattr(clipboard, "_watch_windows", backend)
+    feed = clipboard.listen(1)
+    assert read == ["stale"], "the baseline is read now, not on first use"
+    assert list(feed) == ["copied while loading"]

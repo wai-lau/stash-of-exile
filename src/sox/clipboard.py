@@ -168,24 +168,20 @@ def _watch_polling(command: list[str], poll_ms: int) -> Iterator[tuple[str, bool
         time.sleep(poll_ms / 1000)
 
 
-def watch(poll_ms: int = 400, skip_existing: bool = True) -> Iterator[str]:
-    """Yield clipboard contents each time they change.
-
-    The clipboard already holds something when the watcher starts, and pricing
-    whatever happened to be there is noise. `skip_existing` drops that stale
-    value so the feed only shows what you copy from now on.
-    """
+def _stream(poll_ms: int) -> Iterator[tuple[str, bool]]:
+    """This machine's backend, as `(text, is_baseline)` pairs."""
     if _powershell():
-        stream = _watch_windows(poll_ms)
-    else:
-        backend = _polling_backend()
-        if backend is None:
-            raise RuntimeError(
-                "no clipboard backend found. Install wl-clipboard or xclip, or "
-                "run under WSL where powershell.exe is available."
-            )
-        stream = _watch_polling(backend, poll_ms)
+        return _watch_windows(poll_ms)
+    backend = _polling_backend()
+    if backend is None:
+        raise RuntimeError(
+            "no clipboard backend found. Install wl-clipboard or xclip, or "
+            "run under WSL where powershell.exe is available."
+        )
+    return _watch_polling(backend, poll_ms)
 
+
+def _copies(stream: Iterator[tuple[str, bool]], skip_existing: bool) -> Iterator[str]:
     # A backend reports one value per COPY: the Windows one watches the
     # clipboard sequence number, and the polling ones compare text because a
     # sequence number is all they lack. Deduplicating again here would undo
@@ -203,6 +199,29 @@ def watch(poll_ms: int = 400, skip_existing: bool = True) -> Iterator[str]:
                 yield text
             continue
         yield text
+
+
+def watch(poll_ms: int = 400, skip_existing: bool = True) -> Iterator[str]:
+    """Yield clipboard contents each time they change.
+
+    The clipboard already holds something when the watcher starts, and pricing
+    whatever happened to be there is noise. `skip_existing` drops that stale
+    value so the feed only shows what you copy from now on.
+    """
+    return _copies(_stream(poll_ms), skip_existing)
+
+
+def listen(poll_ms: int = 400) -> Iterator[str]:
+    """`watch`, listening by the time this returns.
+
+    `watch` opens the clipboard only when its first value is asked for, and
+    what it finds then is the stale clipboard it skips. A session that loads
+    its prices first therefore threw away every item copied while it loaded.
+    Taking the baseline here means those copies wait in the pipe instead.
+    """
+    stream = _stream(poll_ms)
+    next(stream, None)
+    return _copies(stream, skip_existing=True)
 
 
 def looks_like_item(text: str) -> bool:

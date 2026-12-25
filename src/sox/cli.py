@@ -92,6 +92,15 @@ def main(argv: list[str] | None = None) -> int:
     if getattr(args, "force", False):
         cfg = replace(cfg, force=True)
 
+    # Before anything touches the network: whatever is on the clipboard when
+    # the feed opens counts as stale, so opening it last drops the items
+    # copied while the prices load.
+    feed = None
+    if args.command == "watch":
+        feed = clipboard.listen(args.poll)
+        print(watch_ui.waiting("loading prices; anything you copy now is "
+                               "priced once they are in"), flush=True)
+
     cache = Cache(cfg.cache_path)
     scout = ScoutClient(http_client(), cache, cfg.user_agent)
 
@@ -111,7 +120,7 @@ def main(argv: list[str] | None = None) -> int:
             return 0
 
         if args.command == "watch":
-            return run_watch(args, cfg, cache, scout, league)
+            return run_watch(args, cfg, cache, scout, league, feed)
 
         blocks = _read_items(args.file)
         if not blocks:
@@ -239,8 +248,9 @@ def _warn_if_stale(fills: LiveFills) -> None:
         print(watch_ui.stale_snapshot(age), flush=True)
 
 
-def run_watch(args, cfg, cache, scout, league) -> int:
-    """Price every item copied to the clipboard, until Ctrl-D."""
+def run_watch(args, cfg, cache, scout, league, feed=None) -> int:
+    """Price every item copied to the clipboard, until Ctrl-D. `feed` is a
+    clipboard already being listened to; without one the loop opens its own."""
     index = scout.prices(league.short)
     index_rates = scout.currency_rates(index)
     rates = index_rates
@@ -285,7 +295,7 @@ def run_watch(args, cfg, cache, scout, league) -> int:
 
     while True:
         try:
-            for text in clipboard.watch(args.poll):
+            for text in feed or clipboard.watch(args.poll):
                 if not clipboard.looks_like_item(text):
                     continue
 
@@ -363,6 +373,7 @@ def run_watch(args, cfg, cache, scout, league) -> int:
             # A slip of the copy key. The generator died with the exception, so
             # the loop restarts — skipping whatever is on the clipboard now, which
             # is either already priced or was never an item.
+            feed = None
             print()
             print(watch_ui.interrupted_hint(), flush=True)
             continue

@@ -21,6 +21,9 @@ Without the symlink, `uv run sox ...` from the project directory works too.
 
 Park a terminal on a second monitor and run `sox watch`. Copy any item in
 game with Ctrl+C and its price appears, with a running session total.
+It listens from the moment it launches: an item copied while the prices
+load is priced once they are in, and one already on the clipboard before
+that is skipped until you copy it again.
 The session starts at once on the exchange snapshot it last saw, fetches
 this hour's behind it and every hour after, and warns when what poe2scout
 has is hours old:
