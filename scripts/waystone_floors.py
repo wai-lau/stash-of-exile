@@ -1,12 +1,12 @@
 """Live waystone floors: what the trade site asks at each minimum, so the
-loot weights and the search threshold can be checked against the market.
+sale cliffs and the run-or-sell line can be checked against the market.
 
     uv run python scripts/waystone_floors.py floors.json
 
-Thirty searches through SoX's own client and governor — about six
-minutes at the search limits. The 2026-12-26 run is written up in
-docs/waystones.md; re-run after a patch or a league and update the page. A
-search with 10,000 matches shows a sample and not the real low.
+34 searches through SoX's own client and governor, at the search limits.
+The 2026-12-26 run is written up in docs/waystones.md; re-run after a patch
+or a league and update the page. A search with 10,000 matches shows a sample
+and not the real low.
 """
 import json, sys, time
 from pathlib import Path
@@ -56,15 +56,19 @@ CASES = [
     ("T15 PS≥15", dict(tier=15, map_packsize=15)),
     ("T15 PS≥25", dict(tier=15, map_packsize=25)),
     ("T15 PS≥35", dict(tier=15, map_packsize=35)),
+    ("T15 PS≥40", dict(tier=15, map_packsize=40)),
     ("T15 IR≥50", dict(tier=15, map_iir=50)),
+    ("T15 IR≥60", dict(tier=15, map_iir=60)),
+    ("T15 IR≥70", dict(tier=15, map_iir=70)),
     ("T15 IR≥80", dict(tier=15, map_iir=80)),
-    ("T15 IR≥120", dict(tier=15, map_iir=120)),
     ("T15 ME≥30", dict(tier=15, map_magic_monsters=30)),
     ("T15 ME≥40", dict(tier=15, map_magic_monsters=40)),
+    ("T15 ME≥45", dict(tier=15, map_magic_monsters=45)),
     ("T15 ME≥50", dict(tier=15, map_magic_monsters=50)),
     ("T15 DC≥80", dict(tier=15, map_bonus=80)),
     ("T15 DC≥120", dict(tier=15, map_bonus=120)),
-    ("T15 DC≥160", dict(tier=15, map_bonus=160)),
+    ("T15 MR≥43 ME≥31", dict(tier=15, map_rare_monsters=43, map_magic_monsters=31)),
+    ("T15 MR≥55 PS≥26", dict(tier=15, map_rare_monsters=55, map_packsize=26)),
     ("T15 MR≥60 PS≥20", dict(tier=15, map_rare_monsters=60, map_packsize=20)),
     ("T15 MR≥80 PS≥20 IR≥50", dict(tier=15, map_rare_monsters=80, map_packsize=20, map_iir=50)),
     ("T15 corrupted rare, any", dict(tier=15, corrupted=True)),
