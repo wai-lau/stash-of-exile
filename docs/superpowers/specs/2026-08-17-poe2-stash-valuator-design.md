@@ -1,7 +1,8 @@
 # PoE2 Item Pricer (`sox`) — Design
 
 **Date:** 2026-08-17 (revised 2026-08-18)
-**Status:** Approved. Input model revised — see "There is no PoE2 stash API".
+**Status:** Built, kept as a record of August 2026. The input model was revised, see
+"There is no PoE2 stash API"; for what `sox` does now see the [README](../../../README.md).
 
 ## Purpose
 

@@ -1,6 +1,10 @@
 # sox (PoE2 Stash Valuator) Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **Finished, kept as a record.** This is the build plan of August 2026, not a
+> description of `sox`. It reads stash tabs with a session cookie, which PoE2
+> never allowed; `sox` reads the clipboard and holds no login. What it does now
+> is in the [README](../../../README.md) and the
+> [pricing page](../../pricing-algorithm.md).
 
 **Goal:** A local CLI that prices every item in a PoE2 stash, reports what each tab is worth, and flags which items are worth listing.
 
