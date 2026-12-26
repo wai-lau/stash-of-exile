@@ -7,7 +7,14 @@ Input is one JSON object per line, a listed rare each:
 `weight` is how many real listings the line stands for, for listings gathered
 by price band. The mods are fitted unweighted, which ranks items best, and the
 price level is then set on the weighted ones: without that step a sample three
-quarters of which asked a divine or more priced everything too high.
+quarters of which asked a divine or more priced everything too high. Give 0 to
+listings picked any other way than at random inside their band. They teach the
+mods and would spoil the level: 8,400 picked at a few set prices once stood for
+their whole bands and put junk twice as far off as it is now.
+
+Last comes the floor, one for all slots. A rare with nothing to it still asks
+something, so under some price the mods hardly matter, and a straight line
+through both ends read junk too high and the dear items too low.
 
     uv run --with numpy python scripts/fit_mod_worth.py listings.jsonl \
         --league "Conquerors of Wraeclast" --divine 325.7 --measured 2026-12-25
@@ -36,6 +43,7 @@ MIN_SEEN = 5           # listings a mod needs on a slot before it gets a figure
 MIN_ITEMS = 150        # listings a slot needs before it gets a table
 STRENGTHS = (10.0, 30.0, 100.0, 300.0, 1000.0)
 FOLDS = 5
+DEAREST = 0.995        # no estimate passes this share of its slot's asks
 OUT = Path(__file__).resolve().parent.parent / "src/sox/data/mod_worth.json"
 
 
@@ -72,6 +80,30 @@ def level(estimate, y, w):
     return np.linalg.lstsq(X, y * np.sqrt(w), rcond=None)[0]
 
 
+def find_floor(estimate, y, w):
+    """(floor, scale, shift, part): the line that fits the asks above the
+    floor, and the part of its slope left under it."""
+    best = None
+    root = np.sqrt(w)
+    for knee in np.log(np.arange(20.0, 301.0, 5.0)):
+        X = np.column_stack([np.ones(len(y)), np.minimum(estimate - knee, 0.0),
+                             np.maximum(estimate - knee, 0.0)])
+        coef = np.linalg.lstsq(X * root[:, None], y * root, rcond=None)[0]
+        if coef[1] < 0:         # better mods never ask less: flat at worst
+            X[:, 1] = 0.0
+            coef = np.linalg.lstsq(X * root[:, None], y * root, rcond=None)[0]
+        error = float(w @ (y - X @ coef) ** 2)
+        if best is None or error < best[0]:
+            best = error, knee, coef
+    _error, knee, (floor, below, above) = best
+    return float(floor), float(above), float(floor - above * knee), float(below / above)
+
+
+def bend(estimate, floor, part, most):
+    bent = np.where(estimate < floor, floor + part * (estimate - floor), estimate)
+    return np.minimum(bent, np.log(most))
+
+
 def weighted_median(values, w):
     order = np.argsort(values)
     return float(values[order][np.searchsorted(np.cumsum(w[order]), w.sum() / 2)])
@@ -99,16 +131,21 @@ def fit_slot(job):
     coef, base = ridge(X, y, best)
     shift, scale = level(held[best], y, w)
     coef, base, checked = coef * scale, shift + base * scale, shift + held[best] * scale
-    n = len(keys)
+    ids = [row.get("id") for row, _m, _x in items]
+    return slot, (keys, typical, names, coef, base), best, ids, checked, y, w
+
+
+def write_slot(fitted, scale, shift, most, checked, y, w):
+    keys, typical, names, coef, base = fitted
+    coef, base, n = coef * scale, shift + scale * base, len(keys)
     miss = float(np.exp(weighted_median(np.abs(checked - y), w)))
-    table = {
-        "items": len(items), "miss": round(miss, 2), "base": round(float(base), 4),
+    return {
+        "items": len(y), "miss": round(miss, 2), "most": round(most),
+        "base": round(float(base), 4),
         "mods": {key: [round(float(coef[i]), 4), round(float(coef[n + i]), 4),
                        round(typical[key], 3)] for i, key in enumerate(keys)},
         "rest": {name: round(float(coef[2 * n + i]), 6) for i, name in enumerate(names)},
     }
-    ids = [row.get("id") for row, _m, _x in items]
-    return slot, table, best, ids, checked, y
 
 
 def dump(table):
@@ -138,20 +175,26 @@ def main():
                 slots[item[0]["slot"]].append(item)
         jobs = [(slot, items) for slot, items in sorted(slots.items())
                 if len(items) >= MIN_ITEMS]
-        tables, checked = {}, []
-        for slot, table, strength, ids, held, y in pool.imap(fit_slot, jobs):
-            tables[slot] = table
-            checked += [(i, float(p)) for i, p in zip(ids, held)]
-            rank = np.corrcoef(held.argsort().argsort(), y.argsort().argsort())[0, 1]
-            print(f"{slot:18} {table['items']:5} listings {len(table['mods']):3} mods  "
-                  f"miss x{table['miss']:.2f}  rank {rank:.2f}  strength {strength:g}")
+        fits = list(pool.imap(fit_slot, jobs))
+    floor, scale, shift, part = find_floor(
+        *(np.concatenate([fit[i] for fit in fits]) for i in (4, 5, 6)))
+    print(f"floor {np.exp(floor):.0f} ex, {part:.2f} of the mods' say left under it")
+    tables, checked = {}, []
+    for slot, fitted, strength, ids, held, y, w in fits:
+        most = float(np.exp(np.quantile(y, DEAREST)))
+        held = bend(shift + scale * held, floor, part, most)
+        tables[slot] = table = write_slot(fitted, scale, shift, most, held, y, w)
+        checked += [(i, float(p)) for i, p in zip(ids, held)]
+        rank = np.corrcoef(held.argsort().argsort(), y.argsort().argsort())[0, 1]
+        print(f"{slot:18} {table['items']:5} listings {len(table['mods']):3} mods  "
+              f"miss x{table['miss']:.2f}  rank {rank:.2f}  strength {strength:g}")
     for slot in sorted(set(slots) - set(tables)):
         print(f"{slot:18} {len(slots[slot]):5} listings, too few: no table")
     if args.held_out:
         args.held_out.write_text(json.dumps(checked))
     args.out.write_text(dump({
         "league": args.league, "measured": args.measured, "divine_ex": args.divine,
-        "sale": args.sale, "slots": tables}))
+        "sale": args.sale, "floor": [round(floor, 4), round(part, 3)], "slots": tables}))
     print("wrote", args.out)
 
 

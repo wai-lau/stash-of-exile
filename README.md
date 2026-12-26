@@ -45,17 +45,17 @@ copy an item in game (Ctrl+C) and it is priced here · Ctrl-D to stop
              Adds 9 to 18 Physical Damage to Attacks  (widened away)
              +23% to Chaos Resistance                 (widened away)
   coherence  4 mods cluster on minion
-  mods       about <b>4.3 div</b> by the mods alone  ·  half of such items ask 300 ex to 21 div
-             <ins>x2.1  Minions have 37% increased Critical Hit Chance</ins>
-             <ins>x1.7  Minions deal 22% increased Damage</ins>
-             <ins>x1.6  Minions have 10% increased Attack and Cast Speed</ins>
-  list at    160 ex to sell in 3 days  ·  2.9 div in a week  ·  14 div in two weeks   (even odds)
+  mods       about <b>5.5 div</b> by the mods alone  ·  half of such items ask 1.7 div to 18 div
+             <ins>x3.7  Minions have 37% increased Critical Hit Chance</ins>
+             <ins>x2.5  Minions deal 22% increased Damage</ins>
+             <ins>x2.3  Minions have 10% increased Attack and Cast Speed</ins>
+  list at    320 ex to sell in 3 days  ·  5.4 div in a week  ·  23 div in two weeks   (even odds)
   market     low <b>5 div</b>  ·  25th <b>10 div</b>  ·  median <b>14 div</b>
              cheapest 10 of 145 listings, relaxed:1
              found only after widening, so these comparables are weaker than your item
   tighter    all 6 stats   0 listings
 ────────────────────────────────────────────────────────────────
-<ins>total 1,480 ex (4.3 div)</ins>  ·  1 priced  ·  2 searches  ·  3/5 left (10s window)
+<ins>total 1,905 ex (5.5 div)</ins>  ·  1 priced  ·  2 searches  ·  3/5 left (10s window)
 ────────────────────────────────────────────────────────────────</pre>
 
 `mods` is a price from a rare's mods alone, which takes no search. `list at` is
@@ -119,8 +119,9 @@ can ask anything; when both are that thin the index price is used.
 
 Rare gear and jewels are also priced mod by mod, from tables fitted on what
 listed rares ask ([how it works](docs/pricing-algorithm.md#04--price-the-mods)).
-It is a rough price, typically off by about 4.5x, about as close as the median
-of a search. It is best from 75 exalted to ten divines, and reads junk too high.
+It is a rough price, typically off by about 3.5x, where the median of a search
+is off by 5x. It is best between 20 exalted and ten divines. It reads junk
+several times too high, and items over forty divines far too low.
 The running total in `sox watch` counts a rare at this price.
 
 The market row is a **ceiling**, not a comp: every listing returned is at

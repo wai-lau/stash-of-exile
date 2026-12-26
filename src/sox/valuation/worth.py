@@ -6,9 +6,9 @@ the roll. The tables are fitted by scripts/fit_mod_worth.py on what listed
 rares ask, and the estimate is their product, read off the item in hand with
 no search at all.
 
-It is an ASKING price, and a rough one: a typical item asks three to five
-times more or less than its mods say. A full search of the market misses by as
-much. Among items on the same base at the same price, it picks the one that
+It is an ASKING price, and a rough one: a typical item asks three to four
+times more or less than its mods say. The median of a full search misses by
+five. Among items on the same base at the same price, it picks the one that
 leaves first two times in three.
 """
 
@@ -123,7 +123,13 @@ def estimate(item: dict, table: dict | None = None,
         log_price += part
         if name in EXTRAS and value:
             rows.append((EXTRAS[name], math.exp(part)))
-    price = math.exp(log_price)
+    # A rare with nothing to it still asks something, so under the floor the
+    # mods move the price by only a part of what they say.
+    floor, part_below = table.get("floor") or (-math.inf, 1.0)
+    if log_price < floor:
+        log_price = floor + part_below * (log_price - floor)
+    # Nothing was measured past the dearest asks of the slot.
+    price = min(math.exp(log_price), slot.get("most", math.inf))
     # Fitted in exalted at one day's rate. Gear is quoted in divine, so the
     # figure follows the divine when that moves.
     if divine_ex and table.get("divine_ex"):

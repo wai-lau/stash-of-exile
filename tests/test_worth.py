@@ -55,6 +55,26 @@ def test_the_estimate_follows_the_divine():
     assert estimate(ring(life(50)), TABLE, divine_ex=600.0).price_ex == pytest.approx(40.0)
 
 
+def test_under_the_floor_the_mods_hardly_move_the_price():
+    """A rare with nothing to it still asks something: under the floor the
+    estimate falls by a fifth of what the mods say, above it by all of it."""
+    table = {**TABLE, "floor": [math.log(40.0), 0.2]}
+    assert estimate(ring(life(100)), table).price_ex == pytest.approx(40.0)
+    assert estimate(ring(life(150)), table).price_ex == pytest.approx(80.0)
+    assert estimate(ring(life(50)), table).price_ex == pytest.approx(40 * 0.5 ** 0.2)
+    # The floor is in the table's exalted, so it moves with the divine too.
+    assert estimate(ring(life(100)), table, divine_ex=600.0).price_ex == pytest.approx(80.0)
+
+
+def test_no_estimate_passes_the_dearest_asks_of_its_slot():
+    """A near-perfect crossbow multiplied out to 24 million exalted, on a slot
+    whose dearest listing asked 330,000."""
+    slot = TABLE["slots"]["accessory.ring"]
+    table = {**TABLE, "slots": {"accessory.ring": {**slot, "most": 30.0}}}
+    assert estimate(ring(life(150)), table).price_ex == pytest.approx(30.0)
+    assert estimate(ring(life(50)), table).price_ex == pytest.approx(20.0)
+
+
 def test_only_a_rare_on_a_measured_slot_has_an_estimate():
     assert estimate(ring(life(50), rarity="Magic"), TABLE) is None
     bow = itemtext.parse((FIXTURES / "RareItem.txt").read_text())
@@ -86,7 +106,7 @@ def test_the_shipped_tables_price_every_fixture_rare_they_cover():
         worth = estimate(itemtext.parse(path.read_text()))
         if worth is not None:
             covered += 1
-            assert 0.1 < worth.price_ex < 1e7, path.name
+            assert 1 < worth.price_ex < 1e6, path.name
     assert covered >= 3
     for slot, row in table["slots"].items():
         assert row["miss"] > 1.0 and row["items"] >= 150, slot

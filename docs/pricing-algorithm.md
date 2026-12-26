@@ -256,26 +256,35 @@ corruption and a fractured, crafted, desecrated or tier 1 mod have
 figures of their own.
 The product is the `mods` row, and it costs no search.
 
-The tables are fitted on about 15,800 rares listed in the first days of
+The tables are fitted on about 15,900 rares listed in the first days of
 1.0, all mods of a slot at once, so a mod is not paid for the company it
 keeps. Each check leaves out every item of the sellers it is judged on.
 
-| 290 rares, minutes after listing | Mods, one by one | Search, median | Search, low |
-|---|---|---|---|
-| Typical miss | 4.5x | 5.0x | 7.5x |
-| Order against the asks (1 is perfect) | 0.64 | 0.52 | 0.53 |
-| Typical miss, asking under 20 ex | 12x | 5x | |
-| Typical miss, asking 75 ex to 10 divines | 2x to 3x | 4x to 5x | |
-| Typical miss, asking over 40 divines | 13x | 7x | |
+Two limits hold at the ends. A rare with nothing to it still asks
+something, so under about 40 ex the mods move the price by an eighth of
+what they say. And no estimate passes the dearest asks of its slot, the
+top one in two hundred: a near-perfect crossbow once multiplied out to 24
+million exalted, on a slot whose dearest listing asked 330,000.
 
-The first row counts each price band as often as it is really listed.
-On it the mods and the median are close to a tie. The mods put items in a
-better order, and they are the better guess in the middle of the market.
-At both ends they pull towards it: junk reads too high and the dearest
-items too low.
+| 323 rares, minutes after listing | Mods, one by one | Search, median | Search, low |
+|---|---|---|---|
+| Typical miss | 3.5x | 5.0x | 9.7x |
+| Order against the asks (1 is perfect) | 0.67 | 0.50 | 0.52 |
+| Typical miss, asking under 20 ex | 6x | 5x | |
+| Typical miss, asking 20 to 75 ex | 2x | 5x to 6x | |
+| Typical miss, asking 75 ex to 10 divines | 2x to 4x | 4x to 5x | |
+| Typical miss, asking over 10 divines | 8x to 11x | 8x to 10x | |
+
+The first row counts each price band as often as it is really listed. The
+mods are the better guess up to ten divines and put items in a better
+order. Past that both read far too low.
+
+The price level is set only on listings drawn at random inside their price
+band. Until 2026-12-26 it also counted 8,400 that had been picked at a few
+set prices, which put junk 11x off and the dearest items 16x.
 
 Of two items on the same base at the same price, the mods also name the
-one that leaves first 64% of the time. The row prints the range half of
+one that leaves first 65% of the time. The row prints the range half of
 such items fall in, names the mods that move the price most, and lists
 the mods it has no figure for as `not counted`. Nobody lists a rare claw,
 flail or axe, and rare traps have not been measured, so those show the
@@ -294,9 +303,9 @@ that gives even odds of being gone in 3 days, a week or two weeks.
 
 | Gone within (even odds) | Ask, against the mods' worth | 90% range |
 |---|---|---|
-| 3 days | 0.11x | 0.04x to 0.21x |
-| 7 days | 0.69x | 0.39x to 1.0x |
-| 14 days | 3.2x | 2.2x to 4.0x |
+| 3 days | 0.17x | 0.08x to 0.30x |
+| 7 days | 1.0x | 0.63x to 1.3x |
+| 14 days | 4.1x | 2.9x to 5.2x |
 
 A listing its seller took down looks the same as a sold one, so the real
 odds are a little worse.
@@ -520,11 +529,11 @@ ask, here a ring priced with `--no-trade`:
 <pre>Corruption Hold  [Amethyst Ring]
   type       rare · Rings → accessory.ring   ilvl 80
   coherence  4 mods cluster on minion
-  mods       about <b>4.3 div</b> by the mods alone  ·  half of such items ask 310 ex to 21 div
-             <ins>x2.1  Minions have 37% increased Critical Hit Chance</ins>
-             <ins>x1.7  Minions deal 22% increased Damage</ins>
-             <ins>x1.6  Minions have 10% increased Attack and Cast Speed</ins>
-  list at    160 ex to sell in 3 days  ·  2.9 div in a week  ·  14 div in two weeks   (even odds)
+  mods       about <b>5.5 div</b> by the mods alone  ·  half of such items ask 1.7 div to 18 div
+             <ins>x3.7  Minions have 37% increased Critical Hit Chance</ins>
+             <ins>x2.5  Minions deal 22% increased Damage</ins>
+             <ins>x2.3  Minions have 10% increased Attack and Cast Speed</ins>
+  list at    340 ex to sell in 3 days  ·  5.4 div in a week  ·  23 div in two weeks   (even odds)
   price      not searched — go by the mods above</pre>
 
 The title is painted in the game's own rarity colour — yellow rare,
