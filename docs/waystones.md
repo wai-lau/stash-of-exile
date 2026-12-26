@@ -1,177 +1,142 @@
 # Waystones
 
-What a waystone is worth, and how to make one worth more. Researched
-2026-08-28 on patch 0.5.4f, Runes of Aldur; 0.5.5 and an economy reset
-land in early September and will move every number here. The crafting
-half is read from guides and the game's own patch notes; the pricing half
-is measured on the trade site through SoX's own client, the way the rest
-of [the pricing algorithm](pricing-algorithm.md) was.
+What a waystone is worth, and what makes one worth more. Measured
+2026-12-26 on 1.0, in Conquerors of Wraeclast, through SoX's own trade
+client, the way the rest of [the pricing algorithm](pricing-algorithm.md)
+was. A divine was 363 exalted that day and a chaos orb 14.6.
 
-## What loot is, since 0.5
+## What loot is
 
-Every waystone modifier is one bad thing for you and one fixed loot
-line, and the tooltip sums the loot lines into five totals. Buyers read
-the five and nothing else, which is why SoX searches a stone on them
-(`waystone_filters`) and scores it on four (`LOOT_WEIGHTS`):
+Every waystone modifier is one bad thing for you and one fixed loot line,
+and the tooltip sums the loot lines into five totals. Buyers filter on the
+five, so SoX searches a stone on them (`waystone_filters`) and scores it on
+four (`LOOT_WEIGHTS`):
 
 | Total | What it does (0.5.0 notes) | Weight |
 |---|---|---|
-| Monster Rarity | "affects the chances of magic and rare monsters, and the chance for additional modifiers on Rare Monsters" — rares drop the loot | 1.0 |
-| Pack Size | multiplies every pack; "now also provide a chance for an additional Rare Monster to appear in Rare Monster packs" | 1.0 |
-| Monster Effectiveness | "The bonus to Quantity of Item Dropped and Experience Gain provided by increased Monster Effectiveness has been halved" | 0.5 |
-| Item Rarity | upgrades drops, with diminishing returns on top of the character's own | 0.5 |
-| Waystone Drop Chance | sustain, not loot; not scored, still searched | — |
+| Monster Rarity | more magic and rare monsters, and more modifiers on the rare ones | 1.0 |
+| Pack Size | bigger packs, and a chance of one more rare in a rare pack | 1.0 |
+| Monster Effectiveness | 1% more items for every 2% | 0.5 |
+| Item Rarity | better drops, less so the more your character already has | 0.5 |
+| Waystone Drop Chance | more waystones, no other loot; searched, not scored | none |
 
-The loot lines are fixed per modifier, so the best stone is a matter of
-which modifiers it rolled. Per modifier, from poe2db:
+Each modifier adds a fixed amount to one of the first four, and 10 to 25 to
+the drop chance. These are worked out from the modifiers and totals of 230
+listed stones, and they give every total on every stone exactly:
 
-| Slot | Modifier | Loot line |
+| Adds to | Side | Modifiers |
 |---|---|---|
-| prefix | Monster Damage | Monster Rarity 25 |
-| prefix | Rare monsters gain 1 additional modifier | Monster Rarity 25 (and the extra modifier is itself more loot) |
-| prefix | Monster Life | Monster Rarity 23 |
-| suffix | Armoured | Monster Rarity 18 |
-| suffix | Monsters take reduced extra damage from Critical Hits | Monster Rarity 18 |
-| suffix | −maximum Player Resistances | Pack Size 10 |
-| prefix | Attack/Cast/Movement Speed · extra Projectiles | Pack Size 9 |
-| prefix/suffix | Lightning damage · Temporal Chains | Pack Size 8 |
-| prefix | Penetration · Chaos damage | Item Rarity 16 · 15 |
-| prefix/suffix | Fire damage · Enfeeble | Monster Effectiveness 16 |
-| prefix/suffix | Critical Hit Chance · Armour Break · Ailment/Stun Threshold · Area of Effect | drop chance only |
+| Monster Rarity | prefix | monster damage 25, monster life 23, armour break 19 |
+| | suffix | armoured 18, less extra damage from crits 18 |
+| Pack Size | prefix | crits 9, monster speed 9, extra lightning 8, accuracy 7, poison 7 |
+| | suffix | maximum resistances 10, Temporal Chains 8, shocked ground 7, flask charges 7, evasive 6 |
+| Item Rarity | prefix | penetration 16, extra chaos 15, extra cold 14 |
+| | suffix | less recovery 15, monster resistances 14, Elemental Weakness 13, energy shield 13, |
+| | | cooldowns 12, chilled ground 12, inflicting ailments 11, curse effect 10 |
+| Effectiveness | prefix | extra fire 16, stun 13, bleeding 13 |
+| | suffix | Enfeeble 16, ignited ground 15, ailment and stun thresholds 13 |
 
-The rest are Pack Size 6–7, Item Rarity 10–14, Effectiveness 13–15.
+Three modifiers of the 0.5 list were on none of the 230: an extra modifier
+on rare monsters, extra projectiles, and larger areas of effect.
+
+With three prefixes and three suffixes, that puts these tops on an
+uncorrupted stone: Monster Rarity 103, Pack Size 51, Item Rarity 87,
+Effectiveness 86, Drop Chance 130.
 
 ## The best natural stone
 
-Three prefixes: Monster Damage, Monster Life, Rares +1 modifier — Monster
-Rarity 73. Three suffixes: Armoured, reduced crit damage, −max res —
-Monster Rarity 36, Pack Size 10. Loot score **119** (chase is 90 up),
-tooltip about Monster Rarity 109 / Pack Size 10. It is also a stone that
-hits hard, has more life and shrugs crits with your resistances capped
-lower; the danger line says so.
+Monster damage, monster life and armour break in front, armoured, less crit
+damage and maximum resistances behind: Monster Rarity 103, Pack Size 10,
+loot score **113** (90 and up is a chase stone). Thirty fifteens with
+Monster Rarity 100 or more were listed, from 7 to 8 divines.
+
+It also hits hard, has more life, breaks your armour and lowers your
+resistance caps. The danger line says so.
 
 ## Making one
 
-1. **Tier 15.** Sixteen exists only through corruption (below). Alchemy
-   to four modifiers, two Exalts to six. Count before quality: the
-   omen step keeps the count and replaces the quality.
-2. **Omens.** 0.5.0 *inverted* the three Chaotic omens and added a
-   fourth; each now makes the next Chaos Orb "replace all Modifiers on a
-   Waystone with Modifiers that do **not** grant" its stat, and "up to 3
-   of the above Omens may be used simultaneously". Chaotic Rarity (no
-   item rarity) + Chaotic Quantity (no pack size) + Chaotic Effectiveness
-   (no effectiveness), one Chaos Orb: all six modifiers reroll from a
-   pool of five prefixes and four suffixes, most of them Monster Rarity.
-   Two omens (rarity and effectiveness off) leaves a Monster Rarity +
-   Pack Size pool — bigger, more misses. Chaotic Monsters excludes
-   Monster Rarity and is for someone else.
-3. **Vaal**, optional, four outcomes at a quarter each: tier ±1 with the
-   modifiers rerolled — the only route to 16; lock prefixes or suffixes
-   and reforge the other side, which undoes the omen work on that side;
-   rare-only extra modifiers up to five prefixes and five suffixes — the
-   best stones that exist; nothing.
-4. **Desecrated Abyss modifiers** (Preserved Vertebrae + Well of Souls)
-   would add a prefix like "Area is overrun by the Abyssal"; the
-   vertebrae are drop-disabled since 0.5.3. Ignore until they return.
+1. **Tier 15.** Sixteen comes only from corrupting. Alchemy to four
+   modifiers, two Exalts to six.
+2. **Reroll** with Chaos Orbs, which swap one modifier at a time. The four
+   Chaotic omens that rerolled a whole stone toward one total can no longer
+   be obtained in 1.0, so that shortcut from the 0.5 guides is gone.
+3. **Vaal**, optional. In 0.5 it had four outcomes, a quarter each: a tier
+   up or down with new modifiers, which is the only way to 16; one side kept
+   and the other rerolled; modifiers added past six; nothing.
 
-Not on the list: instilling. 0.4.0 removed it — "Waystones can no longer
-be instilled using Liquid Emotions" — and the third-party guides that still
-describe it, some dated 0.5.4, are stale. Liquid Emotions instil amulets at
-The Withered Willow and craft jewels; a map's Delirium is its Mirror, the
-atlas tree and Grand Mirrors.
-
-Outside the stone, the atlas tree and precursor tablets multiply with it
-and matter more; a stone is the last 20–30% of a map's return.
+Two more things older guides describe are gone. Instilling a waystone was
+removed in 0.4.0, and the Preserved Vertebrae behind the Abyssal modifiers
+has not traded this league.
 
 ## What the market pays
 
-Measured 2026-08-28 through SoX's own trade client
-(`scripts/waystone_floors.py`): Runes of Aldur, instant-buyout listings
-only, rare, the tier pinned, uncorrupted unless said, the cheapest ten of
-however many matched. Exalted; a divine was 354.
+`scripts/waystone_floors.py`: instant-buyout listings, rare, the tier
+pinned, uncorrupted unless said. In exalted, of the cheapest ten.
 
-| Search | Matches | Cheapest ten |
+| Search | Matches | Low · 25th · median |
 |---|---|---|
-| T15, anything | 10,000 | 1 · 1 · 1 |
-| T15 monster rarity 40+ | 10,000 | 1 · 1 · 2 |
-| T15 monster rarity 60+ | 3,681 | 19 · 20 · 23 |
-| T15 monster rarity 80+ | 834 | 195 · 299 · 300 |
-| T15 monster rarity 100+ | 533 | 378 · 378 · 384 |
-| T15 pack size 15+ / 25+ | 10,000 | 1 · 1 · 1 / 1 · 2 · 2 |
-| T15 pack size 35+ | 629 | 2 · 100 · 100 |
-| T15 item rarity 50+ | 4,749 | 5 · 5 · 5 |
-| T15 item rarity 80+ | 148 | 260 · 275 · 300 |
-| T15 item rarity 120+ | 0 | — |
-| T15 effectiveness 30+ | 4,083 | 1 · 6 · 18 |
-| T15 effectiveness 50+ | 604 | 249 · 280 · 295 |
-| T15 drop chance 80+ | 10,000 | 1 · 1 · 1 |
-| T15 drop chance 120+ | 59 | 120 · 180 · 200 |
-| T15 drop chance 160+ | 0 | — |
-| T15 monster rarity 60+ and pack size 20+ | 97 | 30 · 100 · 100 |
-| T15 monster rarity 80+, pack size 20+, item rarity 50+ | 0 | — |
-| T15 corrupted, anything | 10,000 | 3 · 3 · 3 |
-| T15 corrupted, monster rarity 60+ | 10,000 | 10 · 18 · 19 |
-| T16, anything | 10,000 | 99 · 100 · 110 |
-| T16 monster rarity 60+ | 5,260 | 130 · 183 · 190 |
-| T16 pack size 25+ | 10,000 | 100 · 110 · 111 |
-| T16 monster rarity 80+ and pack size 20+ | 0 | — |
-| T15 magic, anything | 10,000 | 1 · 1 · 1 |
+| T14, anything | 4,962 | 1 · 1 · 1 |
+| T15, anything, 2 ex or less | 9,286 | 1 · 1 · 1 |
+| T15 monster rarity 60+ | 2,984 | 15 · 15 · 15 |
+| T15 monster rarity 70+ | 588 | 410 · 483 · 497 |
+| T15 monster rarity 80+ | 397 | 570 · 585 · 585 |
+| T15 monster rarity 100+ | 30 | 2,486 · 2,907 · 2,907 |
+| T15 pack size 35+ | 1,086 | 15 · 29 · 29 |
+| T15 item rarity 50+ | 3,328 | 1 · 2 · 2 |
+| T15 item rarity 80+ | 36 | 278 · 307 · 322 |
+| T15 effectiveness 30+ | 8,361 | 1 · 2 · 2 |
+| T15 effectiveness 40+ | 5,452 | 15 · 15 · 15 |
+| T15 effectiveness 50+ | 1,477 | 278 · 278 · 278 |
+| T15 drop chance 120+ | 284 | 15 · 17 · 44 |
+| T15 monster rarity 60+ and pack size 20+ | 48 | 44 · 73 · 80 |
+| T15 monster rarity 80+, pack size 20+, item rarity 50+ | 0 | |
+| T16, anything, 60 ex or less | 9,832 | 29 · 29 · 29 |
+| T16 pack size 25+ | 9,981 | 44 · 44 · 44 |
+| T16 monster rarity 60+ | 3,180 | 88 · 88 · 101 |
+| T16 monster rarity 80+ and pack size 20+ | 0 | |
 
-(low · 25th · median. 10,000 is the search engine's cap, not a count.)
+**A search with 10,000 matches has no low.** The site cuts the list at
+10,000 before it sorts it, so the cheapest ten are the cheapest of a sample.
+Every Tier 16 read "from 73 ex" that way while 7,700 of them asked 40 or
+less. A price ceiling brings the count under the cap and the real low back.
 
-**A fifteen is a commodity.** Ten thousand listings at 1 ex, magic or
-rare, and the bulk book holds 6,170 of them at the same price; corrupted
-adds 2. The stone is worth 1 ex until one of its totals nears the top of
-its range, and then it is worth about a divine — whichever total it is.
+**A fifteen is a commodity.** Thousands ask 1 ex, and the bulk book holds
+2,900 more, from 1 ex. A stone is worth that until one of its totals nears
+the top of its range.
 
-**Price is a cliff on one total, not a sum of five.** Monster rarity 40
-is 1 ex, 60 is 20, 80 is 200–300, 100 is 380. Item rarity 50 is 5, 80 is
-260–350. Effectiveness 30 is 1–35, 50 is 250–300. Drop chance 80 is 1,
-120 is 120–400 on 59 listings. Each total's top costs the same 0.8–1.1
-div regardless of what it does for loot: buyers pay for the scarcity of
-the roll. The exception is pack size, whose top (35) is 100 ex with a
-2-ex listing under it — "pack size is ineffective" is what the guides
-say, and the market agrees, whatever the game's own notes say about
-extra rares per pack.
+**Price is a cliff on one total, not a sum of five.** Monster rarity 60 is a
+chaos orb and 70 is more than a divine. Item rarity 50 is 2 ex and 80 is most
+of a divine. Effectiveness does the same between 40 and 50. Pack size is the
+exception: 35 asks about two chaos orbs.
 
-**Combinations have no comparables.** Monster rarity 60 with pack size
-20 is 97 listings at 30–120 ex, more than either alone; add item rarity
-50 to a monster rarity 80 and nothing is listed, on a fifteen or a
-sixteen. The stones worth chasing are priced by nobody, which is why the
-search reports the tier's book as a floor when it finds nothing.
+**Monster rarity is now the one that pays.** In August every total topped out
+at about a divine. Monster rarity 100 has since gone to eight. Item rarity and
+effectiveness stayed where they were, and pack size and drop chance fell.
 
-**Sixteen is 100 ex on its own.** Ten thousand of them from 99; monster
-rarity 60 lifts that to 130–200, pack size 25 to 110. The tier is most
-of the price, and a total adds less on top of it than it does on a
-fifteen — a sixteen with monster rarity 60 is under the fifteen with
-monster rarity 80.
+**Two good totals beat one, when they exist.** Monster rarity 60 with pack
+size 20 asks 44 to 80, against 15 for the rarity alone, on 48 listings. Ask
+for a third and nothing is listed, on a fifteen or a sixteen.
 
-**The sixteen's bulk book is bait.** Its cheapest offer is one AFK
-account with 63 stones at 1 ex — 68% of the book's stock — under real
-asks at 70, 120, 170, 240 and 400. A stock-weighted low quantile lands on
-that wall, so the exchange stage prices a Tier 16 at 1 ex against a
-search floor of 99. poe2scout's fills carry no waystones, so nothing
-catches it; the fifteen's book is honest only because 1 ex is its real
-price.
+**A sixteen is 29 ex on its own,** down from 100 in August. Monster rarity 60
+lifts it to 88 to 101.
 
-### What changed on the algorithm's side (2026-08-28)
+**The sixteen's bulk book is thin.** It held 22 stones, from 30 ex. In August
+its cheapest offer was one idle account with 63 stones at 1 ex, under real
+asks from 70, so SoX does not price a sixteen off it.
 
-- **The search is for selling.** The owner runs the stones worth
-  running and sells the ones that look good and are not, so the search
-  opens only on the second kind: loot under 70 (`RUN_LOOT`) with a
-  single total at its cliff — monster rarity 60, pack size 35, item
-  rarity 80, effectiveness 50, drop chance 120 (`SALE_CLIFFS`,
-  `for_sale`), and the search floors on those totals alone — five floors
-  at once matched nothing where item rarity 80 alone was 148 listings.
-  The loot row names the total that sells it. A stone from
-  70 is priced off the tier's book, whatever it rolled — the search was
-  only ever going to price what is not for sale. The cliffs are this
-  league's; re-run the script and move them.
-- **The loot score is about loot and the price is about scarcity**, and
-  they disagree on pack size. Both readings stay: the score says whether
-  to run it, the search says what it sells for.
-- **A Tier 16 is never priced off the bulk book.** It is searched
-  whatever it scores; when nothing at least as good is listed, the floor
-  is one more search on the tier alone — a 10,000-match search with a
-  real floor — and a capped search keeps its sample rather than falling
-  to the book.
+## What SoX does with this
+
+- **The search is for selling.** A stone scoring 70 or more (`RUN_LOOT`) is
+  one to run, so it is priced off its tier's book and not searched. Under 70,
+  it is searched when a single total is at its cliff: monster rarity 60, pack
+  size 35, item rarity 80, effectiveness 50, drop chance 120 (`SALE_CLIFFS`).
+  All five still marked the jump in December. The search asks for those
+  totals alone, and the loot row names the one that sells the stone.
+- **The score is about loot and the price is about scarcity.** They disagree
+  on pack size, and both are shown.
+- **A sixteen is searched whatever it scores.** When nothing at least as good
+  is listed, its floor is the cheapest of its tier, asked again under each
+  low until the answer fits under 10,000.
+
+The cliffs belong to one league. Run the script again after a patch or a
+new league and move them.

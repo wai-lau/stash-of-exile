@@ -882,12 +882,11 @@ LOOT_BANDS = ((90, "chase"), (70, "juice it"), (50, "run it"), (0, "reroll"))
 # From here the stone is run, not sold, and a search would only price what
 # is not for sale. The juice-it band.
 RUN_LOOT = 70
-# What each total sells at. Measured 2026-08-28 (docs/waystones.md): under
-# these a fifteen is the tier's 1 ex, at them it is a divine, whatever the
-# total does for loot — item rarity 80 sells for 260 ex and scores 40. Buyers
-# pay for the scarcity of a roll, and each total's top is about equally
-# scarce; pack size's top is a hundred, the market not believing in it. This
-# league's numbers; re-measure them.
+# Where each total starts to sell. Measured 2026-08-28 and again 2026-12-26
+# (docs/waystones.md): under these a fifteen is the tier's 1 to 3 ex. At them
+# it asks 15 ex (monster rarity, drop chance), 29 (pack size) or most of a
+# divine (item rarity, effectiveness), whatever the total does for loot: item
+# rarity 80 scores 40. One league's numbers; re-measure them.
 SALE_CLIFFS = {
     "Monster Rarity": 60,
     "Pack Size": 35,
@@ -934,7 +933,7 @@ def for_sale(item: dict) -> tuple[str, ...]:
     cliff, which the tier's book prices. What is left looks good and is
     not: sell it, and the search says for how much — floored on these
     totals alone, since the market prices the one total and five floors at
-    once match nothing (measured: item rarity 80 alone was 148 listings).
+    once match nothing (measured: item rarity 80 alone was 36 listings).
     """
     loot = loot_score(item)
     if loot is None or loot[0] >= RUN_LOOT:

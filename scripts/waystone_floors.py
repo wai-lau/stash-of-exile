@@ -3,9 +3,10 @@ loot weights and the search threshold can be checked against the market.
 
     uv run python scripts/waystone_floors.py floors.json
 
-Twenty-five searches through SoX's own client and governor — about five
-minutes at the search limits. The 2026-08-28 run is written up in
-docs/waystones.md; re-run after a patch or a league and update the page.
+Thirty searches through SoX's own client and governor — about six
+minutes at the search limits. The 2026-12-26 run is written up in
+docs/waystones.md; re-run after a patch or a league and update the page. A
+search with 10,000 matches shows a sample and not the real low.
 """
 import json, sys, time
 from pathlib import Path
@@ -27,7 +28,7 @@ session = _ggg_session(cfg, lambda s, r: print(f"  … waiting {s:.0f}s ({r})", 
 trade = TradeClient(session, cache, league.value)
 print("league", league.value, "divine", rates.get("divine"), flush=True)
 
-def query(tier, corrupted=False, rarity="rare", **mins):
+def query(tier, corrupted=False, rarity="rare", top=None, **mins):
     mf = {"map_tier": {"min": tier, "max": tier}}
     mf.update({k: {"min": v} for k, v in mins.items()})
     return {"query": {
@@ -37,14 +38,19 @@ def query(tier, corrupted=False, rarity="rare", **mins):
                                          "rarity": {"option": rarity}}},
             "map_filters": {"filters": mf},
             "misc_filters": {"filters": {"corrupted": {"option": "true" if corrupted else "false"}}},
+            # In exalted; brings a commodity's count under the 10,000 cap.
+            **({"trade_filters": {"filters": {"price": {"max": top}}}} if top else {}),
         },
         "stats": [{"type": "and", "filters": []}],
     }, "sort": {"price": "asc"}}
 
 CASES = [
+    ("T14 rare, any", dict(tier=14)),
     ("T15 rare, any", dict(tier=15)),
+    ("T15 rare, up to 2 ex", dict(tier=15, top=2)),
     ("T15 MR≥40", dict(tier=15, map_rare_monsters=40)),
     ("T15 MR≥60", dict(tier=15, map_rare_monsters=60)),
+    ("T15 MR≥70", dict(tier=15, map_rare_monsters=70)),
     ("T15 MR≥80", dict(tier=15, map_rare_monsters=80)),
     ("T15 MR≥100", dict(tier=15, map_rare_monsters=100)),
     ("T15 PS≥15", dict(tier=15, map_packsize=15)),
@@ -54,6 +60,7 @@ CASES = [
     ("T15 IR≥80", dict(tier=15, map_iir=80)),
     ("T15 IR≥120", dict(tier=15, map_iir=120)),
     ("T15 ME≥30", dict(tier=15, map_magic_monsters=30)),
+    ("T15 ME≥40", dict(tier=15, map_magic_monsters=40)),
     ("T15 ME≥50", dict(tier=15, map_magic_monsters=50)),
     ("T15 DC≥80", dict(tier=15, map_bonus=80)),
     ("T15 DC≥120", dict(tier=15, map_bonus=120)),
@@ -63,6 +70,7 @@ CASES = [
     ("T15 corrupted rare, any", dict(tier=15, corrupted=True)),
     ("T15 corrupted MR≥60", dict(tier=15, corrupted=True, map_rare_monsters=60)),
     ("T16 rare, any", dict(tier=16, corrupted=True)),
+    ("T16 rare, up to 60 ex", dict(tier=16, corrupted=True, top=60)),
     ("T16 MR≥60", dict(tier=16, corrupted=True, map_rare_monsters=60)),
     ("T16 PS≥25", dict(tier=16, corrupted=True, map_packsize=25)),
     ("T16 MR≥80 PS≥20", dict(tier=16, corrupted=True, map_rare_monsters=80, map_packsize=20)),
