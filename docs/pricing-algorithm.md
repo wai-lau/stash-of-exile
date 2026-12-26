@@ -588,6 +588,9 @@ under 1x, and the sample allows anything from a third to one and a half.
 from reading build guides, and so do the coherence tags. Measured against
 the fitted tables, some are off: mana on six slots, leech on gloves and
 four weapons, and life on body armour are kept longer than they deserve.
+Keeping the mods in the order of those tables did not price better: on 45
+rares, each searched both ways within minutes, the median's miss was 0.95
+times the old one, anywhere from 0.62 to 1.42, for 6% more searches.
 Of the endgame item classes only waystones have been checked against live
 prices.
 
