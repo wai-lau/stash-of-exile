@@ -483,6 +483,17 @@ def test_a_junk_verdict_names_the_score_that_item_needed(rarity, ilvl, needed):
     assert f"JUNK  (score 2, needs {needed})" in render(item, JUNK, RATES)
 
 
+def test_a_sixteens_floor_says_it_is_one():
+    priced = PricedItem(
+        name="Blight Crypt", item_class=ItemClass.ENDGAME, price_ex=29.0, source="trade",
+        tag="waystone-floor", reason="", listings=10, matches=7707,
+        median_ex=29.0, p25_ex=29.0, map_stats=("tier 16+",),
+    )
+    out = render(ITEM, priced, RATES)
+    assert "the cheapest of its tier is the floor, yours is worth more" in out
+    assert "waystone-floor" not in out, "an internal name on the screen"
+
+
 def test_a_stone_priced_off_the_book_as_a_floor_says_so():
     priced = PricedItem(
         name="Blasted Control", item_class=ItemClass.ENDGAME, price_ex=24.0,

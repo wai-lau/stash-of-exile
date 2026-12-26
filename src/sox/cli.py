@@ -521,11 +521,16 @@ def _price(item, index, rates, mod_index, base_rules, unique_rules,
                 if (category == "map.waystone" and result.ceiling_ex is None
                         and item.get("baseType")):
                     if sixteen:
-                        floor = price_by_search(
-                            item, category, mod_index, notables, trade, cache, rates,
-                            status=cfg.status, max_searches=1, only=(),
-                        )
-                        if floor.ceiling_ex is not None:
+                        floor = None
+                        try:
+                            floor = price_by_search(
+                                item, category, mod_index, notables, trade, cache,
+                                rates, status=cfg.status, max_searches=1, only=(),
+                                true_low=True,
+                            )
+                        except SearchDown:
+                            pass       # what the first search said still stands
+                        if floor is not None and floor.ceiling_ex is not None:
                             return report.PricedItem(
                                 name=display_name(item), item_class=item_class,
                                 price_ex=floor.ceiling_ex, source="trade",

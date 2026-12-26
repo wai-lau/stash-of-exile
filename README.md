@@ -52,7 +52,8 @@ copy an item in game (Ctrl+C) and it is priced here · Ctrl-D to stop
   list at    320 ex to sell in 3 days  ·  5.4 div in a week  ·  23 div in two weeks   (even odds)
   market     low <b>5 div</b>  ·  25th <b>10 div</b>  ·  median <b>14 div</b>
              cheapest 10 of 145 listings, relaxed:1
-             found only after widening, so these comparables are weaker than your item
+             found only after widening, so these comparables
+             are weaker than your item — read the price as a floor
   tighter    all 6 stats   0 listings
 ────────────────────────────────────────────────────────────────
 <ins>total 1,905 ex (5.5 div)</ins>  ·  1 priced  ·  2 searches  ·  3/5 left (10s window)
@@ -107,7 +108,7 @@ session, so sox holds no credentials at all.
 | Cut gems (skill, support, meta) | the index when it names the gem; otherwise a trade search for that gem by name, floored at its level and quality. Its effect lines are never stat filters — a gem is one good at one level |
 | Rares, jewels | trade search for "the cheapest item at least as good as yours", every mod on the item in the first search, each compared at the floor of its roll's tier — a point under your roll is the same good |
 | Normal and magic bases | the same search, pinned to the base and floored at its item level. Every gear search also floors the rune socket count, and quality past the 20% a whetstone can reach |
-| Waystones | the tier's bulk exchange book — a stone's search caps at 10,000 matches, a commodity. A stone worth running (loot 70 up) is run, not sold, and not searched; one under that with a single total at its market cliff is searched to sell, on that total; a Tier 16 is always searched, its book being bait. What the market pays, measured: [docs/waystones.md](docs/waystones.md) |
+| Waystones | its tier's bulk book and a loot score; a search when one total sells it, or on a Tier 16. [What pays](docs/waystones.md) |
 | Tablets, relics, charms | trade search; no index covers them. A plain unit the exchange lists by name takes its bulk book instead — a rolled one is searched on its mods |
 | Anything allocating a notable | searched by the exact notable — a Megalomaniac's rolled notables, or a corrupted amulet's instill. An uncorrupted amulet's instill is never searched: the buyer can redo it, so it is not the good |
 

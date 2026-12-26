@@ -2,6 +2,8 @@
 
 from pathlib import Path
 
+import pytest
+
 from sox import itemtext
 from sox.scout import IndexEntry
 from sox.valuation import candidates
@@ -1945,6 +1947,84 @@ def test_a_sixteen_with_nothing_as_good_listed_falls_to_its_tier_not_the_book(tm
     assert priced.price_ex == 99.0
     assert trade.queries[-1]["query"]["filters"]["map_filters"]["filters"] == {"map_tier": {"min": 16}}
     assert priced.map_stats == ("tier 16+",)
+
+
+def test_a_sixteens_floor_is_the_cheapest_listed_not_the_capped_samples(tmp_path):
+    """Past 10,000 matches the site cuts the list before it sorts it. Live,
+    every Tier 16 "from 73 ex" while 7,700 of them asked 40 or less, from 29.
+    So the floor is asked again under each low until the answer fits."""
+    import types
+
+    from sox.cache import Cache
+    from sox.cli import _price_item
+    from sox.ggg.trade import Listing
+
+    class Cut:
+        """The low the site shows for each price ceiling, and its count."""
+
+        def __init__(self):
+            self.ceilings = []
+
+        def search(self, query):
+            filters = query["query"]["filters"]
+            if set(filters["map_filters"]["filters"]) != {"map_tier"}:
+                return "q1", [], 0
+            top = (filters.get("trade_filters", {}).get("filters", {})
+                   .get("price", {}).get("max"))
+            self.ceilings.append(top)
+            low, count = {None: (73.0, 10000), 73.0: (44.0, 10000)}.get(top, (29.0, 4))
+            self.low = low
+            return "q2", [f"h{i}" for i in range(min(count, 10))], count
+
+        def fetch(self, query_id, hashes):
+            return [Listing(amount=self.low, currency="exalted", account="a")
+                    for _ in hashes]
+
+    trade = Cut()
+    priced = _price_item(
+        load("RareMapFakeAllProps"), {}, {"exalted": 1.0}, MODS, BASES, UNIQUES,
+        NOTABLES, trade, Cache(tmp_path / "c.sqlite"),
+        types.SimpleNamespace(status="any", max_searches=4, force=False),
+    )
+    assert trade.ceilings == [None, 73.0, 44.0]
+    assert priced.tag == "waystone-floor"
+    assert priced.price_ex == 29.0
+    assert priced.confidence == "firm", "thousands are listed; four are the cheapest"
+    assert priced.listings == 10, "the dearer sample fills up what four leave short"
+
+
+@pytest.mark.parametrize("allowed,price,matches", [(1, None, 0), (2, 73.0, 10000)])
+def test_a_lockout_while_looking_for_the_floor_keeps_what_was_found(
+        tmp_path, allowed, price, matches):
+    """The stone's own search went through and the floor's did not: one row
+    without a floor, not an error in place of the whole answer."""
+    import types
+
+    from sox.cache import Cache
+    from sox.cli import _price_item
+    from sox.ggg.session import SearchDown
+    from sox.ggg.trade import Listing
+
+    class RunsOut:
+        calls = 0
+
+        def search(self, query):
+            self.calls += 1
+            if self.calls > allowed:
+                raise SearchDown(239)
+            tier_only = set(query["query"]["filters"]["map_filters"]["filters"]) == {"map_tier"}
+            return ("q2", ["h"] * 10, 10000) if tier_only else ("q1", [], 0)
+
+        def fetch(self, query_id, hashes):
+            return [Listing(amount=73.0, currency="exalted", account="a") for _ in hashes]
+
+    priced = _price_item(
+        load("RareMapFakeAllProps"), {}, {"exalted": 1.0}, MODS, BASES, UNIQUES,
+        NOTABLES, RunsOut(), Cache(tmp_path / "c.sqlite"),
+        types.SimpleNamespace(status="any", max_searches=1, force=False),
+    )
+    assert (priced.price_ex, priced.matches) == (price, matches)
+    assert priced.tag == ("waystone-floor" if price else "unpriced:above-market")
 
 
 def test_a_sixteens_capped_search_keeps_the_sample_not_the_book(tmp_path):

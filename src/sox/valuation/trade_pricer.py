@@ -10,6 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass, fields
 
 from sox.cache import TTL, Cache
+from sox.ggg.session import SearchDown
 from sox.valuation.allowlists import ModEntry
 from sox.valuation.query import (
     RELAX_STEPS,
@@ -20,6 +21,12 @@ from sox.valuation.query import (
 
 FETCH_LIMIT = 10   # the fetch endpoint takes at most 10 hashes per call
 FETCH_CEILING = 30  # at most three calls when rune-inflated listings thin it
+
+# The most matches a search reports. Past it the site cuts the list BEFORE it
+# sorts it, so the "cheapest" are the cheapest of a sample: every Tier 16
+# waystone read "from 73 ex" while 7,700 of them asked 40 or less.
+SEARCH_CAP = 10_000
+UNDER_CAP_TRIES = 3
 
 # A handful of listings is not a market. With three results the cheapest can
 # easily be a mispriced outlier or a far better item, which is how a
@@ -80,6 +87,35 @@ def _percentile(values: list[float], fraction: float) -> float:
 SKEW_RATIO = 10.0
 
 
+def _under_the_cap(query: dict, prices: list[float], trade,
+                   rates: dict[str, float]) -> tuple[list[float], int, int]:
+    """`(prices, matches, searches)`: the search asked again for nothing
+    dearer than the low it just gave, until the whole answer fits the cap or
+    the low stops falling. A short answer is filled up with the dearer
+    sample it came from."""
+    matches, searches = SEARCH_CAP, 0
+    while matches >= SEARCH_CAP and searches < UNDER_CAP_TRIES:
+        low = min(prices)
+        body = query["query"]
+        try:
+            query_id, hashes, found = trade.search({**query, "query": {
+                **body, "filters": {**body["filters"], "trade_filters": {
+                    "filters": {"price": {"max": low}}}}}})
+        except SearchDown:
+            break
+        searches += 1
+        listings = trade.fetch(query_id, hashes[:FETCH_LIMIT]) if hashes else []
+        cheaper = [p for p in (l.to_exalted(rates) for l in listings) if p is not None]
+        if not cheaper:
+            break
+        matches = found
+        dearer = [p for p in prices if p > max(cheaper)]
+        prices = (sorted(cheaper) + sorted(dearer))[:FETCH_LIMIT]
+        if min(cheaper) >= low:
+            break
+    return prices, matches, searches
+
+
 def price_by_search(
     item: dict,
     category: str,
@@ -93,11 +129,15 @@ def price_by_search(
     max_searches: int = 6,
     only: tuple[str, ...] | None = None,
     base_only: bool = True,
+    true_low: bool = False,
 ) -> TradeResult:
     """`base_only` allows the last rung, which keeps no mods at all. On a rare
     whose mods have a price of their own it answers far worse than they do:
     over the 28 rares it priced, the ask was typically 64 times off on weapons
-    and over a thousand on armour, against 4 and 6 for the mods."""
+    and over a thousand on armour, against 4 and 6 for the mods.
+
+    `true_low` is for a price reported as a floor: past the cap it asks again
+    for the real cheapest, which costs up to three more searches."""
     searches = 0
     best: TradeResult | None = None
     best_at: int | None = None     # best's index in walked, when it is thin
@@ -184,6 +224,13 @@ def price_by_search(
             walked.append((asked, matches, ()))
             continue
 
+        # Judged on the first count: thousands are listed, however few of them
+        # share the lowest price.
+        confidence = _confidence(matches)
+        if true_low and matches >= SEARCH_CAP:
+            prices, matches, more = _under_the_cap(query, prices, trade, rates)
+            searches += more
+
         cheapest = min(prices)
         middle = _median(prices)
         quartile = _percentile(prices, 0.25)
@@ -198,13 +245,15 @@ def price_by_search(
             matches=matches,
             rune_inflated=inflated,
             searches_used=searches,
-            confidence=_confidence(matches),
+            confidence=confidence,
             relax_used=step,
             skewed=skewed,
             stats=asked,
             prices=tuple(prices[:FETCH_LIMIT]),
         )
-        cache.put("trade_price", key, result.__dict__, ttl=TTL["trade_price"])
+        # A floor still read off a cut sample is not kept: the next copy asks.
+        if not (true_low and matches >= SEARCH_CAP):
+            cache.put("trade_price", key, result.__dict__, ttl=TTL["trade_price"])
         # Keep the first usable answer, but keep relaxing while the sample is
         # too small to trust — a wider search finds the ordinary listings that
         # actually set the price.

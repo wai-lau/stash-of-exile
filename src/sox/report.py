@@ -18,6 +18,7 @@ from sox.valuation.classify import (
 )
 from sox.valuation.mods import COHERENCE_FROM
 from sox.valuation.query import quality_percent, socket_count
+from sox.valuation.trade_pricer import SEARCH_CAP
 from sox.valuation.worth import Worth, ask_for
 
 # The market row is the answer; everything else on screen explains it.
@@ -129,13 +130,9 @@ class PricedItem:
     @property
     def counted_ex(self) -> float | None:
         """What the session total counts: the mods' worth where there is one.
-        It misses the real ask by 3.9 times, the cheapest comparable by 10."""
+        It misses the real ask by 3.5 times, the cheapest comparable by 10."""
         return self.price_ex if self.worth is None else self.worth.price_ex
 
-
-# The trade engine never reports more matches than this, and past it the
-# match set is truncated before the price sort runs.
-SEARCH_CAP = 10_000
 
 # Exalted and divine only. Chaos does sit between them in PoE2 — about 33 ex
 # against divine's 340 — but nobody quotes an item in chaos, so pricing into
@@ -249,11 +246,12 @@ def _price_lines(item: dict, priced: PricedItem, rates: dict[str, float]) -> lis
         # enough to find the low end, so it reads 10 for anything with a real
         # market. The match count is the number that says whether the price is
         # supported, so lead with it.
+        floor = priced.tag == "waystone-floor"
+        tag = "by tier alone" if floor else priced.tag
         if priced.matches and priced.matches > priced.listings:
-            found = (f"cheapest {priced.listings} of {priced.matches:,} "
-                     f"listings, {priced.tag}")
+            found = f"cheapest {priced.listings} of {priced.matches:,} listings, {tag}"
         else:
-            found = f"{priced.listings} listings, {priced.tag}"
+            found = f"{priced.listings} listings, {tag}"
         # A replayed price cost no API call and can be stale, which is worth
         # a word — but not a row of its own.
         if priced.from_cache:
@@ -266,12 +264,15 @@ def _price_lines(item: dict, priced: PricedItem, rates: dict[str, float]) -> lis
         if priced.matches >= SEARCH_CAP:
             out.append("             every search past the cap reads a sample — "
                          "the low is its floor, not the market's")
+        if floor:
+            out.append("             no stone at least as good on the totals searched is listed")
+            out.append("             the cheapest of its tier is the floor, yours is worth more")
         if priced.rune_inflated:
             out.append(f"             {priced.rune_inflated} skipped — met your "
                          "numbers only with their runes")
         if priced.relax_used:
-            out.append("             found only after widening, so these comparables "
-                         "are weaker than your item — read the price as a floor")
+            out.append("             found only after widening, so these comparables")
+            out.append("             are weaker than your item — read the price as a floor")
         # The rungs above the price, each too thin to price on and each an
         # answer the firm rung cannot give: what the buyer of THIS item sees.
         # One belt at 35 divine is a result; so is nothing at all.
@@ -327,8 +328,8 @@ def _price_lines(item: dict, priced: PricedItem, rates: dict[str, float]) -> lis
         # is all worse than it on some total, so the book by tier is a
         # floor, not a price.
         if priced.tag == "waystone-floor":
-            out.append("             no stone at least as good on the totals searched is "
-                       "listed — the tier's book is the floor, yours is worth more")
+            out.append("             no stone at least as good on the totals searched is listed")
+            out.append("             the tier's book is the floor, yours is worth more")
         if priced.tag == "capped-search":
             out.append("             the item search capped at 10,000 and reads "
                          "a sample — this is the bulk book instead")

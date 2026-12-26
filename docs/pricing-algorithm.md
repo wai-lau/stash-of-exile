@@ -95,7 +95,7 @@ their book-or-search choice is deliberate per stone.
 | Currency, uncut gems | exchange, then index | Fungible; one price describes every copy — and the exchange book is far deeper than the handful of listings the index counts. Stage 03. |
 | Cut gem (skill, support, meta) | index if it names the gem, else search by name | One good at one level. Searched as its name under its gem category (`gem.activegem` / `gem.supportgem` / `gem.metagem`), floored at gem level and quality; none of its effect lines is a stat filter, and its requirements are not capped — they follow the level. A Lineage support the index had never seen came back unpriced for want of a category. |
 | Endgame (ultimatums, tablets, logbooks…) | exchange if listed by name, else search | No index covers them at all. A plain unit the exchange names — a Breachstone — prices off its book; a rolled one is searched on its mods. |
-| Waystones | exchange; search to sell, or a sixteen | The tier's bulk book prices the commodity and the tooltip totals become a loot score. A stone worth running (70 up) is run, not sold, and is not searched; one under that with a single total at its market cliff looks good, is not, and is searched to sell. A sixteen is always searched — its book is bait. See stage 05, and [waystones.md](waystones.md) for what the market was measured to pay. |
+| Waystones | exchange; search to sell, or a sixteen | Its tier's bulk book, a loot score, and a search when one total sells it. See stage 05. |
 | Jewel allocating a notable | always search | Value is *which* notables; the index reports ~1 ex for all 25,000 Megalomaniacs. |
 | Unique | index unless escalated | See below. |
 | Rare gear | always search | Its mods are also priced one by one (stage 04), which needs no search. |
@@ -244,7 +244,9 @@ live, tier 15 and up floored at 3 ex while its own subsets floored at 1 ex
 and at 1 transmute. A capped search has therefore described a commodity,
 and its bulk book answers instead. With no book, or on a Tier 16 waystone,
 the search's answer is kept, marked `every search past the cap reads a
-sample`.
+sample`. A Tier 16's floor goes further: it is asked again for nothing dearer
+than the low just found, until the answer fits. Without that, sixteens read
+from 73 ex on a day when 7,700 of them asked 40 or less.
 
 ### 04 — Price the mods
 
@@ -389,7 +391,7 @@ books above are the opposite case, with nothing at `securable`.
 | Explicit mods | `min` | The floor of the roll's own range — a point lower is the same good at the same tier. Measured on a five-mod ring: minimums at the exact rolls matched 0 listings (every near-copy rolled a point under somewhere; leech 7.76 against 7.81) and the ladder fell through to a 1 ex junk floor, while the same-tier market sat at 3–20 ex. Added-damage mods filter on the average of the two numbers, at the actual roll — the range of the average is not known. On a unique, the actual roll — there is no same-tier near-copy of a unique, only a worse one, and the roll is what escalated it. |
 | Implicits | `min` | At the *floor* of the range — the implicit comes with the base, and the buyer wants the base. |
 | A wording the item carries twice | `min` | An Iron Ring's implicit and its Flaring prefix are both "Adds # to # Physical Damage to Attacks". With no pseudo to total them — the trade table has none for damage — each is searched under its own group id at its own bound: the prefix at our roll, the implicit at its floor. |
-| Waystone | *search to sell* | A waystone worth running is not searched, and neither is one under every market cliff: a stone's search caps at 10,000 matches — a commodity — and the exchange carries that commodity by tier (Waystone (Tier 15) held 6,957 online units), so a search only ever spent a call to learn what the book already said. The price is the tier's bulk book. What separates one stone from another is its tooltip — since 0.5 every mod carries a fixed loot line and the tooltip sums them into item rarity, pack size, monster rarity, monster effectiveness — scored as loot: `1.0 × monster rarity + 1.0 × pack size + 0.5 × effectiveness + 0.5 × item rarity`, effectiveness exact from the game's glossary (1% more quantity per 2%), pack size a point of drops per point since it multiplies every pack, the rest judgement, banded under 50 reroll, 50 run it, 70 juice it, 90 chase, and the band is worn as a colour — grey, blue, yellow, orange, bold from yellow up. Scores are integers and the band is the integer's, or a 64.6 prints as 65 and bands as "run it". A `danger` line calls out the mods that kill the player, red, one per row — −max resistances, penetration, extra chaos, less recovery, the desecrated no-damage and Marked for Death — since the score says nothing about whether the map can be run. The merely risky tier (extra elemental, more monster damage, crit, speed, projectiles, curses, less cooldown recovery, flask charges, ground patches) is counted in a dim row, not shown: it is most of every stone. The search is for SELLING: a stone from 70 (juice it) is run by its owner, and a search would price what is not for sale; one under that whose single total sits at its market cliff — monster rarity 60, pack size 35, item rarity 80, effectiveness 50, drop chance 120, measured 2026-08-28 in [waystones.md](waystones.md) — looks good, is not, and is searched on tier and the totals that sell it as floors — the one total is what the market prices, and five floors at once matched nothing where item rarity 80 alone was 148 listings — the loot row saying which total sells it. A comparable at least as good on all five is what the book by tier cannot say; when nothing that good is listed, the fifteen's book is reported as the floor. A sixteen is searched whatever it scores and never priced off its book — one AFK account's 63 stones at 1 ex under a 99-ex search floor — so when nothing as good is listed its floor is one more search on the tier alone. |
+| Waystone | `min` | Tier and tooltip totals. Searched to sell, or on a Tier 16. See [Waystones](#waystones) below. |
 | Corrupted, sanctified | `= No` | Only when ours is neither. Once touched, the whole market is comparable again. |
 | Rune sockets | `min` | A floor like the defences: a listing with fewer sockets is a worse item wearing our numbers, whatever else it shows. Counted from the "Sockets: S S" line — a meta gem's G sockets are not rune sockets. |
 | Attacks/sec, crit | — | Traded off against damage rather than added to it. |
@@ -402,6 +404,40 @@ prefix marks) would be priced at nothing. Ward, block and spirit are
 compared as shown.
 
 A unique keeps its rolls because they are all that separates two copies.
+
+#### Waystones
+
+A plain stone is a commodity, and the bulk book of its tier prices it. What
+separates one stone from another is its tooltip: every modifier carries a
+fixed loot line, and the tooltip sums them into item rarity, pack size,
+monster rarity, monster effectiveness and drop chance. Four of the five make
+the loot score:
+
+`1.0 × monster rarity + 1.0 × pack size + 0.5 × effectiveness + 0.5 × item rarity`
+
+Effectiveness is exact, from the game's glossary (1% more quantity per 2%).
+Pack size multiplies every pack, so a point of it is a point of drops. The
+other two weights are judgement. Under 50 reads reroll, then 50 run it, 70
+juice it and 90 chase, in grey, blue, yellow and orange. A `danger` line
+names the modifiers that kill the player, one per row in red: lower maximum
+resistances, penetration, extra chaos, less recovery, no damage, Marked for
+Death. The merely risky ones are counted in a dim row, since most of every
+stone is risky.
+
+The search is for selling. A stone from 70 is run by its owner, so it is not
+searched. Under that, a stone with one total at its market cliff (monster
+rarity 60, pack size 35, item rarity 80, effectiveness 50, drop chance 120)
+looks good and is not. It is searched on its tier and on the totals at their
+cliff, and the loot row says which total sells it. When nothing that good is
+listed, the book of its tier is reported as the floor.
+
+A sixteen is searched whatever it scores and never priced off its book, which
+has been bait: 63 stones from one idle account at 1 ex, under real asks from
+70. When nothing as good is listed, its floor is the cheapest of its tier.
+What the market pays for each total, measured 2026-12-26, is in
+[waystones.md](waystones.md).
+
+#### Shields, and filters that stand in for mods
 
 A shield is searched as the type its base name gives: tower shield, crest
 shield or targe. The site's "Any Shield" also returns foci and bucklers.
@@ -510,31 +546,31 @@ call.
 
 ## Reading the output
 
-<pre>Forgotten Warden  [Primal Markings]
-  type       unique · Body Armours → armour.chest   ilvl 84
-  searched   <ins>Forgotten Warden · unique · Primal Markings</ins>
-             <ins>Grants Skill: Level 20 Spirit Vessel</ins>
-             <ins>total dexterity ≥ 20</ins>
-             <ins>Companions have #% increased maximum Life ≥ 30</ins>
-  unsearched 40% increased Thorns damage                                                             (widened away)
-             +76 to Deflection Rating per 50 missing Energy Shield                                   (widened away)
-             14% of Damage from Deflected Hits is taken from Damageable Companion's Life before you  (widened away)
-  market     low <b>360 ex</b>  ·  25th <b>719 ex</b>  ·  median <b>1,079 ex</b>
-             cheapest 19 of 1,153 listings, exact
-             1 skipped — met your numbers only with their runes</pre>
-
-A rare on a measured slot also prints what its mods add up to and what to
-ask, here a ring priced with `--no-trade`:
-
 <pre>Corruption Hold  [Amethyst Ring]
   type       rare · Rings → accessory.ring   ilvl 80
+  searched   as minion
+             <ins>rare</ins>
+             <ins>Minions have #% increased Critical Hit Chance ≥ 30</ins>
+             <ins>Minions deal #% increased Damage if you've Hit Recently ≥ 20</ins>
+             <ins>Minions have #% increased Attack and Cast Speed ≥ 8</ins>
+             <ins>Minions deal #% increased Damage ≥ 20</ins>
+  unsearched +13% to Chaos Resistance                 (widened away)
+             Adds 9 to 18 Physical Damage to Attacks  (widened away)
+             +23% to Chaos Resistance                 (widened away)
   coherence  4 mods cluster on minion
   mods       about <b>5.5 div</b> by the mods alone  ·  half of such items ask 1.7 div to 18 div
              <ins>x3.7  Minions have 37% increased Critical Hit Chance</ins>
              <ins>x2.5  Minions deal 22% increased Damage</ins>
              <ins>x2.3  Minions have 10% increased Attack and Cast Speed</ins>
-  list at    340 ex to sell in 3 days  ·  5.4 div in a week  ·  23 div in two weeks   (even odds)
-  price      not searched — go by the mods above</pre>
+  list at    330 ex to sell in 3 days  ·  5.4 div in a week  ·  23 div in two weeks   (even odds)
+  market     low <b>4 div</b>  ·  25th <b>10 div</b>  ·  median <b>15 div</b>
+             cheapest 10 of 179 listings, relaxed:1
+             found only after widening, so these comparables
+             are weaker than your item — read the price as a floor
+  tighter    all 6 stats   0 listings</pre>
+
+The `mods` and `list at` rows are a rare's, on a slot that has been measured.
+With `--no-trade` the market row reads `not searched — go by the mods above`.
 
 The title is painted in the game's own rarity colour — yellow rare,
 blue magic, orange unique, white normal — and the `type` row says the
@@ -552,8 +588,8 @@ priced rung sent, with the floor it asked at: the pseudo sums among them
 (`total dexterity ≥ 20` is a +24 roll at the floor of its range). On an
 item with a dominant archetype the row reads `searched as minion` first —
 the buyer the whole widening ladder is ordered around, named from the
-item's own mods so it holds at every rung; this chest serves no single
-buyer, so the query stands alone. `unsearched`, bright red in the
+item's own mods so it holds at every rung. An item that serves no single
+buyer shows the query alone. `unsearched`, bright red in the
 terminal, is the rest of the item — the mods the price does NOT account
 for: `(widened away)` means rung 0 asked for it and the rung that priced
 had dropped it, `(unsearchable)` means no filter exists for it at all — a
@@ -562,7 +598,7 @@ the allowlist merely never weighted is still searched. `(re-instillable)`
 marks an uncorrupted amulet's instill, which the buyer can redo. A
 waystone or a gem has no such rows: it is searched by its totals, or by
 its name. The market prices are lit amber (bold here), and the market row
-is last because the rows above it explain how the number was reached.
+comes late because the rows above it explain how the number was reached.
 
 ## Caveats
 
