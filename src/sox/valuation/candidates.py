@@ -278,11 +278,14 @@ def unsearched_rows(item: dict, index, notables,
     return [(text, why(text)) for text in mods if text not in lit]
 
 
-def qualifies(item: dict, score: int) -> bool:
+def score_needed(item: dict) -> int:
+    """The score below which gear is called junk."""
     ilvl = int(item.get("ilvl") or 0)
-    if rarity_of(item) is Rarity.RARE:
-        return score >= 6 or (score >= 4 and ilvl >= 80)
-    return score >= 4
+    return 6 if rarity_of(item) is Rarity.RARE and ilvl < 80 else 4
+
+
+def qualifies(item: dict, score: int) -> bool:
+    return score >= score_needed(item)
 
 
 def has_notable(item: dict) -> bool:

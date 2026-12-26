@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from sox.valuation.candidates import score_needed
 from sox.valuation.classify import (
     ItemClass,
     Rarity,
@@ -187,7 +188,7 @@ def _round(value: float) -> str:
 
 
 
-def _price_lines(priced: PricedItem, rates: dict[str, float]) -> list[str]:
+def _price_lines(item: dict, priced: PricedItem, rates: dict[str, float]) -> list[str]:
     """The market or index block.
 
     Rendered last: the score and coherence explain how the number was
@@ -201,7 +202,7 @@ def _price_lines(priced: PricedItem, rates: dict[str, float]) -> list[str]:
             # particular item scored, and why.
             # The score block below prints the same rows, so the verdict
             # only needs the number it failed against.
-            out.append(f"  verdict    JUNK  (score {priced.score}, needs 6)")
+            out.append(f"  verdict    JUNK  (score {priced.score}, needs {score_needed(item)})")
         elif priced.tag == "unpriced:above-market":
             out.append("  price      no comparable listing")
             out.append("             nothing at least as good is listed — "
@@ -326,7 +327,7 @@ def _price_lines(priced: PricedItem, rates: dict[str, float]) -> list[str]:
         # is all worse than it on some total, so the book by tier is a
         # floor, not a price.
         if priced.tag == "waystone-floor":
-            out.append("             no stone at least as good on every total is "
+            out.append("             no stone at least as good on the totals searched is "
                        "listed — the tier's book is the floor, yours is worth more")
         if priced.tag == "capped-search":
             out.append("             the item search capped at 10,000 and reads "
@@ -486,7 +487,7 @@ def render(item: dict, priced: PricedItem, rates: dict[str, float]) -> str:
 
     # Last: the rows above explain how the number was arrived at, and the
     # number is what you read off the end.
-    lines += _price_lines(priced, rates)
+    lines += _price_lines(item, priced, rates)
     if priced.search_down and priced.price_ex is not None:
         lines.append(f"             search down, {priced.search_down / 60:.0f} min "
                      "left — priced without it")

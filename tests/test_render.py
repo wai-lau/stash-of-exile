@@ -474,6 +474,15 @@ def test_the_loot_bands_are_colours():
         assert f"  loot       {colour}25\033[0m" in render(ITEM, priced, RATES)
 
 
+@pytest.mark.parametrize("rarity,ilvl,needed", [
+    ("Magic", 70, 4), ("Normal", 84, 4), ("Rare", 82, 4), ("Rare", 70, 6)])
+def test_a_junk_verdict_names_the_score_that_item_needed(rarity, ilvl, needed):
+    """A magic item is searched from 4, and the row told every one of them
+    it needed 6."""
+    item = {**ITEM, "rarity": rarity, "ilvl": ilvl}
+    assert f"JUNK  (score 2, needs {needed})" in render(item, JUNK, RATES)
+
+
 def test_a_stone_priced_off_the_book_as_a_floor_says_so():
     priced = PricedItem(
         name="Blasted Control", item_class=ItemClass.ENDGAME, price_ex=24.0,
@@ -482,7 +491,8 @@ def test_a_stone_priced_off_the_book_as_a_floor_says_so():
         map_stats=("tier 16+", "monster rarity 32%+"),
     )
     text = render(ITEM, priced, RATES)
-    assert "no stone at least as good on every total is listed" in text
+    # A stone for sale is searched on the totals that sell it, not on all five.
+    assert "no stone at least as good on the totals searched is listed" in text
     assert "floor" in text
 
 
