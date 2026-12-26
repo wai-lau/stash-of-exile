@@ -120,8 +120,9 @@ can ask anything; when both are that thin the index price is used.
 
 Rare gear and jewels are also priced mod by mod, from tables fitted on what
 listed rares ask ([how it works](docs/pricing-algorithm.md#04--price-the-mods)).
-It is a rough price, typically off by about 4x, which is as close as the search
-gets. The running total in `sox watch` counts a rare at this price.
+It is a rough price, typically off by about 4.5x, about as close as the median
+of a search. It is best from 75 exalted to ten divines, and reads junk too high.
+The running total in `sox watch` counts a rare at this price.
 
 The market row is a **ceiling**, not a comp: every listing returned is at
 least as good as your item on every constrained axis, so the cheapest one

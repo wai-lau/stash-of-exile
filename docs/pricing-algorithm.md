@@ -239,31 +239,36 @@ by, and how much more a bigger roll adds. Defences, DPS, item level and
 a fractured, crafted, desecrated or tier 1 mod have figures of their own.
 The product is the `mods` row, and it costs no search.
 
-The tables are fitted on about 15,500 rares listed in the first days of
+The tables are fitted on about 15,800 rares listed in the first days of
 1.0, all mods of a slot at once, so a mod is not paid for the company it
 keeps. Each check leaves out every item of the sellers it is judged on.
 
-| Judged on 169 rares listed minutes before | Typical miss |
-|---|---|
-| Mods, one by one | 3.8x |
-| Search, median | 4.8x |
-| Search, low | 10x |
+| 290 rares, minutes after listing | Mods, one by one | Search, median | Search, low |
+|---|---|---|---|
+| Typical miss | 4.5x | 5.0x | 7.5x |
+| Order against the asks (1 is perfect) | 0.64 | 0.52 | 0.53 |
+| Typical miss, asking under 20 ex | 12x | 5x | |
+| Typical miss, asking 75 ex to 10 divines | 2x to 3x | 4x to 5x | |
+| Typical miss, asking over 40 divines | 13x | 7x | |
+
+The first row counts each price band as often as it is really listed.
+On it the mods and the median are close to a tie. The mods put items in a
+better order, and they are the better guess in the middle of the market.
+At both ends they pull towards it: junk reads too high and the dearest
+items too low.
 
 Of two items on the same base at the same price, the mods also name the
-one that leaves first 65% of the time. Off by 3.8x is still a rough
-price. The row therefore prints the range half of such items fall in,
-names the mods that move the price most, and lists the mods it has no
-figure for as `not counted`. It reads junk too high: rares asking under
-75 ex are typically put at over five times that, and under 30 ex at over
-ten. Nobody lists a rare claw, flail or axe, so those show the market row
-alone.
+one that leaves first 64% of the time. The row prints the range half of
+such items fall in, names the mods that move the price most, and lists
+the mods it has no figure for as `not counted`. Nobody lists a rare claw,
+flail or axe, so those show the market row alone.
 
 The running total in `sox watch` counts a rare at this price, found in
 the market or not, and everything else at its price row.
 
 #### What to ask for the time you will wait
 
-Listings read twice show how fast they leave: 427 of 8,058 had gone a
+Listings read twice show how fast they leave: 505 of 8,058 had gone a
 day or less later. Asking twice as much slows
 a sale by only a fifth, and a listing slows down by itself as it ages, so
 patience is worth a lot. The `list at` row turns that around: the ask
@@ -272,8 +277,8 @@ that gives even odds of being gone in 3 days, a week or two weeks.
 | Gone within (even odds) | Ask, against the mods' worth | 90% range |
 |---|---|---|
 | 3 days | 0.11x | 0.04x to 0.21x |
-| 7 days | 0.67x | 0.36x to 1.0x |
-| 14 days | 2.9x | 1.9x to 4.1x |
+| 7 days | 0.69x | 0.39x to 1.0x |
+| 14 days | 3.2x | 2.2x to 4.0x |
 
 A listing its seller took down looks the same as a sold one, so the real
 odds are a little worse.
