@@ -445,16 +445,43 @@ def test_a_waystone_prints_its_loot_score_and_verdict():
 
 
 def test_a_stone_for_sale_says_which_total_sells_it():
-    """The loot score says run it; the market says sell it, and the row
+    """The loot score is poor and the market buys it anyway, and the row
     says on what."""
     priced = PricedItem(
         name="Empyrean Beacon", item_class=ItemClass.ENDGAME, price_ex=260.0,
         source="trade", tag="exact", listings=10, median_ex=275.0, p25_ex=270.0,
         map_stats=("tier 15+", "item rarity 84%+"),
-        loot=(67, "run it"), sale=("item rarity 84% clears 80",),
+        loot=(59, "run it"), sale=("item rarity 84% clears 60",),
     )
     text = render(ITEM, priced, RATES)
-    assert "sell — item rarity 84% clears 80" in text
+    assert "sell — item rarity 84% clears 60" in text
+
+
+@pytest.mark.parametrize("change,row", [
+    ({}, "107\033[0m  ·  250 ex, sell it"),
+    ({"price_ex": 15.0}, "107\033[0m  ·  15 ex, run it"),
+    # Nothing as good on all of them is listed: worth at least that.
+    ({"map_stats": ("tier 15+", "monster rarity 70%+")}, "107\033[0m  ·  250 ex or more, sell it"),
+    # One seller's low under a dear market: the 25th is the price.
+    ({"price_ex": 1.0, "p25_ex": 250.0, "skewed": True}, "107\033[0m  ·  250 ex, sell it"),
+    # The tier's price is not this stone's.
+    ({"source": "exchange", "tag": "waystone"}, "107\033[0m\n"),
+    ({"tag": "waystone-floor"}, "107\033[0m\n"),
+])
+def test_a_stone_worth_running_shows_its_sale_price_beside_its_score(change, row):
+    """Owner rule, 2026-12-26. The price, and whether it beats running it."""
+    from pathlib import Path
+
+    from sox import itemtext
+
+    stone = itemtext.parse(
+        (Path(__file__).parent / "fixtures" / "items" / "JuicyMap.txt").read_text())
+    priced = PricedItem(**{**dict(
+        name="Stone", item_class=ItemClass.ENDGAME, price_ex=250.0, source="trade",
+        tag="exact", listings=10, median_ex=260.0, p25_ex=255.0,
+        map_stats=("tier 15+", "item rarity 20%+", "pack size 20%+", "monster rarity 70%+",
+                   "effectiveness 20%+"), loot=(107, "chase")), **change})
+    assert row in render(stone, priced, RATES) + "\n"
 
 
 def test_the_loot_bands_are_colours():

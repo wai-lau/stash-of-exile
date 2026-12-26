@@ -17,7 +17,13 @@ from sox.valuation.classify import (
     rarity_of,
 )
 from sox.valuation.mods import COHERENCE_FROM
-from sox.valuation.query import quality_percent, socket_count
+from sox.valuation.query import (
+    quality_percent,
+    run_or_sell,
+    sale_searches,
+    socket_count,
+    waystone_stat_texts,
+)
 from sox.valuation.trade_pricer import SEARCH_CAP
 from sox.valuation.worth import Worth, ask_for
 
@@ -447,7 +453,17 @@ def render(item: dict, priced: PricedItem, rates: dict[str, float]) -> str:
         # The tooltip shows the totals and no opinion; this is the opinion.
         score, verdict = priced.loot
         line = f"  loot       {LOOT_COLOURS.get(verdict, '')}{score}{RESET}"
-        # The score says run it; the market says sell it, and on what.
+        # What it sells for, and whether that beats running it. Only on a price
+        # its own search found: the tier's book is not this stone's price, and
+        # a low far under the rest is one seller's, so the 25th answers there.
+        asks = priced.p25_ex if priced.skewed else priced.price_ex
+        advice = run_or_sell(item, asks, rates.get("divine"))
+        if advice and priced.source == "trade" and priced.tag != "waystone-floor":
+            # Priced on fewer totals than it has: nothing as good is listed.
+            every = waystone_stat_texts(item, "map.waystone", sale_searches(item)[0])
+            more = "" if set(every) <= set(priced.map_stats) else " or more"
+            line += f"  ·  {fmt_price(asks, rates)}{more}, {advice}"
+        # The score says it is poor; the market buys it anyway, and on what.
         if priced.sale:
             line += "  ·  sell — " + ", ".join(priced.sale)
         lines.append(line)

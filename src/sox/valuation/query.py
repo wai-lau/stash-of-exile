@@ -864,34 +864,38 @@ WAYSTONE_PROPERTIES = {
     "Waystone Drop Chance": "map_bonus",
 }
 
-# What a waystone's totals are worth as loot. Exact where the game's own
-# glossary says — Monster Effectiveness: "for every 2% increased
-# Effectiveness ... 1% more quantity of items dropped" — and judgement where
-# it does not: the currency drops from rares, so monster rarity leads; pack
-# size multiplies every pack, rare packs included, and the glossary adds a
-# chance of an extra rare per pack, so a point of it is a point of drops;
-# item rarity upgrades drops with diminishing returns on top of the
-# character's own.
+# What a waystone's totals are worth as loot: the expected loot of a stone, as a
+# sum of its totals. Worked out 2026-12-26 from the 1.0 game data (what each
+# total does to packs, rares and drops), with what it does not say, such as how
+# many monsters a map holds, drawn over wide ranges (docs/waystones.md). The sum
+# puts random fifteens in the order of their expected loot at 0.96 out of 1. The
+# weights before it, 1 / 1 / 0.5 / 0.5, managed 0.90. Drop chance only drops
+# more waystones.
 LOOT_WEIGHTS = {
-    "Monster Rarity": 1.0,
-    "Pack Size": 1.0,
-    "Monster Effectiveness": 0.5,
-    "Item Rarity": 0.5,
+    "Monster Rarity": 0.9,
+    "Pack Size": 0.9,
+    "Monster Effectiveness": 0.6,
+    "Item Rarity": 0.7,
 }
 LOOT_BANDS = ((90, "chase"), (70, "juice it"), (50, "run it"), (0, "reroll"))
-# From here the stone is run, not sold, and a search would only price what
-# is not for sale. The juice-it band.
+# From here a stone is worth running, and its sale price is searched too
+# (owner rule, 2026-12-26). The juice-it band, about one random fifteen in six.
 RUN_LOOT = 70
-# Where each total starts to sell. Measured 2026-08-28 and again 2026-12-26
-# (docs/waystones.md): under these a fifteen is the tier's 1 to 3 ex. At them
-# it asks 15 ex (monster rarity, drop chance), 29 (pack size) or most of a
-# divine (item rarity, effectiveness), whatever the total does for loot: item
-# rarity 80 scores 40. One league's numbers; re-measure them.
+# Up to this many divines a stone worth running is run; above it, it is sold.
+# Loot half again a plain stone's costs 1 ex, and the best stone there is, at
+# ten divines, gives about a twentieth of a plain map more than one for a chaos
+# orb. Published 1.0 farms earn 2 to 4.5 divines a map, so that is worth about
+# this much.
+RUN_UNDER_DIV = 0.25
+# Where each total alone starts to sell. Measured 2026-12-26
+# (docs/waystones.md): under these a fifteen is the tier's 1 to 5 ex, at them it
+# asks a chaos orb or more, whatever the total does for loot. One league's
+# numbers; re-measure them.
 SALE_CLIFFS = {
     "Monster Rarity": 60,
     "Pack Size": 35,
-    "Item Rarity": 80,
-    "Monster Effectiveness": 50,
+    "Item Rarity": 60,
+    "Monster Effectiveness": 45,
     "Waystone Drop Chance": 120,
 }
 
@@ -928,18 +932,50 @@ def waystone_tier(item: dict) -> int | None:
 def for_sale(item: dict) -> tuple[str, ...]:
     """The totals at their market cliffs on a stone not worth running.
 
-    Empty for a stone worth running — from RUN_LOOT the owner runs it, and a
-    search would price what is not for sale — and for one under every
-    cliff, which the tier's book prices. What is left looks good and is
-    not: sell it, and the search says for how much — floored on these
-    totals alone, since the market prices the one total and five floors at
-    once match nothing (measured: item rarity 80 alone was 36 listings).
+    Such a stone looks good and is not: sell it. Empty for a stone worth
+    running, whose price decides (`run_or_sell`), and for one under every
+    cliff, which the tier's book prices.
     """
     loot = loot_score(item)
     if loot is None or loot[0] >= RUN_LOOT:
         return ()
+    return _at_cliff(item)
+
+
+def _at_cliff(item: dict) -> tuple[str, ...]:
     return tuple(name for name, cliff in SALE_CLIFFS.items()
                  if (_property(item, name) or 0) >= cliff)
+
+
+def sale_searches(item: dict) -> tuple[tuple[str, ...], ...]:
+    """The totals to search a stone's sale price on, best question first.
+
+    Empty when the tier's book prices it. A stone worth running, or one with a
+    total at its cliff, is asked for on every loot total it has: over 20 listed
+    stones that landed on their own ask, typically within 1.1 times, where the
+    totals at their cliff alone were 15 times under it, because two middling
+    totals together sell too (monster rarity 43 with effectiveness 31 asks 146
+    ex, and either alone 1). When nothing as good is listed, the fewer totals
+    that carry the price are asked for instead, and the answer is a floor.
+    """
+    loot = loot_score(item)
+    cliff = _at_cliff(item)
+    if loot is None or not (loot[0] >= RUN_LOOT or cliff):
+        return ()
+    worth = {name: (_property(item, name) or 0) * weight
+             for name, weight in LOOT_WEIGHTS.items()}
+    every = tuple(name for name in WAYSTONE_PROPERTIES
+                  if worth.get(name) or name in cliff)
+    fewer = cliff or tuple(sorted(worth, key=worth.get, reverse=True)[:2])
+    return (every,) if set(fewer) == set(every) else (every, fewer)
+
+
+def run_or_sell(item: dict, price_ex: float | None, divine_ex: float | None) -> str:
+    """"run it" or "sell it" for a stone worth running, once it has a price."""
+    loot = loot_score(item)
+    if loot is None or loot[0] < RUN_LOOT or not price_ex or not divine_ex:
+        return ""
+    return "sell it" if price_ex > RUN_UNDER_DIV * divine_ex else "run it"
 
 
 def sale_texts(item: dict) -> tuple[str, ...]:
@@ -961,9 +997,9 @@ def waystone_filters(item: dict, category: str,
     is a floor like everything else: a higher tier is at least as good, and
     the search has no maximums. Zero constrains nothing and is not sent.
 
-    `only` names the totals to send — the ones that sell a stone
-    (`for_sale`) — and `()` sends the tier alone: the floor for a sixteen
-    nothing as good is listed against, whose bulk book is bait.
+    `only` names the totals to send (`sale_searches`), and `()` sends the
+    tier alone: the floor for a sixteen nothing as good is listed against,
+    whose bulk book is bait.
     """
     if not category.startswith("map."):
         return {}

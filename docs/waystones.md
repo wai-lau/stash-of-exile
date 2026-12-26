@@ -3,7 +3,7 @@
 What a waystone is worth, and what makes one worth more. Measured
 2026-12-26 on 1.0, in Conquerors of Wraeclast, through SoX's own trade
 client, the way the rest of [the pricing algorithm](pricing-algorithm.md)
-was. A divine was 363 exalted that day and a chaos orb 14.6.
+was. A divine was 364 exalted that day and a chaos orb 14.6.
 
 ## What loot is
 
@@ -14,11 +14,25 @@ four (`LOOT_WEIGHTS`):
 
 | Total | What it does (0.5.0 notes) | Weight |
 |---|---|---|
-| Monster Rarity | more magic and rare monsters, and more modifiers on the rare ones | 1.0 |
-| Pack Size | bigger packs, and a chance of one more rare in a rare pack | 1.0 |
-| Monster Effectiveness | 1% more items for every 2% | 0.5 |
-| Item Rarity | better drops, less so the more your character already has | 0.5 |
-| Waystone Drop Chance | more waystones, no other loot; searched, not scored | none |
+| Monster Rarity | more magic and rare monsters, and more modifiers on the rare ones | 0.9 |
+| Pack Size | bigger packs, and a chance of one more rare in a rare pack | 0.9 |
+| Monster Effectiveness | 1% more items for every 2% | 0.6 |
+| Item Rarity | better drops, multiplied with your character's own rarity | 0.7 |
+| Waystone Drop Chance | more waystones, no other loot; not scored | none |
+
+The weights are the expected loot of a stone, worked out from the 1.0 game
+data. A magic monster drops 5 times the items of a normal one and a rare 21
+times, each with better rarity, and each total changes how many of them
+there are or what they drop. The data leaves some things open: how many
+monsters a map holds, how fast value grows with rarity, and how much loot no
+monster drops. Those were drawn 4,000 times over wide ranges. The score puts
+random fifteens in the order of their expected loot at 0.96 out of 1 (0.84 to
+0.99 over the draws). The weights before it, 1, 1, 0.5 and 0.5, managed 0.90.
+Nobody has published drops per map for 1.0 beside the stone's totals, so this
+rests on the game's rules and not on counted drops.
+
+A stone at 70 drops around 1.5 times what a stone without totals does, and
+the best one around 1.6 times.
 
 Each modifier adds a fixed amount to one of the first four, and 10 to 25 to
 the drop chance. These are worked out from the modifiers and totals of 230
@@ -47,8 +61,8 @@ Effectiveness 86, Drop Chance 130.
 
 Monster damage, monster life and armour break in front, armoured, less crit
 damage and maximum resistances behind: Monster Rarity 103, Pack Size 10,
-loot score **113** (90 and up is a chase stone). Thirty fifteens with
-Monster Rarity 100 or more were listed, from 7 to 8 divines.
+loot score **102** (90 and up is a chase stone). Fourteen fifteens with
+Monster Rarity 90 or more were listed that evening, all from 10 divines.
 
 It also hits hard, has more life, breaks your armour and lowers your
 resistance caps. The danger line says so.
@@ -71,22 +85,26 @@ has not traded this league.
 ## What the market pays
 
 `scripts/waystone_floors.py`: instant-buyout listings, rare, the tier
-pinned, uncorrupted unless said. In exalted, of the cheapest ten.
+pinned, uncorrupted unless said. In exalted, of the cheapest ten to twenty.
 
 | Search | Matches | Low · 25th · median |
 |---|---|---|
 | T14, anything | 4,962 | 1 · 1 · 1 |
 | T15, anything, 2 ex or less | 9,286 | 1 · 1 · 1 |
-| T15 monster rarity 60+ | 2,984 | 15 · 15 · 15 |
-| T15 monster rarity 70+ | 588 | 410 · 483 · 497 |
-| T15 monster rarity 80+ | 397 | 570 · 585 · 585 |
-| T15 monster rarity 100+ | 30 | 2,486 · 2,907 · 2,907 |
-| T15 pack size 35+ | 1,086 | 15 · 29 · 29 |
-| T15 item rarity 50+ | 3,328 | 1 · 2 · 2 |
-| T15 item rarity 80+ | 36 | 278 · 307 · 322 |
-| T15 effectiveness 30+ | 8,361 | 1 · 2 · 2 |
-| T15 effectiveness 40+ | 5,452 | 15 · 15 · 15 |
-| T15 effectiveness 50+ | 1,477 | 278 · 278 · 278 |
+| T15 monster rarity 60+ | 2,755 | 3 · 5 · 15 |
+| T15 monster rarity 70+ | 457 | 496 · 570 · 584 |
+| T15 monster rarity 80+ | 249 | 716 · 728 · 728 |
+| T15 monster rarity 100+ | 14 | 3,623 · 3,641 · 3,641 |
+| T15 pack size 35+ | 972 | 15 · 29 · 29 |
+| T15 pack size 40+ | 316 | 73 · 73 · 73 |
+| T15 item rarity 50+ | 3,693 | 1 · 2 · 2 |
+| T15 item rarity 60+ | 674 | 28 · 29 · 29 |
+| T15 item rarity 70+ | 163 | 85 · 102 · 131 |
+| T15 item rarity 80+ | 36 | 278 · 278 · 321 |
+| T15 effectiveness 30+ | 7,849 | 1 · 1 · 3 |
+| T15 effectiveness 40+ | 4,974 | 5 · 15 · 15 |
+| T15 effectiveness 45+ | 2,342 | 73 · 73 · 88 |
+| T15 effectiveness 50+ | 1,523 | 245 · 251 · 292 |
 | T15 drop chance 120+ | 284 | 15 · 17 · 44 |
 | T15 monster rarity 60+ and pack size 20+ | 48 | 44 · 73 · 80 |
 | T15 monster rarity 80+, pack size 20+, item rarity 50+ | 0 | |
@@ -102,21 +120,21 @@ less. A price ceiling brings the count under the cap and the real low back.
 
 **A fifteen is a commodity.** Thousands ask 1 ex one at a time. The bulk book
 holds 2,900 more, and SoX reads that at 10 ex, because its cheaper offers are a
-few stones each. A stone is worth no more than that until one of its totals
-nears the top of its range.
+few stones each. A stone is worth no more than that until one of its totals,
+or two together, nears the top of its range.
 
-**Price is a cliff on one total, not a sum of five.** Monster rarity 60 is a
-chaos orb and 70 is more than a divine. Item rarity 50 is 2 ex and 80 is most
+**Price jumps near the top of a total's range.** Monster rarity 60 asks up to
+a chaos orb and 70 more than a divine. Item rarity 50 is 2 ex and 80 is most
 of a divine. Effectiveness does the same between 40 and 50. Pack size is the
 exception: 35 asks about two chaos orbs.
 
 **Monster rarity is now the one that pays.** In August every total topped out
-at about a divine. Monster rarity 100 has since gone to eight. Item rarity and
+at about a divine. Monster rarity 100 has since gone to ten. Item rarity and
 effectiveness stayed where they were, and pack size and drop chance fell.
 
-**Two good totals beat one, when they exist.** Monster rarity 60 with pack
-size 20 asks 44 to 80, against 15 for the rarity alone, on 48 listings. Ask
-for a third and nothing is listed, on a fifteen or a sixteen.
+**Two totals together sell before either does alone.** Monster rarity 43
+asks 1 ex and so does effectiveness 31, and a stone with both asks 146.
+Monster rarity 55 with pack size 26 asks 146 as well.
 
 **A sixteen is 29 ex on its own,** down from 100 in August. Monster rarity 60
 lifts it to 88 to 101.
@@ -125,19 +143,67 @@ lifts it to 88 to 101.
 its cheapest offer was one idle account with 63 stones at 1 ex, under real
 asks from 70, so SoX does not price a sixteen off it.
 
+## Run it or sell it
+
+What a stone asks says almost nothing about what it drops. Loot is against a
+stone without totals, for uncorrupted fifteens:
+
+| Stone | Asks | Loot |
+|---|---|---|
+| the best at 2 ex or less | 1 to 2 ex | 1.55 times |
+| the best at a chaos orb or less | 15 ex | 1.59 times |
+| monster rarity 70 to 79 | 584 ex | 1.57 times |
+| monster rarity 80 to 89 | 728 ex | 1.60 times |
+| monster rarity 90 and up | 3,641 ex | 1.63 times |
+| item rarity 80 and up | 292 ex | 1.37 times |
+| effectiveness 50 to 69 | 292 ex | 1.35 times |
+| pack size 40 and up | 73 ex | 1.28 times |
+
+So a dear stone is worth more sold. Take the case that favours it most, where
+all the value comes from rare monsters: a stone with monster rarity 80 still
+pays for itself only if a plain map earns more than 10 divines. Published 1.0
+farms of 20 to 67 maps report 2 to 4.5 divines of profit a map.
+
+SoX draws the line at a quarter of a divine (`RUN_UNDER_DIV`). That is about
+what the best stone's extra loot is worth over a stone for a chaos orb.
+
+These are asking prices. A stone is sold when somebody pays.
+
 ## What SoX does with this
 
-- **The search is for selling.** A stone scoring 70 or more (`RUN_LOOT`) is
-  one to run, so it is priced off its tier's book and not searched. Under 70,
-  it is searched when a single total is at its cliff: monster rarity 60, pack
-  size 35, item rarity 80, effectiveness 50, drop chance 120 (`SALE_CLIFFS`).
-  All five still marked the jump in December. The search asks for those
-  totals alone, and the loot row names the one that sells the stone.
-- **The score is about loot and the price is about scarcity.** They disagree
-  on pack size, and both are shown.
+```mermaid
+%%{init: {"htmlLabels": false, "flowchart": {"htmlLabels": false},
+  "themeCSS": ".edgeLabel rect {opacity: 1}"}}%%
+flowchart TD
+    S[Waystone] --> Q{Loot 70+?}
+    Q -->|yes| A[Search all<br/>its totals]
+    Q -->|no| C{Total at<br/>its cliff?}
+    C -->|yes| A
+    C -->|no| B[Tier's<br/>bulk book]
+    A -->|none listed| F[Search the<br/>top totals]
+    A -->|loot 70+| P{Over 1/4<br/>divine?}
+    A -->|under 70| X[Sell it]
+    F --> P
+    P -->|yes| X
+    P -->|no| R[Run it]
+```
+
+- **A stone scoring 70 or more (`RUN_LOOT`) is searched for its sale price**,
+  and the price stands beside the score with `run it` or `sell it`.
+- **Under 70, a stone is searched when one total is at its cliff**
+  (`SALE_CLIFFS`): monster rarity 60, pack size 35, item rarity 60,
+  effectiveness 45, drop chance 120. From there the total alone asks about a
+  chaos orb or more. The loot row names it.
+- **The search asks for every loot total the stone has**, at its own numbers.
+  On 20 listed stones scoring 70 or more, the cheapest answer was typically
+  1.1 times off the stone's own ask. Asking only for the totals at their
+  cliff was 15 times off.
+- **When nothing as good is listed**, it asks again for fewer: the totals at
+  their cliff, or the two that score most. The answer then reads `or more`.
+- **Any other stone is priced off its tier's bulk book** and not searched.
 - **A sixteen is searched whatever it scores.** When nothing at least as good
   is listed, its floor is the cheapest of its tier, asked again under each
   low until the answer fits under 10,000.
 
-The cliffs belong to one league. Run the script again after a patch or a
-new league and move them.
+The cliffs and the prices belong to one league. Run the script again after a
+patch or a new league and move them.

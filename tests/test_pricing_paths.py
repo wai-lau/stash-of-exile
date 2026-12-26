@@ -1020,21 +1020,19 @@ def test_the_report_words_the_waystone_stats_off_the_query():
 
 
 def test_a_waystones_loot_score_weighs_rares_over_whites():
-    """From the tooltip totals, not the mods. Effectiveness is exact from the
-    game's own glossary — 1% more quantity per 2% — the rest is judgement:
-    monster rarity is where the currency drops, item rarity upgrades drops
-    with diminishing returns, pack size mostly adds whites."""
+    """From the tooltip totals, not the mods, weighted by the loot each is
+    expected to add (docs/waystones.md)."""
     from sox.valuation.query import loot_score
 
-    # 37 + 0/2 + 24/2 + 16 = 65 -> the integer, and the band is its
+    # 37 * 0.9 + 16 * 0.9 + 24 * 0.7 = 64.5 -> the integer, and the band is its
     assert loot_score(load("GhostExpedition")) == (65, "run it")
-    # 32 + 45/2 + 17/2 + 20 = 83
-    assert loot_score(load("RareMapFakeAllProps")) == (83, "juice it")
+    # 32 * 0.9 + 20 * 0.9 + 45 * 0.6 + 17 * 0.7 = 85.7
+    assert loot_score(load("RareMapFakeAllProps")) == (86, "juice it")
     assert loot_score(load("RareItem")) is None
 
 
 def test_a_waystone_is_priced_off_its_tiers_bulk_book_without_a_search(tmp_path):
-    """A waystone is never searched. Its search caps at 10,000 matches —
+    """A plain waystone is never searched. Its search caps at 10,000 matches —
     a commodity, and the exchange carries that commodity by tier: Waystone
     (Tier 15) held 6,957 online units — so the search only ever spent a
     call to learn what the book already said. What separates one stone from
@@ -1071,7 +1069,7 @@ def test_a_waystone_is_priced_off_its_tiers_bulk_book_without_a_search(tmp_path)
     assert priced.source == "exchange"
     assert priced.tag == "waystone"
     assert priced.price_ex == 24.0
-    assert priced.loot == loot_score(item) == (34, "reroll")
+    assert priced.loot == loot_score(item) == (31, "reroll")
     assert priced.map_stats == (), "nothing was searched"
     assert priced.category == "map.waystone"
 
@@ -1181,7 +1179,7 @@ def test_a_waystone_without_a_book_is_unpriced_but_still_scored(tmp_path):
     # No exchange to hand (--no-trade): still no search, still the score.
     assert priced.source == "unpriced"
     assert priced.tag == "unpriced:no-book"
-    assert priced.loot == (34, "reroll")
+    assert priced.loot == (31, "reroll")
     assert priced.map_stats == ()
 
 
@@ -1813,7 +1811,7 @@ def test_a_waystone_worth_juicing_is_searched_on_its_totals(tmp_path):
                     for _ in hashes]
 
     item = load("RareMapFakeAllProps")
-    assert loot_score(item) == (83, "juice it")
+    assert loot_score(item) == (86, "juice it")
     trade = OneRung()
     priced = _price_item(
         item, {}, {"exalted": 1.0}, MODS, BASES, UNIQUES, NOTABLES, trade,
@@ -1823,12 +1821,12 @@ def test_a_waystone_worth_juicing_is_searched_on_its_totals(tmp_path):
     assert priced.source == "trade"
     assert trade.queries[0]["query"]["filters"]["map_filters"]["filters"]["map_rare_monsters"] == {"min": 32}
     assert "monster rarity 32%+" in priced.map_stats
-    assert priced.loot == (83, "juice it")
+    assert priced.loot == (86, "juice it")
 
 
-def test_a_stone_that_looks_good_but_is_not_is_searched_to_sell(tmp_path):
-    """Item rarity 84 scores 40 and sells for 260 ex; the loot score says
-    run it, the market says sell it, and the report says which."""
+def test_a_stone_worth_running_is_searched_for_its_sale_price(tmp_path):
+    """Asked for on every loot total it has, at its own numbers, and the
+    report says whether that price beats running it."""
     import types
 
     from sox.cache import Cache
@@ -1849,7 +1847,7 @@ def test_a_stone_that_looks_good_but_is_not_is_searched_to_sell(tmp_path):
                     for _ in hashes]
 
     item = load("SellableMap")
-    assert loot_score(item) == (67, "run it")
+    assert loot_score(item) == (83, "juice it")
     trade = OneRung()
     priced = _price_item(
         item, {}, {"exalted": 1.0}, MODS, BASES, UNIQUES, NOTABLES, trade,
@@ -1858,48 +1856,49 @@ def test_a_stone_that_looks_good_but_is_not_is_searched_to_sell(tmp_path):
     )
     assert priced.source == "trade"
     assert priced.price_ex == 260.0
-    assert priced.sale == ("item rarity 84% clears 80",)
-    # Floored on the total that sells it, not on all five at once: the
-    # market prices the one total, and five floors at once match nothing.
+    assert priced.sale == ()
+    assert len(trade.queries) == 1
     assert trade.queries[0]["query"]["filters"]["map_filters"]["filters"] == {
-        "map_tier": {"min": 15}, "map_iir": {"min": 84}}
-    assert priced.map_stats == ("tier 15+", "item rarity 84%+")
+        "map_tier": {"min": 15}, "map_iir": {"min": 84}, "map_packsize": {"min": 5},
+        "map_rare_monsters": {"min": 15}, "map_magic_monsters": {"min": 10}}
 
 
-def test_a_stone_worth_running_is_not_searched(tmp_path):
-    """Monster rarity 70 clears its cliff, and the stone scores 110: the
-    owner runs it, and a search would only price what is not for sale."""
+def test_a_stone_better_than_all_listed_is_searched_again_on_what_sells_it(tmp_path):
+    """Nothing as good as monster rarity 70, pack size 20, item rarity 20 and
+    effectiveness 20 is listed, so the monster rarity alone answers, and the
+    searched row says that is all the price rests on."""
     import types
 
     from sox.cache import Cache
     from sox.cli import _price_item
-    from sox.ggg.exchange import Book, Offer
+    from sox.ggg.trade import Listing
     from sox.valuation.query import loot_score
 
-    class NoSearch:
+    class SecondAnswers:
+        def __init__(self):
+            self.asked = []
+
         def search(self, query):
-            raise AssertionError("a stone worth running is not for sale")
+            self.asked.append(set(query["query"]["filters"]["map_filters"]["filters"]))
+            hits = 0 if len(self.asked) == 1 else 12
+            return "q", [f"h{i}" for i in range(hits)], hits
 
-        fetch = search
-
-    class BulkBook:
-        def ids(self):
-            return {"Waystone (Tier 15)": "waystone-15"}
-
-        def book(self, item_id, have="exalted"):
-            return Book([Offer(ratio=1.0, stock=6170)], 37)
+        def fetch(self, query_id, hashes):
+            return [Listing(amount=570.0, currency="exalted", account="a") for _ in hashes]
 
     item = load("JuicyMap")
-    assert loot_score(item) == (110, "chase")
+    assert loot_score(item) == (107, "chase")
+    trade = SecondAnswers()
     priced = _price_item(
-        item, {}, {"exalted": 1.0}, MODS, BASES, UNIQUES, NOTABLES, NoSearch(),
+        item, {}, {"exalted": 1.0}, MODS, BASES, UNIQUES, NOTABLES, trade,
         Cache(tmp_path / "c.sqlite"),
         types.SimpleNamespace(status="any", max_searches=4, force=False),
-        exchange=BulkBook(),
     )
-    assert priced.source == "exchange"
-    assert priced.sale == ()
-    assert priced.loot == (110, "chase")
+    assert [len(asked) for asked in trade.asked] == [5, 2]
+    assert priced.source == "trade" and priced.price_ex == 570.0
+    assert priced.map_stats == ("tier 15+", "monster rarity 70%+")
+    assert priced.searches_used == 2
+    assert priced.loot == (107, "chase")
 
 
 def test_a_sixteen_with_nothing_as_good_listed_falls_to_its_tier_not_the_book(tmp_path):
@@ -1993,10 +1992,10 @@ def test_a_sixteens_floor_is_the_cheapest_listed_not_the_capped_samples(tmp_path
     assert priced.listings == 10, "the dearer sample fills up what four leave short"
 
 
-@pytest.mark.parametrize("allowed,price,matches", [(1, None, 0), (2, 73.0, 10000)])
+@pytest.mark.parametrize("allowed,price,matches", [(2, None, 0), (3, 73.0, 10000)])
 def test_a_lockout_while_looking_for_the_floor_keeps_what_was_found(
         tmp_path, allowed, price, matches):
-    """The stone's own search went through and the floor's did not: one row
+    """The stone's own searches went through and the floor's did not: one row
     without a floor, not an error in place of the whole answer."""
     import types
 
@@ -2083,8 +2082,8 @@ def test_a_stone_under_the_search_gate_is_not_searched(tmp_path):
 
 
 def test_a_searched_stone_with_no_comparable_falls_back_to_the_book_as_a_floor(tmp_path):
-    """Nothing at least as good on all five totals is listed: that is what
-    the search says, and it is worth knowing. But the stone is still at
+    """Nothing at least as good is listed, on all its totals or on the one that
+    sells it: that is what the search says, and it is worth knowing. But the stone is still at
     least a Waystone (Tier 15), and the book by tier is the floor. (A
     sixteen's book is bait; it falls to a tier-only search instead.)"""
     import types
@@ -2120,8 +2119,7 @@ def test_a_searched_stone_with_no_comparable_falls_back_to_the_book_as_a_floor(t
     assert priced.tag == "waystone-floor"
     assert priced.price_ex == 24.0
     assert priced.map_stats == ("tier 15+", "item rarity 84%+"), "what the search asked is still shown"
-    assert priced.loot == (67, "run it")
-    assert priced.sale == ("item rarity 84% clears 80",)
+    assert priced.loot == (83, "juice it")
 
 
 def test_with_the_search_down_gear_is_priced_without_it(tmp_path):
@@ -2186,7 +2184,7 @@ def test_with_the_search_down_a_stone_keeps_its_loot_and_its_book(tmp_path):
         exchange=BulkBook(),
     )
     assert priced.source == "exchange" and priced.price_ex == 24.0
-    assert priced.loot == (67, "run it")
+    assert priced.loot == (83, "juice it")
     assert priced.search_down == 1700.0
 
 

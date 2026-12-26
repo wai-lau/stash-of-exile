@@ -95,7 +95,7 @@ their book-or-search choice is deliberate per stone.
 | Currency, uncut gems | exchange, then index | Fungible; one price describes every copy — and the exchange book is far deeper than the handful of listings the index counts. Stage 03. |
 | Cut gem (skill, support, meta) | index if it names the gem, else search by name | One good at one level. Searched as its name under its gem category (`gem.activegem` / `gem.supportgem` / `gem.metagem`), floored at gem level and quality; none of its effect lines is a stat filter, and its requirements are not capped — they follow the level. A Lineage support the index had never seen came back unpriced for want of a category. |
 | Endgame (ultimatums, tablets, logbooks…) | exchange if listed by name, else search | No index covers them at all. A plain unit the exchange names — a Breachstone — prices off its book; a rolled one is searched on its mods. |
-| Waystones | exchange; search to sell, or a sixteen | Its tier's bulk book, a loot score, and a search when one total sells it. See stage 05. |
+| Waystones | exchange; search to sell, or a sixteen | A loot score, its tier's bulk book, and a search when it is worth running or a total sells. Stage 05. |
 | Jewel allocating a notable | always search | Value is *which* notables; the index reports ~1 ex for all 25,000 Megalomaniacs. |
 | Unique | index unless escalated | See below. |
 | Rare gear | always search | Its mods are also priced one by one (stage 04), which needs no search. |
@@ -413,23 +413,28 @@ fixed loot line, and the tooltip sums them into item rarity, pack size,
 monster rarity, monster effectiveness and drop chance. Four of the five make
 the loot score:
 
-`1.0 × monster rarity + 1.0 × pack size + 0.5 × effectiveness + 0.5 × item rarity`
+`0.9 × monster rarity + 0.9 × pack size + 0.6 × effectiveness + 0.7 × item rarity`
 
-Effectiveness is exact, from the game's glossary (1% more quantity per 2%).
-Pack size multiplies every pack, so a point of it is a point of drops. The
-other two weights are judgement. Under 50 reads reroll, then 50 run it, 70
-juice it and 90 chase, in grey, blue, yellow and orange. A `danger` line
-names the modifiers that kill the player, one per row in red: lower maximum
-resistances, penetration, extra chaos, less recovery, no damage, Marked for
-Death. The merely risky ones are counted in a dim row, since most of every
-stone is risky.
+The weights are the loot each total is expected to add, worked out from the
+1.0 game data. Under 50 reads reroll, then 50 run it, 70 juice it and 90
+chase, in grey, blue, yellow and orange. A `danger` line names the modifiers
+that kill the player, one per row in red: lower maximum resistances,
+penetration, extra chaos, less recovery, no damage, Marked for Death. The
+merely risky ones are counted in a dim row, since most of every stone is
+risky.
 
-The search is for selling. A stone from 70 is run by its owner, so it is not
-searched. Under that, a stone with one total at its market cliff (monster
-rarity 60, pack size 35, item rarity 80, effectiveness 50, drop chance 120)
-looks good and is not. It is searched on its tier and on the totals at their
-cliff, and the loot row says which total sells it. When nothing that good is
-listed, the book of its tier is reported as the floor.
+The search is for selling. A stone from 70 is searched for its sale price,
+which stands beside the score with `run it` up to a quarter of a divine and
+`sell it` above. A dear stone drops hardly more than one for a chaos orb, so
+it is worth more sold. Under 70, a stone with one total at its market cliff
+(monster rarity 60, pack size 35, item rarity 60, effectiveness 45, drop
+chance 120) looks good and is not. It is searched too, and the loot row says
+which total sells it.
+
+Both are searched on their tier and every loot total they have. When nothing
+as good is listed, fewer are asked for: the totals at their cliff, or the two
+that score most. When that finds nothing either, the book of its tier is
+reported as the floor.
 
 A sixteen is searched whatever it scores and never priced off its book, which
 has been bait: 63 stones from one idle account at 1 ex, under real asks from
