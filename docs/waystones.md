@@ -101,9 +101,9 @@ Every Tier 16 read "from 73 ex" that way while 7,700 of them asked 40 or
 less. A price ceiling brings the count under the cap and the real low back.
 
 **A fifteen is a commodity.** Thousands ask 1 ex one at a time. The bulk book
-holds 2,900 more, and SoX reads that at 10 ex, since buying many at once costs
-more. A stone is worth no more than that until one of its totals nears the top
-of its range.
+holds 2,900 more, and SoX reads that at 10 ex, because its cheaper offers are a
+few stones each. A stone is worth no more than that until one of its totals
+nears the top of its range.
 
 **Price is a cliff on one total, not a sum of five.** Monster rarity 60 is a
 chaos orb and 70 is more than a divine. Item rarity 50 is 2 ex and 80 is most
