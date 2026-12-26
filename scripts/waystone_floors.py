@@ -21,10 +21,10 @@ OUT = Path(sys.argv[1])
 cfg = load_config()
 cache = Cache(cfg.cache_path)
 scout = ScoutClient(http_client(), cache, cfg.user_agent)
-league = scout.current_league(cfg.hardcore)
+league = scout.league(cfg.league, hardcore=cfg.hardcore)
 rates = scout.currency_rates(scout.prices(league.short))
 session = _ggg_session(cfg, lambda s, r: print(f"  … waiting {s:.0f}s ({r})", flush=True))
-trade = TradeClient(session, cache, cfg.league or league.value)
+trade = TradeClient(session, cache, league.value)
 print("league", league.value, "divine", rates.get("divine"), flush=True)
 
 def query(tier, corrupted=False, rarity="rare", **mins):
