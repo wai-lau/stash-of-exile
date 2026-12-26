@@ -61,11 +61,11 @@ parser reads mods by kind (prefix, suffix, implicit, fractured,
 desecrated, rune, enchant, corruption enhancement), the property block,
 requirements, and flags like `Corrupted` and `Twice Corrupted`. A line
 is a mod when it carries a number, the game's own kind marker
-(`(implicit)`, `(rune)`), or a value-less wording GGG's table lists;
-flavour text carries none, and is dropped — as is an applied
-microtransaction ("Has Skysliver Skin. You can reclaim this by
-shift-clicking this item."), which the verb rule would otherwise take
-for a stat.
+(`(implicit)`, `(rune)`), a stat verb ("cannot", "has", "grants",
+"cursed"), or a value-less wording GGG's table lists; flavour text
+carries none, and is dropped. So is an applied microtransaction ("Has
+Skysliver Skin. You can reclaim this by shift-clicking this item."),
+which the verb rule would otherwise take for a stat.
 
 With *Advanced Item Descriptions* on, each mod carries its roll and range
 inline — `+24(20-30) to Dexterity`. That range drives roll quality, the
@@ -99,7 +99,7 @@ their book-or-search choice is deliberate per stone.
 | Jewel allocating a notable | always search | Value is *which* notables; the index reports ~1 ex for all 25,000 Megalomaniacs. |
 | Unique | index unless escalated | See below. |
 | Rare gear | always search | Its mods are also priced one by one (stage 04), which needs no search. |
-| Magic, normal gear | always search | No index covers gear. `--no-trade` calls one scoring under 4 junk instead. |
+| Magic, normal gear | always search | No index covers gear. With no search (`--no-trade`, a lockout), one scoring under 4 is called junk. |
 
 A unique escalates from index to search when *any* holds:
 
@@ -169,11 +169,17 @@ real depth begins. Read against the bid at 301, the midpoint prints
 | The statistic | `stock-weighted 10th percentile` | The ratio at which cumulative *stock* first reaches a tenth of the book. Counting listings would let a hundred one-unit dumps outvote a seller holding ten thousand. The 1-exalted divine offers are 0.3% of that book, so a tenth clears them and lands where the market is. |
 | The price | `(ask + bid) / 2` | Neither side alone is a price: divine asked 420 and bid 301 while every other source said 358 — the midpoint said 360.5. The bid book is the same market read the other way round (sellers of exalted who want this item), so its units-per-exalted ratio inverts. |
 | No bid side | `ask alone` | Most cheap currency has no buyers at all — 1,303 sellers of that omen and not one bid — and there the ask is the only evidence there is. |
-| A crossed book | `decline, use the index` | If the bid comes back *above* the ask, one of the two sides is bait and the book does not say which. On Preserved Cranium every one of the 100 offers on the cheapest page read "1 Exalted for 1 Cranium", so the ask returned 1 against a real 500 ex bid and the midpoint printed 250 for an item the index prices at 3,449. Buy at the ask and sell at the bid forever — no market survives that, so the exchange declines rather than guessing. |
+| A crossed book | `read again in divine, then the index` | The bid is above the ask: one side is bait, and the book does not say which. |
 | A thin book | `read again in divine, then the index` | Under 20 units a book cannot support a price. |
 | Sub-exalted prices | `bundles divide out` | One exalted for 40 Scrolls of Wisdom is 0.025 each. A bundle is how a price below one exalted is expressed at all. |
 | The rate table | `divine, chaos repriced` | Prices and the rate that renders them must come from one book. Reading a Divine Orb off the exchange while converting it with the index's rate printed it as `1.12 div` — the same orb measured twice. |
 | Coverage | `~780 ids, 14 groups` | Currency, runes, essences, omens, fragments, gems — and waystones, which the index does not price at all. Gear, jewels and uniques have no book, and that is the signal to fall back to the index. |
+
+No market survives a crossed book: anyone could buy at the ask and sell at
+the bid forever. On Preserved Cranium every one of the 100 offers on the
+cheapest page read "1 Exalted for 1 Cranium", so the ask returned 1 against
+a real 500 ex bid, and the midpoint printed 250 for an item the index
+prices at 3,449.
 
 A thin exalted book sends the item to its divine one because dear items do
 not trade in exalted: Khatal's Rejuvenation held 9 units at 10 ex while the
@@ -196,47 +202,58 @@ and gated each call by whichever endpoint answered last — half the
 searches GGG allows, spent pacing the wrong thing. The session keeps a
 governor per endpoint, keyed by the trade2 path segment.
 
-The governor also **takes GGG's count over its own**. The limit is per
-IP, and the `x-rate-limit-ip-state` header (`hits:period:restricted`
-per clause) counts what a local history cannot see: the trade site open
-in a browser, an overlay, a second sox, and the run before this one —
-restart `sox watch` and the last five minutes of searches are still on
-the clock, against a `30:300` clause whose penalty is 1,800 seconds.
-Each response reconciles the history to the server's count — padding
-hits it missed just outside the next shorter window, where the server
-says they are not — and a restriction in progress is waited out rather
-than earned twice. The watch status line prints what the tightest
-clause has left. A lockout longer than a minute — the `30:300` clause
-hands out 1,800 seconds — is never slept: the call is refused, nothing
-queues behind it, and every copy is priced with what is left (the
-index, the bulk book, a waystone's loot score) while the status line
-counts the lockout down. The exchange locks out the same way: a refused
-book leaves the index price standing, and the report prints
+The governor also **takes GGG's count over its own**. The limit is per IP,
+and the `x-rate-limit-ip-state` header (`hits:period:restricted` per
+clause) counts what a local history cannot see: the trade site open in a
+browser, an overlay, a second sox, and the run before this one — restart
+`sox watch` and the last five minutes of searches are still on the clock,
+against a `30:300` clause whose penalty is 1,800 seconds. Of every clause
+of five or more, sox leaves the last call unspent, so `5:10` is four
+searches in ten seconds. Each response reconciles the history to the
+server's count — padding hits it missed just outside the next shorter
+window, where the server says they are not — and a restriction in progress
+is waited out rather than earned twice. The watch status line prints what
+the tightest clause has left. A lockout longer than a minute — the
+`30:300` clause hands out 1,800 seconds — is never slept: the call is
+refused, nothing queues behind it, and every copy is priced with what is
+left (the index, the bulk book, a waystone's loot score) while the status
+line counts the lockout down. The exchange locks out the same way: a
+refused book leaves the index price standing, and the report prints
 `exchange down, 1 min left — priced without it`.
 Static ids are cached for a week, books for six hours.
 
-Books are league-scoped, and so is the index: sox reads the **softcore**
-league by default and `--hardcore` reaches the other one. Two entries
-report `IsCurrent` at once — a league and its hardcore twin — and the
-index marks hardcore three ways only inconsistently, so all three are
-checked rather than taking whichever is listed first. With `--no-trade`
-there is no exchange either, and everything falls back to the index.
+Books are league-scoped, and so is the index. `league` in the config
+names the league to price in. Without it sox takes the first current
+**softcore** league the index lists, and `--hardcore` its hardcore twin.
+The index marks hardcore three ways, none of them consistently, so all
+three are checked. Two softcore leagues can be current at once, and then
+only the config can say which is yours: `sox leagues` names them. With
+`--no-trade` there is no exchange either: everything falls back to the
+index, and a rare on a measured slot to its mods.
 
 | Output row | Printed when |
 |---|---|
-| `exchange 32.5 ex (1,303 offers, 18,520 in stock)` | Always. Depth is the evidence here, not a listing count. |
+| `exchange 32.5 ex (1,303 offers, 18,520 in stock)` | Always; the bracket only on a book's price. Depth is the evidence, not a listing count. |
 | `bid 301 · ask 420` | Both sides exist. The spread is the honest width of the answer. |
 | `ask only — nobody is bidding for these` | The book has offers but no bids. |
 | `the game's own exchange — 84,602 ex of it traded in the last snapshot` | The price rests on completed in-game trades, not listings — the one measurement bait cannot touch. |
-| `the item search capped at 10,000 and reads a sample — this is the bulk book instead` | Past 10,000 matches the trade engine sorts only a kept sample — measured live, tier 15+ floored at 3 ex while its own subsets floored at 1 ex and at 1 transmute — so a capped search has described a commodity and its bulk book answers instead. A capped search with no book keeps the trade answer, branded `every search past the cap reads a sample`. |
+| `the item search capped at 10,000 and reads a sample — this is the bulk book instead` | The search matched 10,000 or more. |
+
+Past 10,000 matches the trade engine sorts only a kept sample. Measured
+live, tier 15 and up floored at 3 ex while its own subsets floored at 1 ex
+and at 1 transmute. A capped search has therefore described a commodity,
+and its bulk book answers instead. With no book, or on a Tier 16 waystone,
+the search's answer is kept, marked `every search past the cap reads a
+sample`.
 
 ### 04 — Price the mods
 
 A rare is worth what its mods are worth on its slot. The same roll pays
 differently on a helmet and on a ring, so every slot has its own table,
 `src/sox/data/mod_worth.json`: what having the mod multiplies the price
-by, and how much more a bigger roll adds. Defences, DPS, item level and
-a fractured, crafted, desecrated or tier 1 mod have figures of their own.
+by, and how much more a bigger roll adds. Defences, DPS, item level, a
+corruption and a fractured, crafted, desecrated or tier 1 mod have
+figures of their own.
 The product is the `mods` row, and it costs no search.
 
 The tables are fitted on about 15,800 rares listed in the first days of
@@ -261,7 +278,8 @@ Of two items on the same base at the same price, the mods also name the
 one that leaves first 64% of the time. The row prints the range half of
 such items fall in, names the mods that move the price most, and lists
 the mods it has no figure for as `not counted`. Nobody lists a rare claw,
-flail or axe, so those show the market row alone.
+flail or axe, and rare traps have not been measured, so those show the
+market row alone.
 
 The running total in `sox watch` counts a rare at this price, found in
 the market or not, and everything else at its price row.
@@ -286,17 +304,18 @@ odds are a little worse.
 #### The score, for what has no table
 
 Magic and normal items, and rares on a slot with no table, keep a
-hand-set score. It no longer decides whether to search; it only words the
-answer when there is no search (`--no-trade`): below the threshold the
-item is called junk.
+hand-set score. It does not decide whether to search. It words the
+answer when there is no search (`--no-trade`, or a lockout): an item
+under the threshold is called junk. The threshold is 4, and 6 for a rare
+under item level 80.
 
 | Contribution | Range | Rule |
 |---|---|---|
 | Mods | `3 / 2 / 1 each` | 3 build-defining, 2 strong, 1 supporting; weight-1 mods total at most 2. |
 | Coherence | `0 … 3` | One point from the fourth mod for one buyer, one more per mod after it. |
-| Open affixes | `0 … 1` | Magic only, never on a corrupted or mirrored item. |
+| Open affixes | `0 … 1` | Magic only, beside a build-defining mod or a mod score of 4, and never on a corrupted or mirrored item. |
 | Base, rare | `0 or 1` | A single point when the base's own score reaches 4. |
-| Base, magic and normal | `added whole` | ilvl 82+ is 3, 81 is 2, 80 is 1; a named base or rune prefix adds 2. |
+| Base, magic and normal | `added whole` | ilvl 82+ is 3, 81 is 2, 80 is 1. A named base adds 1 or 2, a rune prefix 2 more, and a base to avoid takes 3 off. |
 
 Two rules went when they were measured on 10,467 listed rares. Open slots
 used to add points; a rare with one open slot asks 0.81 of what its mods
@@ -326,7 +345,7 @@ resistance, life) are not electable at all.
 
 | Archetype | Votes | |
 |---|---|---|
-| energy-shield | 3 | dominant |
+| es (energy shield) | 3 | dominant |
 | spell | 1 | not a cluster |
 | resistance | 1 | not a cluster |
 
@@ -342,14 +361,19 @@ reporting no cluster.
 Coherence decides *which* stats to search on. This is the judgement the
 mature overlays leave to the player.
 
+The search reads instant-buyout listings (`securable`), the only prices a
+seller has committed to; `status` in the config widens that. The exchange
+books above are the opposite case, with nothing at `securable`.
+
 | Filter | Bound | Rule |
 |---|---|---|
 | Category, rarity | `exact` | Every rarity searches itself — a rare and a normal of the same base are different goods. |
+| Name, base | `exact` | A unique by its name and base, a normal or magic item by its base, a gem by its name. No rung drops them. A rare pins neither. |
 | Item level | `min` | **Only on a normal or magic base**, where the level is the good itself — and as a floor, since a higher level rolls everything a lower one can. Pinned exactly, a Bloodstone Amulet with Spirit and +1 minion skills found nothing at four rungs while every ilvl-40 copy was at least as good. A rare is bought on its mods and a unique on its roll, so neither carries the filter at all. |
-| Quality | `min` | Gems at any value — the quality is part of what is being bought. Everything else **only above 20%**: a whetstone takes any listing to 20, so under the baseline the cheaper copy is still a comparable, while past it the quality cannot be bought — and the equipment filters file every defence normalised to 20%, so without this floor the extra quality (what an "Exceptional" prefix marks) is priced at exactly nothing. |
+| Quality | `min` | On a gem at any value. On everything else **only above 20%**, which is what a whetstone can reach. |
 | Gem level | `min` | A gem is one good at one level, and the level is what separates the copies — a higher-level copy is at least as good. The gem is searched by its name line: the base allowlist carries no gem, and without the name the query is every support gem in the game. |
 | Requirements (str, dex, int) | `max` | A requirement is a cost. An item demanding less is easier to equip and *is* a comparable. **Never the level**: it follows the mods rather than the base — a Bloodstone Amulet with Spirit and +1 minion skills searched at "level ≤ 36" found nothing at four rungs — and a level the buyer is past is not a cost anyone pays. |
-| Defences (ar, ev, es, ward, block, spirit) | `min` | The displayed total, runes removed. On a rare, rebuilt at the mods' floor rolls; on a unique, kept at the actual roll — the roll is all that separates copies. |
+| Defences (ar, ev, es, ward, block, spirit) | `min` | The displayed total, runes removed, at the mods' floor rolls. A unique keeps its actual rolls. |
 | DPS | `min` | Total only, **runes removed**, the same as the defences. Not pdps/edps: splitting it pins the damage source. |
 | Granted skill | `min` | At its own level. Exempt from the widening ladder. |
 | Pseudo totals | `min` | Summed at each contributor's *floor*, from the item's own lines — the ones that open with the roll. A line that opens with its subject is that subject's: "Minions have +25% to all Elemental Resistances" was summed three times into a Ruby Ring's total and the ring priced as an 89-resistance minion ring at 40 divine. A buyer filters total resistance, not its sources. A stat GGG totals is **always** searched as that total and never as its mods: two filters ANDed are stricter than the sum they make, so searching them apart narrows what the total exists to widen. A total that serves no buyer of this item is still searched, behind the archetype: defence totals (resistances, life) are generic value every buyer pays for and outlive the mods serving some other buyer, while an off-archetype attribute total — the Intelligence that once moved a 3ex quarterstaff to a 50ex median — sits at the very back and is dropped first. |
@@ -360,6 +384,15 @@ mature overlays leave to the player.
 | Corrupted, sanctified | `= No` | Only when ours is neither. Once touched, the whole market is comparable again. |
 | Rune sockets | `min` | A floor like the defences: a listing with fewer sockets is a worse item wearing our numbers, whatever else it shows. Counted from the "Sockets: S S" line — a meta gem's G sockets are not rune sockets. |
 | Attacks/sec, crit | — | Traded off against damage rather than added to it. |
+
+Quality under 20% is no difference, since a whetstone takes any listing
+there. Past it, quality cannot be bought. The filters file armour, evasion,
+energy shield and physical damage as if at 20%, so our floors are restated
+the same way, and without a quality floor the extra (what an "Exceptional"
+prefix marks) would be priced at nothing. Ward, block and spirit are
+compared as shown.
+
+A unique keeps its rolls because they are all that separates two copies.
 
 A shield is searched as the type its base name gives: tower shield, crest
 shield or targe. The site's "Any Shield" also returns foci and bucklers.
@@ -487,12 +520,11 @@ ask, here a ring priced with `--no-trade`:
 <pre>Corruption Hold  [Amethyst Ring]
   type       rare · Rings → accessory.ring   ilvl 80
   coherence  4 mods cluster on minion
-  mods       about <b>2.3 div</b> by the mods alone  ·  half of such items ask 150 ex to 12 div
-             <ins>x1.7  Minions have 37% increased Critical Hit Chance</ins>
-             <ins>x1.6  Minions deal 22% increased Damage</ins>
-             <ins>x1.4  Adds 9 to 18 Physical Damage to Attacks</ins>
-             not counted: Minions have 10% increased Attack and Cast Speed, …
-  list at    180 ex to sell in 3 days  ·  2.6 div in a week  ·  9.3 div in two weeks   (even odds)
+  mods       about <b>4.3 div</b> by the mods alone  ·  half of such items ask 310 ex to 21 div
+             <ins>x2.1  Minions have 37% increased Critical Hit Chance</ins>
+             <ins>x1.7  Minions deal 22% increased Damage</ins>
+             <ins>x1.6  Minions have 10% increased Attack and Cast Speed</ins>
+  list at    160 ex to sell in 3 days  ·  2.9 div in a week  ·  14 div in two weeks   (even odds)
   price      not searched — go by the mods above</pre>
 
 The title is painted in the game's own rarity colour — yellow rare,
@@ -500,27 +532,28 @@ blue magic, orange unique, white normal — and the `type` row says the
 word, since colour does not grep.
 
 The blue lines under `searched` (underlined here) are the query itself.
-The first names the market the search is scoped to — the rarity, and
-the name and base when they pin, so a unique searched by name says so:
-`Oaksworn · unique · Sigil Crest Shield`. Then the equipment filters,
-each with the mods it was built from — `energy shield ≥ 125 from +34 to
-maximum Energy Shield, 42% increased Energy Shield` — since those mods
-are searched through the displayed total and would otherwise appear in
-neither list. Then each stat filter the
-priced rung sent, with the floor it asked at: the pseudo sums
-(`total dexterity ≥ 20` is a +24 roll at the floor of its range) and
-the skill at its own level. On an item with a dominant archetype the
-row reads `searched as minion` first — the buyer the whole widening
-ladder is ordered around, named from the item's own mods so it holds
-at every rung; this chest serves no single buyer, so the query stands
-alone. `unsearched`, bright red in the terminal, is the rest of the
-item — the mods the price does NOT account for: `(widened away)` means rung 0 asked for it and the
-rung that priced had dropped it, `(unsearchable)` means no filter
-exists for it at all — a value-less mod with no flag id, or a wording
-GGG's own table lacks; a mod the allowlist merely never weighted is
-still searched. The market prices are lit amber (bold here), and
-the market row is last because the rows above it explain how the
-number was reached.
+The first names the market the search is scoped to — the rarity, and the
+name and base when they pin, so a unique searched by name says so:
+`Oaksworn · unique · Sigil Crest Shield`. Then a granted skill at its own
+level, and the equipment filters, each with the mods it was built from —
+`energy shield ≥ 125 from +34 to maximum Energy Shield, 42% increased
+Energy Shield` — since those mods are searched through the displayed total
+and would otherwise appear in neither list. Then each stat filter the
+priced rung sent, with the floor it asked at: the pseudo sums among them
+(`total dexterity ≥ 20` is a +24 roll at the floor of its range). On an
+item with a dominant archetype the row reads `searched as minion` first —
+the buyer the whole widening ladder is ordered around, named from the
+item's own mods so it holds at every rung; this chest serves no single
+buyer, so the query stands alone. `unsearched`, bright red in the
+terminal, is the rest of the item — the mods the price does NOT account
+for: `(widened away)` means rung 0 asked for it and the rung that priced
+had dropped it, `(unsearchable)` means no filter exists for it at all — a
+value-less mod with no flag id, or a wording GGG's own table lacks; a mod
+the allowlist merely never weighted is still searched. `(re-instillable)`
+marks an uncorrupted amulet's instill, which the buyer can redo. A
+waystone or a gem has no such rows: it is searched by its totals, or by
+its name. The market prices are lit amber (bold here), and the market row
+is last because the rows above it explain how the number was reached.
 
 ## Caveats
 
@@ -537,7 +570,7 @@ checked against a handful of live books. A tenth clears the trap offers
 on a book 18,520 units deep; on one barely past the
 twenty units a book needs, it can still land on a single seller.
 
-### Uniques and gear still price off the index, unchecked
+### Uniques still price off the index, unchecked
 
 **sharp edge.** The exchange carries only what trades in bulk. A unique
 that does not escalate takes its index price with nothing to contradict
@@ -567,10 +600,10 @@ against bare copies.
 
 ### Advanced Item Descriptions must be on
 
-**sharp edge.** Without inline ranges there is no roll quality, no
-implicit floor, and no way to tell an implicit from an explicit — the
-`{ Implicit Modifier }` header is what classifies it. Pricing degrades
-toward a stricter search rather than a wrong one, but it degrades.
+**sharp edge.** Without inline ranges there is no roll quality and no
+implicit floor, and nothing says which mod is a prefix, a suffix or
+tier 1. Pricing degrades toward a stricter search rather than a wrong
+one, but it degrades.
 
 ### The number is a ceiling, not a sale
 
@@ -602,8 +635,8 @@ prices.
 ### Prices are cached
 
 **stale data.** A search result is replayed for 12 hours and the index
-for 6, keyed on the exact query. A cached row is labelled, but it can be
-a day behind a moving market. Rate limits are the reason: `5:10:60`
+for 6, keyed on the exact query. A cached search says so in its row, but
+it can be half a day behind a moving market. Rate limits are the reason: `5:10:60`
 searches per window, and the longer clauses bite harder — `30:300` is six
 searches a minute sustained, one item at six rungs. The exchange fills
 run the other way: a session starts on whatever snapshot the cache last
@@ -614,7 +647,8 @@ itself can fall behind — its hourly snapshots stopped for a day on
 
 ---
 
-Generated from the implementation in `src/sox/valuation/` —
-`candidates.py` routes, `query.py` builds, `trade_pricer.py` widens and
-averages. Where this page and the code disagree, the code is right and
+Generated from the implementation: `src/sox/cli.py` routes, and in
+`src/sox/valuation/` `candidates.py` says which uniques escalate,
+`worth.py` prices the mods, `query.py` builds, and `trade_pricer.py`
+widens and averages. Where this page and the code disagree, the code is right and
 this page is stale.

@@ -45,18 +45,17 @@ copy an item in game (Ctrl+C) and it is priced here · Ctrl-D to stop
              Adds 9 to 18 Physical Damage to Attacks  (widened away)
              +23% to Chaos Resistance                 (widened away)
   coherence  4 mods cluster on minion
-  mods       about <b>2.3 div</b> by the mods alone  ·  half of such items ask 150 ex to 12 div
-             <ins>x1.7  Minions have 37% increased Critical Hit Chance</ins>
-             <ins>x1.6  Minions deal 22% increased Damage</ins>
-             <ins>x1.4  Adds 9 to 18 Physical Damage to Attacks</ins>
-             not counted: Minions have 10% increased Attack and Cast Speed, …
-  list at    180 ex to sell in 3 days  ·  2.6 div in a week  ·  9.3 div in two weeks
+  mods       about <b>4.3 div</b> by the mods alone  ·  half of such items ask 300 ex to 21 div
+             <ins>x2.1  Minions have 37% increased Critical Hit Chance</ins>
+             <ins>x1.7  Minions deal 22% increased Damage</ins>
+             <ins>x1.6  Minions have 10% increased Attack and Cast Speed</ins>
+  list at    160 ex to sell in 3 days  ·  2.9 div in a week  ·  14 div in two weeks   (even odds)
   market     low <b>5 div</b>  ·  25th <b>10 div</b>  ·  median <b>14 div</b>
              cheapest 10 of 145 listings, relaxed:1
              found only after widening, so these comparables are weaker than your item
   tighter    all 6 stats   0 listings
 ────────────────────────────────────────────────────────────────
-<ins>total 799 ex (2.3 div)</ins>  ·  1 priced  ·  2 searches  ·  3/5 left (10s window)
+<ins>total 1,480 ex (4.3 div)</ins>  ·  1 priced  ·  2 searches  ·  3/5 left (10s window)
 ────────────────────────────────────────────────────────────────</pre>
 
 `mods` is a price from a rare's mods alone, which takes no search. `list at` is

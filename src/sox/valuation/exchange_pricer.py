@@ -134,8 +134,8 @@ def _read_book(exchange, item_id: str, unit: str, unit_ex: float) -> BulkPrice |
     #
     # Buy at the ask, sell at the bid, forever: no market survives that, so
     # one of the two sides is bait. The book does not say which, and guessing
-    # is how the 250 got printed — so the exchange declines and the index,
-    # which is a wholly separate measurement, answers instead.
+    # is how the 250 got printed — so this book declines, and the divine book
+    # or the index answers instead.
     if bid is not None and bid > ask:
         return None
 
