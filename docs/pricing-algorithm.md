@@ -263,19 +263,19 @@ The tables are fitted on about 15,900 rares listed in the first days of
 keeps. Each check leaves out every item of the sellers it is judged on.
 
 Two limits hold at the ends. A rare with nothing to it still asks
-something, so under about 40 ex the mods move the price by an eighth of
+something, so under about 40 ex the mods move the price by a seventh of
 what they say. And no estimate passes the dearest asks of its slot, the
 top one in two hundred: a near-perfect crossbow once multiplied out to 24
 million exalted, on a slot whose dearest listing asked 330,000.
 
-| 323 rares, minutes after listing | Mods, one by one | Search, median | Search, low |
+| 353 rares, minutes after listing | Mods, one by one | Search, median | Search, low |
 |---|---|---|---|
-| Typical miss | 3.5x | 5.0x | 9.7x |
-| Order against the asks (1 is perfect) | 0.67 | 0.50 | 0.52 |
+| Typical miss | 3.5x | 5.0x | 8.0x |
+| Order against the asks (1 is perfect) | 0.68 | 0.50 | 0.52 |
 | Typical miss, asking under 20 ex | 6x | 5x | |
 | Typical miss, asking 20 to 75 ex | 2x | 5x to 6x | |
 | Typical miss, asking 75 ex to 10 divines | 2x to 4x | 4x to 5x | |
-| Typical miss, asking over 10 divines | 8x to 11x | 8x to 10x | |
+| Typical miss, asking over 10 divines | 7x to 11x | 5x to 14x | |
 
 The first row counts each price band as often as it is really listed. The
 mods are the better guess up to ten divines and put items in a better
@@ -305,9 +305,9 @@ that gives even odds of being gone in 3 days, a week or two weeks.
 
 | Gone within (even odds) | Ask, against the mods' worth | 90% range |
 |---|---|---|
-| 3 days | 0.17x | 0.08x to 0.30x |
-| 7 days | 1.0x | 0.63x to 1.3x |
-| 14 days | 4.1x | 2.9x to 5.2x |
+| 3 days | 0.18x | 0.09x to 0.31x |
+| 7 days | 1.0x | 0.64x to 1.3x |
+| 14 days | 4.1x | 3.0x to 5.1x |
 
 A listing its seller took down looks the same as a sold one, so the real
 odds are a little worse.
@@ -558,11 +558,11 @@ call.
              Adds 9 to 18 Physical Damage to Attacks  (widened away)
              +23% to Chaos Resistance                 (widened away)
   coherence  4 mods cluster on minion
-  mods       about <b>5.5 div</b> by the mods alone  ·  half of such items ask 1.7 div to 18 div
-             <ins>x3.7  Minions have 37% increased Critical Hit Chance</ins>
+  mods       about <b>5.6 div</b> by the mods alone  ·  half of such items ask 1.7 div to 19 div
+             <ins>x3.8  Minions have 37% increased Critical Hit Chance</ins>
              <ins>x2.5  Minions deal 22% increased Damage</ins>
-             <ins>x2.3  Minions have 10% increased Attack and Cast Speed</ins>
-  list at    330 ex to sell in 3 days  ·  5.4 div in a week  ·  23 div in two weeks   (even odds)
+             <ins>x2.4  Minions have 10% increased Attack and Cast Speed</ins>
+  list at    360 ex to sell in 3 days  ·  5.6 div in a week  ·  23 div in two weeks   (even odds)
   market     low <b>4 div</b>  ·  25th <b>10 div</b>  ·  median <b>15 div</b>
              cheapest 10 of 179 listings, relaxed:1
              found only after widening, so these comparables

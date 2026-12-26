@@ -130,7 +130,7 @@ class PricedItem:
     @property
     def counted_ex(self) -> float | None:
         """What the session total counts: the mods' worth where there is one.
-        It misses the real ask by 3.5 times, the cheapest comparable by 10."""
+        It misses the real ask by 3.5 times, the cheapest comparable by 8."""
         return self.price_ex if self.worth is None else self.worth.price_ex
 
 
