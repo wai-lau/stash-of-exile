@@ -167,7 +167,21 @@ farms of 20 to 67 maps report 2 to 4.5 divines of profit a map.
 SoX draws the line at a quarter of a divine (`RUN_UNDER_DIV`). That is about
 what the best stone's extra loot is worth over a stone for a chaos orb.
 
-These are asking prices. A stone is sold when somebody pays.
+These are asking prices, but dear stones do leave at them. On 2026-12-26 the
+cheapest listings of each kind were looked up again three and a half hours
+later:
+
+| Stone | Asked | Gone at that price |
+|---|---|---|
+| effectiveness 60 | 570 to 584 ex | 19 of 20 |
+| monster rarity 70 | 496 to 584 ex | 4 of 20 |
+| monster rarity 80 | 716 to 728 ex | 7 of 20 |
+| monster rarity 100 | 10 to 12 divines | 3 of 14 |
+| item rarity 80 | 278 to 409 ex | 1 of 20 |
+| monster rarity 60, for comparison | 3 to 15 ex | 15 of 20 |
+
+Gone means sold or taken down, so these are upper bounds. Item rarity is the
+slow one: expect to wait for a buyer.
 
 ## What SoX does with this
 
