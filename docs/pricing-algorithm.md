@@ -29,7 +29,8 @@ flowchart TD
     index -- "cut gem it never saw" --> build
     kind -- gear --> build
     kind -- "rare, measured slot" --> worth[price each mod]
-    worth --> ask(["mods row · what to list at"])
+    worth --> mods([mods row])
+    mods -- "no listing found" --> ask([list at])
     kind -- "endgame · notable jewel" --> listed{"exchange lists it by name?"}
     listed -- yes --> fills
     listed -- no --> build
@@ -38,6 +39,7 @@ flowchart TD
     m -- yes --> fetch["fetch cheapest 10 (up to 30 deep)"]
     fetch --> drop["drop listings that clear our numbers only on runes"]
     drop --> stats["low · 25th · median"]
+    stats -- "the low, for a rare" --> ask
     stats --> s{"sample ≥ 8?"}
     s -- yes --> price([price])
     m -- no --> widen[widen one rung]
@@ -297,20 +299,45 @@ the market or not, and everything else at its price row.
 
 #### What to ask for the time you will wait
 
-Listings read twice show how fast they leave: 505 of 8,058 had gone a
-day or less later. Asking twice as much slows
-a sale by only a fifth, and a listing slows down by itself as it ages, so
-patience is worth a lot. The `list at` row turns that around: the ask
-that gives even odds of being gone in 3 days, a week or two weeks.
+Listings looked at again and again show how fast they leave. Asking twice
+as much slows a sale by a fifth to a third, and a listing slows down by
+itself as it ages, so patience is worth a lot. The `list at` row turns that
+around: the ask that gives even odds of being gone in 3 days, a week or two
+weeks.
 
-| Gone within (even odds) | Ask, against the mods' worth | 90% range |
-|---|---|---|
-| 3 days | 0.18x | 0.09x to 0.31x |
-| 7 days | 1.0x | 0.64x to 1.3x |
-| 14 days | 4.1x | 3.0x to 5.1x |
+It follows the low, the cheapest listing the search found, and only falls
+back on the mods' worth when there was no search or nothing was found. Of
+536 rares followed after sox had priced them, 104 left, and the low told
+which ones would go far better than the mods did. It also beat the 25th
+percentile, even where the low was one seller dumping. The mods' own column
+rests on 8,058 listings, 505 of which left. None of the 536 was followed for
+more than 36 hours, so the week and two-week figures extend the curve past
+what was watched.
 
-A listing its seller took down looks the same as a sold one, so the real
-odds are a little worse.
+| Gone within (even odds) | Ask, against the low | 90% range | Ask, against the mods | 90% range |
+|---|---|---|---|---|
+| 3 days | 2.0x | 1.4x to 2.8x | 0.59x | 0.35x to 0.91x |
+| 7 days | 4.2x | 2.8x to 6.8x | 2.0x | 1.5x to 2.6x |
+| 14 days | 7.8x | 4.4x to 15x | 5.4x | 4.2x to 6.7x |
+
+The ranges are wide, so the row gives round figures and says how far off the
+week's price may be. No ask goes past 8 times the low or 16 times the mods'
+worth: past that the listings followed say nothing more.
+
+- **Low and mods far apart.** On about one rare in five the mods are worth
+  over 64 times the low, nearly half the time after the search had widened
+  three times or more. Too few of those left to side with either price: 8 of
+  42 asking near the mods' worth, where the low expected 5 and the mods 14.
+  The row then names the mods' price for a week too, and says to try it
+  first. A price can come down later; a sale cannot be undone.
+- **Capped searches.** Past 10,000 matches the low comes from a sample. Of 26
+  such items 8 left where 3 were expected, so there the row reads a little
+  too cheap.
+- **Sold or taken down** looks the same from outside, so the real odds are a
+  little worse.
+
+Until 2026-12-27 the row went by the mods alone, and its curve held a
+listing's age still while the forecast let it run.
 
 #### The score, for what has no table
 
@@ -567,9 +594,10 @@ call.
              <ins>x3.8  Minions have 37% increased Critical Hit Chance</ins>
              <ins>x2.5  Minions deal 22% increased Damage</ins>
              <ins>x2.4  Minions have 10% increased Attack and Cast Speed</ins>
-  list at    360 ex to sell in 3 days  ·  5.6 div in a week  ·  23 div in two weeks   (even odds)
-  market     low <b>4 div</b>  ·  25th <b>10 div</b>  ·  median <b>15 div</b>
-             cheapest 10 of 179 listings, relaxed:1
+  list at    about 15 div to sell in 3 days  ·  30 div in a week  ·  60 div in two weeks
+             even odds, going by the low  ·  rough: the week price could be 20 div to 50 div
+  market     low <b>8 div</b>  ·  25th <b>10 div</b>  ·  median <b>11.5 div</b>
+             cheapest 10 of 213 listings, relaxed:1
              found only after widening, so these comparables
              are weaker than your item — read the price as a floor
   tighter    all 6 stats   0 listings</pre>

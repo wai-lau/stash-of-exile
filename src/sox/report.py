@@ -6,6 +6,7 @@ omission reads as "worth nothing", which is exactly the wrong impression.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
 from sox.valuation.candidates import score_needed
@@ -25,7 +26,7 @@ from sox.valuation.query import (
     waystone_stat_texts,
 )
 from sox.valuation.trade_pricer import SEARCH_CAP
-from sox.valuation.worth import Worth, ask_for
+from sox.valuation.worth import Worth, ask_for, week_range
 
 # The market row is the answer; everything else on screen explains it.
 # The query the price rests on is blue; the mods it does not rest on are dim.
@@ -375,6 +376,11 @@ TOP_MODS = 3
 WORTH_NAMING = 1.15
 # How long the seller is willing to wait, on the "list at" row.
 WAITS = ((3, "to sell in 3 days"), (7, "in a week"), (14, "in two weeks"))
+# The mods' worth over the low, past which too few sales were seen to say
+# which of the two is right. About one rare in five is that far apart.
+FAR_APART = 64
+# The figures that row may read, times a power of ten.
+ROUND = (1, 1.5, 2, 3, 4, 5, 6, 8, 10)
 
 
 def _about(ex: float, rates: dict[str, float]) -> str:
@@ -386,8 +392,20 @@ def _about(ex: float, rates: dict[str, float]) -> str:
     return f"{value:,.6g} {'div' if in_divine else 'ex'}"
 
 
+def _roughly(ex: float, rates: dict[str, float]) -> str:
+    """The nearest round figure, in the currency it would be listed in. What
+    to ask for a sale is known to within half as much either way, and
+    "16.8 div" would read as a measurement."""
+    rate = rates.get("divine") or 0.0
+    in_divine = rate > 0 and ex >= rate
+    value = ex / rate if in_divine else ex
+    power = 10.0 ** math.floor(math.log10(value))
+    value = power * min(ROUND, key=lambda step: abs(math.log(value / power / step)))
+    return f"{value:,.6g} {'div' if in_divine else 'ex'}"
+
+
 def _worth_lines(worth: Worth, rates: dict[str, float]) -> list[str]:
-    """What the mods ask for elsewhere, and what to ask for a quick sale."""
+    """What the mods ask for elsewhere, and which of them make the price."""
     value = worth.price_ex
     shown, low, high = (_about(v, rates) for v in
                         (value, value / worth.miss, value * worth.miss))
@@ -398,12 +416,35 @@ def _worth_lines(worth: Worth, rates: dict[str, float]) -> list[str]:
     if worth.unmeasured:
         lines.append(f"             {UNSEARCHED}not counted: "
                      f"{', '.join(worth.unmeasured)}{RESET}")
-    asks = [ask_for(days, value) for days, _ in WAITS]
-    if None not in asks:
-        lines.append("  list at    " + "  ·  ".join(
-            f"{_about(ask, rates)} {wait}" for ask, (_, wait) in zip(asks, WAITS))
-            + "   (even odds)")
     return lines
+
+
+def _list_at_lines(priced: PricedItem, rates: dict[str, float]) -> list[str]:
+    """What to ask for the time the seller will wait.
+
+    Off the cheapest comparable whenever a search found one, a dump listing
+    included: over 536 rares followed for up to 36 hours it told what left far
+    better than the mods' worth, and better than the 25th even under a dump.
+    """
+    if priced.source == "trade" and priced.price_ex:
+        source, price = "low", priced.price_ex
+    else:
+        source, price = "mods", priced.worth.price_ex
+    asks = [ask_for(days, price, source) for days, _ in WAITS]
+    week = week_range(price, source)
+    if week is None or None in asks:
+        return []
+    low, high = (_roughly(ex, rates) for ex in week)
+    doubt = f"rough: the week price could be {low} to {high}"
+    # A low of 1 ex under mods worth 3 divines: a price can come down later,
+    # a sale cannot be undone.
+    worth = priced.worth.price_ex
+    if worth > FAR_APART * price:
+        doubt = (f"{UNSEARCHED}the mods say {_roughly(ask_for(7, worth), rates)} "
+                 f"for a week: try that first{RESET}")
+    return ["  list at    about " + "  ·  ".join(
+                f"{_roughly(ask, rates)} {wait}" for ask, (_, wait) in zip(asks, WAITS)),
+            f"             even odds, going by the {source}  ·  {doubt}"]
 
 
 def render(item: dict, priced: PricedItem, rates: dict[str, float]) -> str:
@@ -500,7 +541,7 @@ def render(item: dict, priced: PricedItem, rates: dict[str, float]) -> str:
         lines.append(f"  coherence  {priced.coherence_count} mods cluster on "
                      f"{priced.coherence_group}")
     if priced.worth is not None:
-        lines += _worth_lines(priced.worth, rates)
+        lines += _worth_lines(priced.worth, rates) + _list_at_lines(priced, rates)
 
     # Last: the rows above explain how the number was arrived at, and the
     # number is what you read off the end.

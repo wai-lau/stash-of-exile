@@ -2,7 +2,18 @@
  "league": "Conquerors of Wraeclast",
  "measured": "2026-12-26",
  "divine_ex": 325.7,
- "sale": [-5.2578, -0.2341, -0.3112],
+ "sale": {
+  "low": {
+   "rate": [-4.4222, -0.3814, -0.5119],
+   "most": 8,
+   "week": [2.75, 6.78]
+  },
+  "mods": {
+   "rate": [-4.9885, -0.228, -0.5285],
+   "most": 16,
+   "week": [1.48, 2.57]
+  }
+ },
  "floor": [3.7457, 0.153],
  "slots": {
   "accessory.amulet": {

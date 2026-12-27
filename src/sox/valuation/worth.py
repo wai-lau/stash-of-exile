@@ -38,10 +38,6 @@ ROLL_CAP = 3.0
 EXTRAS = {"fractured": "a fractured mod", "desecrated": "a desecrated mod",
           "crafted": "a crafted mod", "tier 1": "tier 1 mods", "corrupted": "corrupted"}
 
-# Asks this many times over or under the estimate are as far as the tracked
-# listings reach, so no ask is suggested beyond it.
-SALE_REACH = 16.0
-
 
 @dataclass(frozen=True)
 class Worth:
@@ -139,20 +135,41 @@ def estimate(item: dict, table: dict | None = None,
                  table["measured"])
 
 
-def ask_for(days: float, worth_ex: float, table: dict | None = None) -> float | None:
+def ask_for(days: float, price_ex: float, source: str = "mods",
+            table: dict | None = None) -> float | None:
     """What to ask for even odds that the listing is gone within `days`.
 
-    From listings read twice: the rate at which they left, by what they asked
-    against their mods' worth and by how long they had been up, since a
-    listing slows down as it ages. A listing taken down looks the same as one
+    `price_ex` is what the ask is measured against: the cheapest comparable a
+    search found (`source` "low"), which predicts a sale far better, or the
+    mods' worth ("mods") when no search found one.
+
+    From listings looked at again and again: the rate at which they left, by
+    what they asked against that price and by how long they had been up, since
+    a listing slows down as it ages. A listing taken down looks the same as one
     sold, so the real odds are a little worse.
     """
-    fit = (table or load_worth()).get("sale")
-    if not fit or worth_ex <= 0:
+    curve = _sale_curve(source, table)
+    if curve is None or price_ex <= 0:
         return None
-    base, per_doubling, per_age = fit
+    base, per_doubling, per_age = curve["rate"]
     slope = 1.0 + per_age
     # The chance is 1 - exp(-rate * hours ** slope / slope); solved for the rate.
     needed = math.log(math.log(2.0) * slope / (days * 24.0) ** slope)
     doublings = (needed - base + per_age * math.log(24.0)) / per_doubling
-    return worth_ex * min(max(2.0 ** doublings, 1 / SALE_REACH), SALE_REACH)
+    # The tracked listings reach no further than this many times the price.
+    most = curve["most"]
+    return price_ex * min(max(2.0 ** doublings, 1 / most), most)
+
+
+def week_range(price_ex: float, source: str = "mods",
+               table: dict | None = None) -> tuple[float, float] | None:
+    """How far off the week's ask may be: nine refits in ten land in here."""
+    curve = _sale_curve(source, table)
+    if curve is None or price_ex <= 0:
+        return None
+    low, high = curve["week"]
+    return price_ex * low, price_ex * high
+
+
+def _sale_curve(source: str, table: dict | None) -> dict | None:
+    return ((table or load_worth()).get("sale") or {}).get(source)

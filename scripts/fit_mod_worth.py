@@ -161,9 +161,10 @@ def main():
     parser.add_argument("--league", required=True)
     parser.add_argument("--divine", type=float, required=True)
     parser.add_argument("--measured", required=True)
-    parser.add_argument("--sale", type=json.loads, help="[base, per doubling of ask over "
-                        "estimate, per e-fold of listing age]: log of the hourly rate at "
-                        "which tracked listings left, see ask_for in worth.py")
+    parser.add_argument("--sale", type=json.loads, help='{"low": curve, "mods": curve}, each '
+                        '{"rate": [base, per doubling of ask over price, per e-fold of listing '
+                        'age], "most": times, "week": [low, high]}: the log of the hourly rate '
+                        "at which tracked listings left, see ask_for in worth.py")
     parser.add_argument("--held-out", type=Path, help="write each listing's checked estimate here")
     parser.add_argument("--out", type=Path, default=OUT)
     args = parser.parse_args()

@@ -49,9 +49,10 @@ copy an item in game (Ctrl+C) and it is priced here · Ctrl-D to stop
              <ins>x3.8  Minions have 37% increased Critical Hit Chance</ins>
              <ins>x2.5  Minions deal 22% increased Damage</ins>
              <ins>x2.4  Minions have 10% increased Attack and Cast Speed</ins>
-  list at    350 ex to sell in 3 days  ·  5.6 div in a week  ·  23 div in two weeks   (even odds)
-  market     low <b>5 div</b>  ·  25th <b>10 div</b>  ·  median <b>14 div</b>
-             cheapest 10 of 145 listings, relaxed:1
+  list at    about 15 div to sell in 3 days  ·  30 div in a week  ·  60 div in two weeks
+             even odds, going by the low  ·  rough: the week price could be 20 div to 50 div
+  market     low <b>8 div</b>  ·  25th <b>10 div</b>  ·  median <b>11.5 div</b>
+             cheapest 10 of 213 listings, relaxed:1
              found only after widening, so these comparables
              are weaker than your item — read the price as a floor
   tighter    all 6 stats   0 listings
@@ -60,7 +61,9 @@ copy an item in game (Ctrl+C) and it is priced here · Ctrl-D to stop
 ────────────────────────────────────────────────────────────────</pre>
 
 `mods` is a price from a rare's mods alone, which takes no search. `list at` is
-what to ask for even odds of selling in the time you are willing to wait.
+what to ask for even odds of selling in the time you are willing to wait. It
+follows the cheapest similar listing, or the mods price when no search found
+one, and it is a rough figure either way.
 
 ## Config
 

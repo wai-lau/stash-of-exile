@@ -7,12 +7,20 @@ import pytest
 
 from sox import itemtext
 from sox.valuation.query import category_for
-from sox.valuation.worth import ROLL_CAP, ask_for, estimate, features, load_worth
+from sox.valuation.worth import (
+    ROLL_CAP,
+    ask_for,
+    estimate,
+    features,
+    load_worth,
+    week_range,
+)
 
 FIXTURES = Path(__file__).parent / "fixtures" / "items"
 TABLE = {
     "league": "Test", "measured": "2026-12-25", "divine_ex": 300.0,
-    "sale": [-5.2, -0.23, -0.39],
+    "sale": {"low": {"rate": [-4.4, -0.38, -0.51], "most": 8, "week": [2.8, 6.8]},
+             "mods": {"rate": [-5.2, -0.23, -0.39], "most": 16, "week": [0.5, 1.5]}},
     "slots": {"accessory.ring": {
         "items": 500, "miss": 3.0, "base": math.log(10.0),
         # [having it, per typical roll, the typical roll]
@@ -88,14 +96,39 @@ def test_crafted_mods_are_counted_and_still_searched_as_explicits():
     assert features(item)[1]["crafted"] == 1.0
 
 
-def test_waiting_longer_allows_a_higher_ask():
-    asks = [ask_for(days, 100.0, TABLE) for days in (3, 7, 14)]
-    assert asks == sorted(asks) and asks[0] < 100.0 < asks[2]
-    base, per_doubling, per_age = TABLE["sale"]
+@pytest.mark.parametrize("source", ["low", "mods"])
+def test_waiting_longer_allows_a_higher_ask(source):
+    asks = [ask_for(days, 100.0, source, TABLE) for days in (3, 7, 14)]
+    assert asks == sorted(set(asks))
+    base, per_doubling, per_age = TABLE["sale"][source]["rate"]
     slope = 1 + per_age
     rate = math.exp(base + per_doubling * math.log2(asks[1] / 100.0)
                     - per_age * math.log(24.0))
     assert 1 - math.exp(-rate * 168 ** slope / slope) == pytest.approx(0.5)
+
+
+def test_no_ask_passes_what_the_tracked_listings_reach():
+    assert ask_for(365, 100.0, "low", TABLE) == pytest.approx(800.0)
+    assert ask_for(365, 100.0, "mods", TABLE) == pytest.approx(1600.0)
+
+
+def test_a_table_without_a_sale_curve_suggests_no_ask():
+    bare = {"slots": {}}
+    assert ask_for(7, 100.0, "low", bare) is None
+    assert week_range(100.0, "low", bare) is None
+
+
+def test_the_shipped_curves_ask_more_than_the_cheapest_listing():
+    """What the tracked sales say: about twice the cheapest comparable for
+    three days, four times for a week, and never past eight."""
+    asks = [ask_for(days, 100.0, "low") for days in (3, 7, 14)]
+    assert asks == [pytest.approx(198, abs=5), pytest.approx(420, abs=5),
+                    pytest.approx(776, abs=10)]
+    assert [ask_for(days, 100.0, "mods") for days in (3, 7, 14)] == [
+        pytest.approx(59, abs=2), pytest.approx(198, abs=3), pytest.approx(536, abs=5)]
+    for source in ("low", "mods"):
+        low, high = week_range(100.0, source)
+        assert low < ask_for(7, 100.0, source) < high
 
 
 def test_the_shipped_tables_price_every_fixture_rare_they_cover():
