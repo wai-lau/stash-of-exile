@@ -12,8 +12,12 @@ again. So the Windows watcher counts clipboard WRITES, and only the backends
 that cannot see writes fall back to comparing text.
 """
 
+import base64
+import io
 import types
 from itertools import islice
+
+import pytest
 
 from sox import clipboard
 
@@ -126,3 +130,74 @@ def test_listening_takes_the_stale_clipboard_before_it_returns(monkeypatch):
     feed = clipboard.listen(1)
     assert read == ["stale"], "the baseline is read now, not on first use"
     assert list(feed) == ["copied while loading"]
+
+
+class _Watcher:
+    """A PowerShell that prints `lines` and ends."""
+
+    def __init__(self, lines):
+        self.stdout = io.StringIO("".join(f"{line}\n" for line in lines))
+        self.stopped = False
+
+    def terminate(self):
+        self.stopped = True
+
+
+def _encoded(text):
+    return base64.b64encode(text.encode()).decode()
+
+
+def _windows(monkeypatch, lines):
+    watcher = _Watcher(lines)
+    started = []
+    monkeypatch.setattr(clipboard, "_powershell", lambda: "powershell.exe")
+    monkeypatch.setattr(clipboard.subprocess, "Popen",
+                        lambda command, **_kw: started.append(command) or watcher)
+    return watcher, started
+
+
+def test_the_windows_feed_tells_the_opening_clipboard_from_a_copy(monkeypatch):
+    _windows(monkeypatch, [
+        clipboard._BASELINE_PREFIX + _encoded("old"), _encoded("Rarity: Rare")])
+    assert list(clipboard._watch_windows(250)) == [
+        ("old", True), ("Rarity: Rare", False)]
+
+
+def test_an_empty_opening_clipboard_is_still_reported(monkeypatch):
+    """Without it the first real copy would be taken for the stale one."""
+    _windows(monkeypatch, [clipboard._BASELINE_PREFIX, "", _encoded("item")])
+    assert list(clipboard._watch_windows(250)) == [("", True), ("item", False)]
+
+
+def test_a_line_that_is_not_base64_does_not_end_the_watch(monkeypatch):
+    _windows(monkeypatch, ["abc", _encoded("item")])
+    assert list(clipboard._watch_windows(250)) == [("item", False)]
+
+
+def test_windows_line_ends_and_accents_survive_the_pipe(monkeypatch):
+    _windows(monkeypatch, [_encoded("Maelstr\u00f6m\r\nItem Level: 82\r\n")])
+    assert list(clipboard._watch_windows(250)) == [("Maelstr\u00f6m\nItem Level: 82", False)]
+
+
+def test_leaving_the_watch_stops_powershell(monkeypatch):
+    watcher, started = _windows(monkeypatch, [_encoded("item"), _encoded("next")])
+    feed = clipboard._watch_windows(375)
+    next(feed)
+    assert not watcher.stopped
+    feed.close()
+    assert watcher.stopped
+    assert "375" in started[0][-1] and "{poll_ms}" not in started[0][-1]
+
+
+def test_the_first_clipboard_tool_installed_is_the_one_used(monkeypatch):
+    monkeypatch.setattr(clipboard.shutil, "which",
+                        lambda name: name if name in ("xclip", "xsel") else None)
+    assert clipboard._polling_backend()[0] == "xclip"
+    assert clipboard.describe_backend() == "xclip"
+
+
+def test_no_clipboard_tool_at_all_says_what_to_install(monkeypatch):
+    monkeypatch.setattr(clipboard.shutil, "which", lambda _name: None)
+    assert clipboard.describe_backend() == "none"
+    with pytest.raises(RuntimeError, match="wl-clipboard"):
+        clipboard._stream(250)
