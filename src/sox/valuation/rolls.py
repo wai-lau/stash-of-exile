@@ -16,10 +16,6 @@ NUMBER = re.compile(r"(-?\d+(?:\.\d+)?)")
 
 MOD_KEYS = ("explicit_mods", "implicit_mods")
 
-# Score for a range whose floor is 0, e.g. "+(0-80) to maximum Life". The
-# max/min ratio is undefined but the swing is total, so it must rank high.
-ZERO_FLOOR_SPREAD = 10.0
-
 
 def parse_ranges(mod_text: str) -> list[tuple[float, float]]:
     return [(float(lo), float(hi)) for lo, hi in RANGE.findall(mod_text)]
@@ -39,32 +35,6 @@ def _ranges_from_structured(mod: dict) -> list[tuple[float, float]]:
                 continue
             out.append((lo, hi))
     return out
-
-
-def _all_ranges(metadata: dict) -> list[tuple[float, float]]:
-    ranges: list[tuple[float, float]] = []
-    for key in MOD_KEYS:
-        for mod in metadata.get(key) or []:
-            if isinstance(mod, dict):
-                ranges.extend(_ranges_from_structured(mod))
-            else:
-                ranges.extend(parse_ranges(mod))
-    return ranges
-
-
-def spread_of(metadata: dict) -> float:
-    """Widest swing across the item's rolled ranges.
-
-    High spread means the index price cannot describe a specific copy. It is
-    NOT on its own a reason to spend a search: Thunderfist spreads x111 and
-    sells for ~3ex, so even a perfect copy is worth ~3ex.
-    """
-    ratios = []
-    for lo, hi in _all_ranges(metadata):
-        if hi <= lo:
-            continue
-        ratios.append(hi / lo if lo > 0 else ZERO_FLOOR_SPREAD)
-    return max(ratios) if ratios else 1.0
 
 
 # A range like "(70-100)" and a rolled "76" must reduce to the same shape so
