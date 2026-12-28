@@ -91,6 +91,8 @@ FLAGS = {
     "split": "split",
 }
 
+UNIDENTIFIED_TIER = re.compile(r"(?<=^unidentified)\s*\(tier \d+\)$")
+
 # A twice-corrupted item prints only "Twice Corrupted" — never "Corrupted" as
 # well — so the plain flag has to be implied or the item reads as untouched.
 IMPLIES = {"twiceCorrupted": "corrupted"}
@@ -246,13 +248,20 @@ def parse(text: str) -> dict:
     return item
 
 
+def _flag(line: str) -> str | None:
+    """The key into FLAGS, or None. A drop can say its tier behind the flag,
+    "Unidentified (Tier 4)", which read as a mod of that name."""
+    key = UNIDENTIFIED_TIER.sub("", line.strip().lower())
+    return key if key in FLAGS else None
+
+
 def _parse_section(section: list[str], item: dict) -> None:
     joined = " ".join(section).lower()
 
     # Flag-only sections such as a lone "Corrupted".
     for line in section:
-        key = line.strip().lower()
-        if key in FLAGS:
+        key = _flag(line)
+        if key:
             if key == "unidentified":
                 item["identified"] = False
             else:
@@ -282,7 +291,7 @@ def _parse_section(section: list[str], item: dict) -> None:
     if ("modifier" in joined or "enhancement" in joined) and "{" in joined:
         _parse_mod_section(section, item)
         return
-    if any(line.strip().lower() in FLAGS for line in section):
+    if any(_flag(line) for line in section):
         return
 
     # Property section, e.g. "Energy Shield: 44 (augmented)".

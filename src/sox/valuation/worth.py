@@ -91,8 +91,9 @@ def load_worth() -> dict:
 def estimate(item: dict, table: dict | None = None,
              divine_ex: float | None = None) -> Worth | None:
     """None when the slot was never measured, or the item is not a rare:
-    a magic or normal item is priced as a base, not on its mods."""
-    if rarity_of(item) is not Rarity.RARE:
+    a magic or normal item is priced as a base, not on its mods. None too for
+    an unidentified rare, whose mods are there and not known."""
+    if rarity_of(item) is not Rarity.RARE or not item.get("identified", True):
         return None
     table = table or load_worth()
     slot = table["slots"].get(category_for(item) or "")

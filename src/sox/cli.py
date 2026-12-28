@@ -648,6 +648,10 @@ def _price(item, index, rates, mod_index, base_rules, unique_rules,
         tag = f"unpriced:no-category:{item.get('itemClass') or item_class}"
     elif worth is not None and not search_down:
         tag = "mods-only"
+    elif not item.get("identified", True):
+        # No mod is known, so the score is nought and "junk" would be a verdict
+        # on an item nobody has seen.
+        tag = "unpriced:search-down" if search_down else "unpriced:unidentified"
     elif not verdict.should_search:
         # Scored too low to be worth one of a limited number of searches.
         # Called junk rather than unpriced: "unpriced" reads as a failure,

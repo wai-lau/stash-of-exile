@@ -292,7 +292,8 @@ one that leaves first 65% of the time. The row prints the range half of
 such items fall in, names the mods that move the price most, and lists
 the mods it has no figure for as `not counted`. Nobody lists a rare claw,
 flail or axe, and rare traps have not been measured, so those show the
-market row alone.
+market row alone. So does an unidentified rare: its mods are not known, and
+none of the listings behind the table was unidentified.
 
 The running total in `sox watch` counts a rare at this price, found in
 the market or not, and everything else at its price row.

@@ -42,6 +42,7 @@ def test_a_plain_item_carries_no_flag_and_no_gem_level():
     ("Twice Corrupted", {"corrupted": True, "twiceCorrupted": True}),
     ("Mirrored", {"mirrored": True}),
     ("Unidentified", {"identified": False}),
+    ("Unidentified (Tier 4)", {"identified": False}),
 ])
 def test_a_flag_changes_its_own_field_and_nothing_else(line, changed):
     plain, flagged = item("Item Level: 80"), item("Item Level: 80", line)

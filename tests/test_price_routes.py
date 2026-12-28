@@ -268,3 +268,18 @@ def test_a_verdict_is_junk_only_when_the_score_said_so(price, monkeypatch, shoul
     item = {"itemClass": "Bows", "rarity": "Magic", "baseType": "Rider Bow", "frameType": 1}
     priced, _, _ = price("", item=item, trade=bool(down), down=down)
     has(priced, tag=tag, search_down=down)
+
+
+def test_an_unidentified_rare_has_no_mods_price_and_is_not_junk(price):
+    """Its mods are there and not known. Priced on none of them a wand read
+    31 ex, and no unidentified rare was ever in the listings behind that."""
+    item = itemtext.parse((FIXTURES / "UnidentifiedBase.txt").read_text())
+    for searches, down, tag, ex in (([], None, "unpriced:unidentified", None),
+                                    ([], 90.0, "unpriced:search-down", None),
+                                    ([FOUND], 0.0, "exact", 12.0)):
+        priced, _, _ = price("UnidentifiedBase", searches, trade=down is not None,
+                             down=down or 0.0)
+        has(priced, worth=None, price_ex=ex, counted_ex=ex, tag=tag)
+        text = report.render(item, priced, RATES)
+        assert "  mods       not known yet — the item is unidentified\n" in text
+        assert "list at" not in text and "JUNK" not in text

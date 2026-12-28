@@ -214,6 +214,8 @@ def _price_lines(item: dict, priced: PricedItem, rates: dict[str, float]) -> lis
                             "price this one by hand, it may be the good one"))
         elif priced.tag == "mods-only":
             out.append("  price      not searched — go by the mods above")
+        elif priced.tag == "unpriced:unidentified":
+            out.append("  price      not priced — identify it first")
         elif priced.tag == "unpriced:search-down":
             out.append(f"  price      not priced — search down, "
                        f"{priced.search_down / 60:.0f} min left")
@@ -542,6 +544,8 @@ def render(item: dict, priced: PricedItem, rates: dict[str, float]) -> str:
                      f"{priced.coherence_group}")
     if priced.worth is not None:
         lines += _worth_lines(priced.worth, rates) + _list_at_lines(priced, rates)
+    elif rarity is Rarity.RARE and not item.get("identified", True) and not priced.loot:
+        lines.append("  mods       not known yet — the item is unidentified")
 
     # Last: the rows above explain how the number was arrived at, and the
     # number is what you read off the end.
