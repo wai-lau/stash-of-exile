@@ -22,8 +22,8 @@ from sox.valuation.query import (
     query_hash,
     rune_free_defence,
     stat_ids_for,
-    waystone_filters,
 )
+from sox.valuation.waystones import waystone_filters
 
 
 def mod(text, weight=1, ids=None, **more):

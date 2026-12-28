@@ -38,9 +38,8 @@ from sox.valuation.rolls import (
     roll_score_from_item,
 )
 from sox.valuation.categories import category_for
-from sox.valuation.query import (
-    explain_query,
-    explain_selection,
+from sox.valuation.query import explain_query, explain_selection
+from sox.valuation.waystones import (
     loot_score,
     sale_searches,
     sale_texts,

@@ -9,9 +9,19 @@ stone worth running is searched too, and sold when it asks enough.
 from pathlib import Path
 
 from sox import itemtext
-from sox.valuation.query import (LOOT_WEIGHTS, RUN_LOOT, RUN_UNDER_DIV, SALE_CLIFFS, for_sale,
-                                 loot_score, run_or_sell, sale_searches, sale_texts,
-                                 waystone_filters, waystone_tier)
+from sox.valuation.waystones import (
+    LOOT_WEIGHTS,
+    RUN_LOOT,
+    RUN_UNDER_DIV,
+    SALE_CLIFFS,
+    for_sale,
+    loot_score,
+    run_or_sell,
+    sale_searches,
+    sale_texts,
+    waystone_filters,
+    waystone_tier,
+)
 
 FIXTURES = Path(__file__).parent / "fixtures" / "items"
 

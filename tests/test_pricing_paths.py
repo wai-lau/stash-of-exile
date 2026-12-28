@@ -1007,7 +1007,7 @@ def test_gear_carries_no_map_filters():
 def test_the_report_words_the_waystone_stats_off_the_query():
     """Same discipline as the stat ladder: the wording the report shows is
     derived from the filters the query sends, so the two cannot drift."""
-    from sox.valuation.query import waystone_stat_texts
+    from sox.valuation.waystones import waystone_stat_texts
 
     item = load("RareMapFakeAllProps")
     assert waystone_stat_texts(item, category_for(item)) == [
@@ -1019,7 +1019,7 @@ def test_the_report_words_the_waystone_stats_off_the_query():
 def test_a_waystones_loot_score_weighs_rares_over_whites():
     """From the tooltip totals, not the mods, weighted by the loot each is
     expected to add (docs/waystones.md)."""
-    from sox.valuation.query import loot_score
+    from sox.valuation.waystones import loot_score
 
     # 37 * 0.9 + 16 * 0.9 + 24 * 0.7 = 64.5 -> the integer, and the band is its
     assert loot_score(load("GhostExpedition")) == (65, "run it")
@@ -1039,7 +1039,7 @@ def test_a_waystone_is_priced_off_its_tiers_bulk_book_without_a_search(tmp_path)
     from sox.cache import Cache
     from sox.cli import _price_item
     from sox.ggg.exchange import Book, Offer
-    from sox.valuation.query import loot_score
+    from sox.valuation.waystones import loot_score
 
     class NoSearch:
         def search(self, query):
@@ -1793,7 +1793,7 @@ def test_a_waystone_worth_juicing_is_searched_on_its_totals(tmp_path):
     from sox.cache import Cache
     from sox.cli import _price_item
     from sox.ggg.trade import Listing
-    from sox.valuation.query import loot_score
+    from sox.valuation.waystones import loot_score
 
     class OneRung:
         def __init__(self):
@@ -1829,7 +1829,7 @@ def test_a_stone_worth_running_is_searched_for_its_sale_price(tmp_path):
     from sox.cache import Cache
     from sox.cli import _price_item
     from sox.ggg.trade import Listing
-    from sox.valuation.query import loot_score
+    from sox.valuation.waystones import loot_score
 
     class OneRung:
         def __init__(self):
@@ -1869,7 +1869,7 @@ def test_a_stone_better_than_all_listed_is_searched_again_on_what_sells_it(tmp_p
     from sox.cache import Cache
     from sox.cli import _price_item
     from sox.ggg.trade import Listing
-    from sox.valuation.query import loot_score
+    from sox.valuation.waystones import loot_score
 
     class SecondAnswers:
         def __init__(self):
@@ -2060,7 +2060,7 @@ def test_a_stone_under_the_search_gate_is_not_searched(tmp_path):
 
     from sox.cache import Cache
     from sox.cli import _price_item
-    from sox.valuation.query import loot_score
+    from sox.valuation.waystones import loot_score
 
     class NoSearch:
         def search(self, query):
