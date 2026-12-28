@@ -109,7 +109,7 @@ def test_the_query_lines_state_the_dps_floor():
     floors and stopped, with the damage mods folded into a filter the
     report never named."""
     from sox.valuation.damage import LOCAL_DAMAGE_MODS
-    from sox.valuation.query import searchable_mods
+    from sox.valuation.stat_filters import searchable_mods
 
     item = parsed("HighDamageRareItem.txt")
     lines = explain_query(item, MODS, NOTABLES)

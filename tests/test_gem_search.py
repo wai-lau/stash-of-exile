@@ -20,7 +20,8 @@ from sox.valuation.allowlists import load_bases, load_mods, load_notables, load_
 from sox.valuation.classify import ItemClass, classify
 from sox.valuation.mods import build_index
 from sox.valuation.categories import category_for
-from sox.valuation.query import build_query, explain_query, searchable_mods
+from sox.valuation.query import build_query, explain_query
+from sox.valuation.stat_filters import searchable_mods
 
 MODS = build_index(load_mods())
 BASES, UNIQUES, NOTABLES = load_bases(), load_uniques(), load_notables()

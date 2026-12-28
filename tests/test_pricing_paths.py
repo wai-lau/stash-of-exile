@@ -631,7 +631,7 @@ def test_the_granted_skill_survives_a_leading_property_line():
     """`Grants Skill:` sits in its own section here, but when it heads a mod
     block the colon used to make the parser read the whole block as properties
     and drop every mod under it."""
-    from sox.valuation.query import granted_skill_filter
+    from sox.valuation.stat_filters import granted_skill_filter
 
     item = itemtext.parse(_warden_text())
     assert granted_skill_filter(item) == {
@@ -707,7 +707,7 @@ def test_a_corruption_enhancement_is_an_enchant_not_an_explicit():
     Searched as explicit it returned 0 listings live where the enchant group
     returned thousands, so the mod silently contributed nothing.
     """
-    from sox.valuation.query import regroup
+    from sox.valuation.stat_filters import regroup
 
     item = itemtext.parse(_warden_text())
     assert item["enchantMods"] == ["40% increased Thorns damage"]
@@ -1416,7 +1416,7 @@ def test_a_skill_name_with_two_ids_searches_both():
     skill.corpse_cloud_triggered matched 1,806.
     """
     from sox.valuation.allowlists import load_skills
-    from sox.valuation.query import granted_skill_filter
+    from sox.valuation.stat_filters import granted_skill_filter
 
     assert load_skills()["Decompose"] == [
         "skill.corpse_cloud", "skill.corpse_cloud_triggered"]
@@ -1432,7 +1432,7 @@ def test_a_skill_name_with_two_ids_searches_both():
 
 def test_an_unambiguous_skill_stays_one_filter():
     """Most skills carry exactly one id, and a count group would say nothing."""
-    from sox.valuation.query import granted_skill_filter
+    from sox.valuation.stat_filters import granted_skill_filter
 
     wand = load("WandRareItem")
     skill = granted_skill_filter(wand)
@@ -1660,7 +1660,7 @@ def test_generic_value_does_not_elect_the_buyer():
     IS. Measured live: the comparables carrying the minion mod listed at
     5-49 div while the res-and-fire search floored at 75 ex."""
     from sox.valuation.mods import dominant_archetype, matched
-    from sox.valuation.query import searchable_mods
+    from sox.valuation.stat_filters import searchable_mods
 
     ring = load("UnsetRing")
     group, _ = dominant_archetype(matched(searchable_mods(ring), MODS))

@@ -180,12 +180,8 @@ def score_rows(item: dict, index, base_rules) -> list[tuple[str, object, str]]:
     entries = matched(mods, index)
     dominant, _ = dominant_archetype(entries)
 
-    from sox.valuation.query import (
-        defence_mod_texts,
-        granted_skill_text,
-        pseudo_mod_texts,
-        searchable_implicits,
-    )
+    from sox.valuation.query import defence_mod_texts, pseudo_mod_texts
+    from sox.valuation.stat_filters import granted_skill_text, searchable_implicits
 
     via_equipment = set(defence_mod_texts(item))
     via_pseudo = set(pseudo_mod_texts(item, index))
@@ -250,7 +246,8 @@ def unsearched_rows(item: dict, index, notables,
     redo, so no rung asks for it on purpose (see redoable_instills).
     """
     from sox.valuation.categories import category_for
-    from sox.valuation.query import redoable_instills, searched_item_texts
+    from sox.valuation.query import searched_item_texts
+    from sox.valuation.stat_filters import redoable_instills
 
     # A waystone's mods are difficulty, searched through the tooltip totals
     # (see searchable_mods); six red rows of them would say the price rests
@@ -291,7 +288,7 @@ def has_notable(item: dict) -> bool:
 
 def should_search_unique(item: dict, entry: IndexEntry | None, rules: UniqueRules) -> str | None:
     """Return the escalation reason, or None to take the index price."""
-    from sox.valuation.query import granted_skill_filter
+    from sox.valuation.stat_filters import granted_skill_filter
 
     if has_notable(item):
         # Megalomaniac-class: value is WHICH notables, which the index cannot

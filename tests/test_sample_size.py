@@ -477,7 +477,8 @@ def test_added_damage_filters_on_the_average():
     as the BOTTOM of the range, which is a different question.
     """
     from sox.valuation.categories import category_for
-    from sox.valuation.query import build_query, filter_value
+    from sox.valuation.query import build_query
+    from sox.valuation.stat_filters import filter_value
 
     assert filter_value("Adds # to # Cold Damage", [121.0, 183.0]) == 152.0
     assert filter_value("# to maximum Life", [96.0]) == 96.0
@@ -656,7 +657,8 @@ def test_desecrated_mods_reach_the_query():
     It was counted by the score and then never searched on, which valued a
     1-divine quarterstaff at 3 exalted.
     """
-    from sox.valuation.query import searchable_mods, searched_item_texts
+    from sox.valuation.query import searched_item_texts
+    from sox.valuation.stat_filters import searchable_mods
 
     item = itemtext.parse(
         "Item Class: Quarterstaves\nRarity: Rare\nX\nBolting Quarterstaff\n"
@@ -697,7 +699,8 @@ def test_a_group_of_one_is_not_a_cluster():
     item's only build-defining mod.
     """
     from sox.valuation.mods import dominant_archetype, matched
-    from sox.valuation.query import explain_selection, searchable_mods
+    from sox.valuation.query import explain_selection
+    from sox.valuation.stat_filters import searchable_mods
 
     # An amulet: no defence property, so nothing seeds the count and every
     # archetype is a group of one.
@@ -763,7 +766,7 @@ def test_a_socketed_rune_does_not_inflate_the_equipment_filter():
 
 def test_rune_mods_are_neither_scored_nor_searched():
     from sox.valuation.candidates import item_mods
-    from sox.valuation.query import searchable_mods
+    from sox.valuation.stat_filters import searchable_mods
 
     item = itemtext.parse(
         "Item Class: Body Armours\nRarity: Rare\nX\nVaal Cuirass\n"
@@ -818,7 +821,8 @@ def test_a_granted_skill_is_always_searched_at_its_own_level():
     sceptre, so the filter is exempt from the widening ladder: dropping it
     would not widen the search, it would search for a different item.
     """
-    from sox.valuation.query import RELAX_STEPS, build_query, granted_skill_filter
+    from sox.valuation.query import RELAX_STEPS, build_query
+    from sox.valuation.stat_filters import granted_skill_filter
 
     def all_stats(query):
         return [f["id"] for g in query["query"]["stats"] for f in g["filters"]]
@@ -837,7 +841,7 @@ def test_a_granted_skill_is_always_searched_at_its_own_level():
 def test_an_unlevelled_granted_skill_is_not_searched():
     """Every shield grants Raise Shield. Filtering on it constrains nothing,
     and there is no level to use as a minimum."""
-    from sox.valuation.query import granted_skill_filter, granted_skill_text
+    from sox.valuation.stat_filters import granted_skill_filter, granted_skill_text
 
     shield = itemtext.parse(
         Path("tests/fixtures/items/NormalShield.txt").read_text()
@@ -848,7 +852,7 @@ def test_an_unlevelled_granted_skill_is_not_searched():
 
 def test_the_granted_skill_shows_as_searched_not_ignored():
     from sox.valuation.candidates import score_rows
-    from sox.valuation.query import granted_skill_text
+    from sox.valuation.stat_filters import granted_skill_text
 
     wand = _wand()
     assert granted_skill_text(wand) == ["Grants Skill: Level 20 Chaos Bolt"]

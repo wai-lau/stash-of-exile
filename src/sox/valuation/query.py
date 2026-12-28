@@ -16,10 +16,9 @@ import hashlib
 import json
 import re
 from dataclasses import replace
-from functools import lru_cache
 
 from sox.valuation import unidentified
-from sox.valuation.allowlists import ModEntry, load_flags, load_skills
+from sox.valuation.allowlists import ModEntry
 from sox.valuation.categories import base_type, category_for
 from sox.valuation.classify import ItemClass, Rarity, classify, rarity_of
 from sox.valuation.damage import LOCAL_DAMAGE_MODS, damage_filters
@@ -38,6 +37,16 @@ from sox.valuation.properties import (
     socket_count,
 )
 from sox.valuation.rolls import parse_values
+from sox.valuation.stat_filters import (
+    filter_value,
+    flag_stat_id,
+    granted_skill_filter,
+    granted_skill_text,
+    redoable_instills,
+    regroup,
+    searchable_mods,
+    stat_ids_for,
+)
 from sox.valuation.waystones import waystone_filters
 
 # Widening ladder: how many cohering stats to keep at each rung.
@@ -85,49 +94,6 @@ class _Flag:
 
     def __init__(self, stat_id: str) -> None:
         self.stat_id = stat_id
-
-
-# Categories where a defence/speed mod belongs to the item itself, so the
-# LOCAL stat id applies. On jewellery and jewels the same text is global.
-LOCAL_CATEGORY_PREFIXES = ("armour.", "weapon.")
-
-
-def regroup(ids: tuple[str, ...], group: str) -> tuple[str, ...]:
-    """The same numeric stats, read from another group's table.
-
-    Group and stat id are independent: `explicit.stat_1315743832` and
-    `enchant.stat_1315743832` are the same stat sourced two ways, and asking
-    the wrong one returns nothing rather than erroring. The allowlist resolves
-    every id from the explicit table, so a mod that reached the item by
-    another route has to be re-pointed.
-    """
-    return tuple(f"{group}.{i.split('.', 1)[-1]}" for i in ids)
-
-
-def stat_ids_for(entry: ModEntry, category: str) -> tuple[str, ...]:
-    """The ids to search, choosing the local twin where the item provides it.
-
-    "+145 to Evasion Rating" reads identically on a helmet and an amulet, but
-    they are different stats to the trade API. Searching the global id for a
-    helmet mod matches nothing.
-    """
-    if entry.local_ids and category.startswith(LOCAL_CATEGORY_PREFIXES):
-        return entry.local_ids
-    return tuple(entry.ids)
-
-
-# "Adds 121 to 183 Cold Damage" is filtered by the AVERAGE of the two
-# numbers, verified live: min=121 returns 29 results, min=152 (the average)
-# returns 8. Passing the low roll asks for items at least as good as the
-# BOTTOM of the range, which is not the same question.
-ADDED_RANGE = re.compile(r"^Adds # to #", re.I)
-
-
-def filter_value(entry_text: str, values: list[float]) -> float:
-    """The number the trade API compares this mod against."""
-    if ADDED_RANGE.match(entry_text) and len(values) >= 2:
-        return (values[0] + values[1]) / 2
-    return values[0]
 
 
 # Stats GGG aggregates for us. Searching the TOTAL is strictly better than
@@ -220,133 +186,6 @@ def pseudo_totals(item: dict, index=None) -> list[tuple[str, int, list[str]]]:
     return out
 
 
-def redoable_instills(item: dict) -> set[str]:
-    """The "Allocates" lines the buyer could redo: an uncorrupted item's.
-
-    An instill is filed under the enchant group. Corruption closes the
-    socket, and then the instill is bought with the item.
-    """
-    if item.get("corrupted"):
-        return set()
-    return {text for text in item.get("enchantMods") or []
-            if text.startswith("Allocates ")}
-
-
-def searchable_mods(item: dict) -> list[str]:
-    """Every mod that can go into a query, from every source.
-
-    Rune mods are excluded: a socketed rune belongs to the socket, not the
-    item. The buyer sockets their own, and the rune has its own price — so
-    searching on its bonus prices an item the seller is not selling.
-
-    Implicits ARE included. They occupy no affix slot, so they do not count
-    against the room left to craft, but they are real stats on the item and a
-    buyer filters on them like any other — 40 of the allowlisted mods can be
-    rolled as an implicit.
-
-    A waystone has none. Its mods are difficulty, and what they pay out is
-    already summed into the tooltip totals the search rests on; as floors
-    they ask for a HARDER stone — "Monster Elemental Resistances ≥ 30" —
-    which is the wrong direction. Tablets keep theirs: a tablet's mods are
-    its reward lines.
-
-    A gem has none either. Its lines are its effect — "Supported Skills
-    Crush targets they Hit for 8 seconds" — and every copy at a level says
-    the same thing; no line of it is an affix a buyer filters on.
-    """
-    if category_for(item) == "map.waystone" or classify(item) is ItemClass.GEM:
-        return []
-    return (
-        list(item.get("explicitMods") or [])
-        + list(item.get("fracturedMods") or [])
-        + list(item.get("desecratedMods") or [])
-        + list(item.get("enchantMods") or [])
-        + list(item.get("implicitMods") or [])
-    )
-
-
-# `Grants Skill: Level 20 Chaos Bolt`. The level is a rolled value and a real
-# search axis — a buyer filtering for the skill will not take a lower level of
-# it — so it is always searched at our level as the minimum.
-GRANTED_SKILL = re.compile(r"^Level (\d+) (.+)$")
-
-
-@lru_cache(maxsize=1)
-def _skill_ids() -> dict[str, tuple[str, ...]]:
-    return {_fold(name): tuple(ids) for name, ids in load_skills().items()}
-
-
-@lru_cache(maxsize=1)
-def _flag_ids() -> dict[str, dict[str, str]]:
-    from sox.valuation.mods import normalize_mod
-
-    return {group: {normalize_mod(text): stat_id for text, stat_id in entries.items()}
-            for group, entries in load_flags().items()}
-
-
-def flag_stat_id(item: dict, text: str) -> str | None:
-    """The stat id for a mod that carries no number, or None.
-
-    A flag has no roll to compare, so the ordinary path — match the
-    allowlist, read the minimum off the item — has nothing to work with and
-    drops it. That is right for gear, where a mod is worth something or it is
-    not; it is wrong for a unique, where the flag is not a value on the item
-    but the identity of it. Six Mastered Domain tablets share a name, a base
-    and an index price of 1 exalted, and the Forest one sells for 55.
-
-    An IMPLICIT flag is the identity of the BASE, so it searches at any
-    rarity: a rare's search is deliberately not base-pinned, and "Grants 1
-    additional Skill Slot" is what keeps an Unset Ring's comparables Unset
-    Rings. The number in that wording is fixed text, not a roll, so the
-    flag table is consulted before the value gate rather than behind it.
-    """
-    from sox.valuation.mods import normalize_mod
-
-    if text in (item.get("implicitMods") or []):
-        return _flag_ids()["implicit"].get(normalize_mod(text))
-    if rarity_of(item) is not Rarity.UNIQUE or parse_values(text):
-        return None
-    return _flag_ids()["explicit"].get(normalize_mod(text))
-
-
-def _fold(text: str) -> str:
-    return re.sub(r"\s+", " ", text.casefold()).strip()
-
-
-def granted_skill_filter(item: dict) -> dict | None:
-    """The item's granted skill, floored at the level it actually grants.
-
-    Returns None for an unlevelled grant like a shield's `Grants Skill: Raise
-    Shield`: that is intrinsic to every shield base, so it constrains nothing
-    and carries no level to floor.
-    """
-    for prop in item.get("properties") or []:
-        if prop.get("name") != "Grants Skill":
-            continue
-        values = prop.get("values") or []
-        if not values or not values[0]:
-            return None
-        match = GRANTED_SKILL.match(str(values[0][0]).strip())
-        if not match:
-            return None
-        ids = _skill_ids().get(_fold(match.group(2)))
-        if not ids:
-            return None
-        level = int(match.group(1))
-        if len(ids) == 1:
-            return {"id": ids[0], "value": {"min": level}}
-        # Two ids for one name, and the item text cannot say which. Corpsewade
-        # Iron Greaves grants the TRIGGERED Decompose, so asking for
-        # skill.corpse_cloud alone matched 0 of the 1,806 listings that exist
-        # and the boots were reported as having no comparable listing at all.
-        return {
-            "type": "count",
-            "value": {"min": 1},
-            "filters": [{"id": stat_id, "value": {"min": level}} for stat_id in ids],
-        }
-    return None
-
-
 def ordered_pseudo_totals(
     item: dict, index: dict[str, ModEntry]
 ) -> tuple[list[tuple[str, int, list[str]]], list[tuple[str, int, list[str]]]]:
@@ -382,33 +221,6 @@ def pseudo_mod_texts(item: dict, index: dict[str, ModEntry]) -> list[str]:
     """
     cohering, other = ordered_pseudo_totals(item, index)
     return [text for _id, _value, used in cohering + other for text in used]
-
-
-def searchable_implicits(item: dict, index) -> list[str]:
-    """Implicits the search can actually use.
-
-    An implicit occupies no affix slot, so it does not score and does not eat
-    into the room left to craft — but it is a real stat a buyer filters on,
-    and 40 of the allowlisted mods can be rolled as one.
-    """
-    from sox.valuation.mods import match_mod
-
-    out = []
-    for text in item.get("implicitMods") or []:
-        entry = match_mod(text, index)
-        if entry is not None and entry.implicit_ids:
-            out.append(text)
-    return out
-
-
-def granted_skill_text(item: dict) -> list[str]:
-    """The granted-skill line as the item words it, when it is searched."""
-    if granted_skill_filter(item) is None:
-        return []
-    for prop in item.get("properties") or []:
-        if prop.get("name") == "Grants Skill":
-            return [f"Grants Skill: {str(prop['values'][0][0]).strip()}"]
-    return []
 
 
 def _build(
