@@ -260,7 +260,9 @@ def unsearched_rows(item: dict, index, notables,
     lit = set(searched_item_texts(item, index, notables, relax=relax))
     rung0 = (set(searched_item_texts(item, index, notables, relax=0))
              if relax else lit)
-    mods = (list(item.get("implicitMods") or [])
+    # A tablet's implicit says what its base does, and the base is searched.
+    implicits = [] if category_for(item) == "map.tablet" else item.get("implicitMods")
+    mods = (list(implicits or [])
             + list(item.get("enchantMods") or [])
             + item_mods(item))
     redoable = redoable_instills(item)

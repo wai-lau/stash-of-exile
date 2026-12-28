@@ -23,6 +23,7 @@ from sox.valuation.ladder import rank
 from sox.valuation.mods import normalize_mod
 from sox.valuation.properties import QUALITY_BASELINE, property_number, quality_percent
 from sox.valuation.stat_filters import granted_skill_filter, granted_skill_text, searchable_mods
+from sox.valuation.tablets import is_tablet, uses_filter, uses_text
 from sox.valuation.waystones import waystone_filters
 
 # Widening ladder: how many cohering stats to keep at each rung.
@@ -140,6 +141,16 @@ def _scope(item: dict, category: str) -> tuple[dict, dict, dict]:
     return type_filters, requirements, misc
 
 
+def _bought_as_base(item: dict) -> bool:
+    """Whether the base is part of what is asked for, whatever the mods.
+
+    A rare is bought on the mods it rolled, except a tablet: the base is what it
+    adds to the map, and a rare Abyss asks ten times a rare Irradiated.
+    """
+    return is_tablet(item) or rarity_of(item) in (
+        Rarity.NORMAL, Rarity.MAGIC, Rarity.UNIQUE)
+
+
 def _pin(item: dict) -> list[str]:
     """The market the search is scoped to, as the report's first line."""
     # The market the search is scoped to leads: the rarity always pins, and
@@ -153,7 +164,7 @@ def _pin(item: dict) -> list[str]:
         pin.append("unique")
     elif rarity_of(item) is not None:
         pin.append(rarity_of(item).value)
-    if rarity_of(item) in (Rarity.NORMAL, Rarity.MAGIC, Rarity.UNIQUE):
+    if _bought_as_base(item):
         base = base_type(item)
         if base:
             pin.append(base)
@@ -197,6 +208,9 @@ def _build(
     skill = granted_skill_filter(item)
     # A count group is a stat group of its own, never a member of the `and`.
     skill_filters = [skill] if skill and "type" not in skill else []
+    # Nor is what is left of a tablet: a used one is another good.
+    uses = uses_filter(item)
+    skill_filters += [uses] if uses else []
     skill_groups = [skill] if skill and "type" in skill else []
     # The no-mods rung still keeps one notable. A notable-granting jewel IS
     # its notables — priced without them it is one of ~25,000 Megalomaniacs
@@ -210,7 +224,7 @@ def _build(
     searched = [text for _, labels in kept for text in labels]
     # The query as sent, one line per stat filter with the floor it asks at.
     # The skill line already carries its level in its own wording.
-    shown = _pin(item) + granted_skill_text(item) + equipment_lines + [
+    shown = _pin(item) + granted_skill_text(item) + uses_text(item) + equipment_lines + [
         _query_line(f, labels) for f, labels in kept]
 
     rarity = rarity_of(item)
@@ -245,10 +259,10 @@ def _build(
     # Belt, a Mail Belt and a Wide Belt at 1 exalted, none of them the item in
     # hand. Pinned, the same search matched 4,896 Heavy Belts from 14.
     #
-    # A RARE is deliberately left out. It is bought on the mods it rolled, and
+    # A RARE is deliberately left out, a tablet aside. It is bought on the mods it rolled, and
     # its base is already bounded by the requirements, which are searched as a
     # cap — that is what separates a Bandit Mace from every one-hander.
-    if rarity in (Rarity.NORMAL, Rarity.MAGIC, Rarity.UNIQUE):
+    if _bought_as_base(item):
         base = base_type(item)
         if base:
             query["query"]["type"] = base

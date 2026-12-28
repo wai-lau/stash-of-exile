@@ -72,6 +72,10 @@ MOD_MARKER = re.compile(r"\s*\((implicit|fractured|rune|desecrated|enchant|craft
 # Prefix Modifiers"), and PoE1 used "Veiled".
 UNREVEALED = re.compile(r"^(?:unrevealed|veiled)\b.*modifier\b", re.I)
 
+# A tablet's second implicit line, "10 uses remaining". Not a mod: it is how
+# much of the tablet is left.
+USES_LEFT = re.compile(r"^(\d+) uses? remaining$", re.I)
+
 # Uncut gems put the level in the name: "Uncut Skill Gem (Level 19)".
 GEM_LEVEL = re.compile(r"\(Level\s+(\d+)\)")
 
@@ -243,7 +247,13 @@ def parse(text: str) -> dict:
         item["gemLevel"] = level
 
     for section in rest:
-        _parse_section(section, item)
+        uses = [m for line in section if (m := USES_LEFT.match(split_marker(line)[0]))]
+        if uses:
+            item["usesLeft"] = int(uses[0].group(1))
+            section = [line for line in section
+                       if not USES_LEFT.match(split_marker(line)[0])]
+        if section:
+            _parse_section(section, item)
 
     return item
 

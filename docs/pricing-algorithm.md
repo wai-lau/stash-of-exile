@@ -96,7 +96,7 @@ their book-or-search choice is deliberate per stone.
 |---|---|---|
 | Currency, uncut gems | exchange, then index | Fungible; one price describes every copy — and the exchange book is far deeper than the handful of listings the index counts. Stage 03. |
 | Cut gem (skill, support, meta) | index if it names the gem, else search by name | One good at one level. Searched as its name under its gem category (`gem.activegem` / `gem.supportgem` / `gem.metagem`), floored at gem level and quality; none of its effect lines is a stat filter, and its requirements are not capped — they follow the level. A Lineage support the index had never seen came back unpriced for want of a category. |
-| Endgame (ultimatums, tablets, logbooks…) | exchange if listed by name, else search | No index covers them at all. A plain unit the exchange names — a Breachstone — prices off its book; a rolled one is searched on its mods. |
+| Endgame (tablets…) | exchange if listed by name, else search | A Breachstone has a book. A rolled one is searched on its mods, [a tablet](#tablets) on more. |
 | Waystones | exchange; search to sell, or a sixteen | A loot score, its tier's bulk book, and a search when it is worth running or a total sells. Stage 05. |
 | Jewel allocating a notable | always search | Value is *which* notables; the index reports ~1 ex for all 25,000 Megalomaniacs. |
 | Unique | index unless escalated | See below. |
@@ -691,6 +691,29 @@ second source.
 the item search is junk for anything stackable, which is why bulk items
 are priced off the exchange book instead and why the item search is not
 a fallback for them.
+
+### Tablets
+
+A rare is searched without its base everywhere else. On a tablet the base is
+most of the price, so it is always asked for. A used tablet is another good
+than a full one, so the uses left are asked for too, and no rung drops them.
+Measured on 2026-12-28, the ten cheapest of each, in exalted:
+
+| Tablet | All ten uses left | Used |
+|---|---|---|
+| Magic Irradiated | 34 to 51 | 10 to 20 |
+| Magic Ritual | 75 to 102 | 17 to 119 |
+| Magic Overseer | 10 | 1 to 9 |
+| Rare Irradiated | 17 to 34 | not measured |
+| Rare Ritual | 85 to 153 | 17 |
+| Rare Abyss | 170 to 255 | 38 (six uses or more) |
+
+Before that, every rare tablet was held against all rare tablets together,
+whose cheapest ten ask 17. A used one is only held against used ones with at
+least as many uses: the full ones fill the site's 10,000 results and hide the
+cheaper used ones. A unique has its own number of uses and gets the floor alone.
+Most tablet mods have no filter yet and are listed as unsearched, so a well
+rolled tablet reads as a plain one.
 
 ### A craft base is floored at its item level
 
