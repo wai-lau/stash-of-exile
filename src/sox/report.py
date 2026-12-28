@@ -191,6 +191,21 @@ def _round(value: float) -> str:
 
 
 
+# Why nothing priced it, for the tags that have no line of their own.
+UNPRICED = {
+    "unpriced:no-book": "nobody trades this tier in bulk",
+    "unpriced:unknown-class": "sox does not know this kind of item",
+    "unpriced:no-index": "the price index does not list it",
+}
+
+
+def _why_unpriced(tag: str | None) -> str:
+    kind, _, name = (tag or "").rpartition(":")
+    if kind == "unpriced:no-category":
+        return f"sox does not know where the trade site files {name!r}"
+    return UNPRICED.get(tag or "", tag or "unknown")
+
+
 def _price_lines(item: dict, priced: PricedItem, rates: dict[str, float]) -> list[str]:
     """The market or index block.
 
@@ -220,9 +235,10 @@ def _price_lines(item: dict, priced: PricedItem, rates: dict[str, float]) -> lis
             out.append("             identify it to see what it is worth")
         elif priced.tag == "unpriced:search-down":
             out.append(f"  price      not priced — search down, "
-                       f"{priced.search_down / 60:.0f} min left")
+                       f"{priced.search_down / 60:.0f} min left"
+                       + (": go by the mods above" if priced.worth is not None else ""))
         else:
-            out.append(f"  price      not priced ({priced.tag or 'unknown'})")
+            out.append(f"  price      not priced — {_why_unpriced(priced.tag)}")
     elif priced.source == "trade":
         # Put a weak sample FIRST and in capitals. Buried under the numbers it
         # reads as a footnote, and the number gets believed anyway.
@@ -289,7 +305,9 @@ def _price_lines(item: dict, priced: PricedItem, rates: dict[str, float]) -> lis
         # One belt at 35 divine is a result; so is nothing at all.
         width = 17 if is_unidentified(item) else 14
         for i, (asked, matches, prices) in enumerate(priced.rungs):
-            label = f"all {asked} stats" if i == 0 else f"{asked} stats"
+            label = f"{asked} stat" + ("" if asked == 1 else "s")
+            if i == 0 and asked > 1:
+                label = f"all {label}"
             if is_unidentified(item):
                 label = RUNG_NAMES[i]
             found = f"{matches} listing" + ("" if matches == 1 else "s")
@@ -479,6 +497,9 @@ def render(item: dict, priced: PricedItem, rates: dict[str, float]) -> str:
         + (f"   sockets {sockets}" if sockets else ""),
     ]
 
+    # A waystone's stats are properties, not mods, so they appear nowhere in the
+    # breakdown and this row is their only mention.
+    totals = "  ·  ".join(priced.map_stats)
     if priced.searched_stats and priced.searched_group:
         # The mods themselves are highlighted in the score breakdown, so
         # listing them again here would say the same thing twice. The query
@@ -487,17 +508,16 @@ def render(item: dict, priced: PricedItem, rates: dict[str, float]) -> str:
         lines.append(f"  searched   as {priced.searched_group}")
         for line in priced.query_stats:
             lines.append(f"             {BLUE}{line}{RESET}")
+        if totals:
+            lines.append(f"             {totals}")
     elif priced.query_stats:
         # No dominant buyer, no "as" — but the query still went out and its
         # floors still need stating.
         head, *rest = priced.query_stats
-        lines.append(f"  searched   {BLUE}{head}{RESET}")
+        lines.append(f"  searched   {BLUE}{head}{RESET}" + (f"  ·  {totals}" if totals else ""))
         lines += [f"             {BLUE}{line}{RESET}" for line in rest]
-    if priced.map_stats:
-        # Spelled out in full, unlike the mods above: a waystone's stats are
-        # properties, not mods, so they appear nowhere in the breakdown and
-        # this line is their only mention.
-        lines.append("  searched   " + "  ·  ".join(priced.map_stats))
+    elif totals:
+        lines.append(f"  searched   {totals}")
     if priced.loot:
         # The tooltip shows the totals and no opinion; this is the opinion.
         score, verdict = priced.loot

@@ -28,6 +28,29 @@ def test_a_waystone_names_the_stats_the_search_rested_on():
     assert "searched   tier 14+  ·  drop chance 75%+" in text
 
 
+def test_a_waystones_search_reads_as_one_row():
+    """Two rows both called "searched" read as two searches."""
+    priced = PricedItem(
+        name="Terror Panorama", item_class=ItemClass.ENDGAME, price_ex=12.5,
+        source="trade", tag="exact", listings=9, median_ex=12.5, p25_ex=12.5,
+        query_stats=("rare",), map_stats=("tier 14+", "drop chance 75%+"),
+    )
+    text = render(ITEM, priced, RATES)
+    assert "  searched   \033[94mrare\033[0m  ·  tier 14+  ·  drop chance 75%+\n" in text
+    assert text.count("searched") == 1
+
+
+def test_a_waystones_totals_stay_when_a_buyer_is_named():
+    priced = PricedItem(
+        name="Terror Panorama", item_class=ItemClass.ENDGAME, price_ex=12.5,
+        source="trade", tag="exact", listings=9, median_ex=12.5, p25_ex=12.5,
+        searched_group="defence", searched_stats=("life",), query_stats=("rare",),
+        map_stats=("tier 14+",),
+    )
+    text = render(ITEM, priced, RATES)
+    assert "  searched   as defence\n" in text and "             tier 14+\n" in text
+
+
 def test_a_waystone_prints_its_loot_score_and_verdict():
     """The tooltip shows four totals and no opinion; the score is the
     opinion, and it sits with the stats the search rested on."""

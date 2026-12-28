@@ -253,6 +253,14 @@ def test_the_rungs_tighter_than_the_price_are_shown_with_their_listings():
     assert text.index("  market ") < text.index("  tighter ")
 
 
+def test_a_rung_of_one_stat_is_not_all_one_stats():
+    priced = PricedItem(
+        name="Oak Maul", item_class=ItemClass.GEAR, price_ex=1.0, source="trade",
+        tag="relaxed:5", listings=10, matches=28, relax_used=5, rungs=((1, 0, ()),),
+    )
+    assert "  tighter    1 stat        0 listings" in render(ITEM, priced, RATES).splitlines()
+
+
 def test_an_exact_price_has_no_tighter_rungs_to_show():
     priced = PricedItem(
         name="Eagle Scarab", item_class=ItemClass.GEAR, price_ex=1.0,
