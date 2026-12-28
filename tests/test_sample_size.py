@@ -431,7 +431,7 @@ def test_a_weapon_dps_drops_its_runes():
     of 2 and rebuilds at 2, so 617.4 average and 1278 dps. Both are then
     filed at 20% quality, which these carry none of.
     """
-    from sox.valuation.query import damage_filters
+    from sox.valuation.damage import damage_filters
 
     text = ("Item Class: Crossbows\nRarity: Rare\nX\nSiege Crossbow\n"
             "--------\nPhysical Damage: 414-1,043\nAttacks per Second: 2.07\n"
@@ -1112,7 +1112,7 @@ def test_physical_dps_is_filed_at_twenty_percent_quality_and_elemental_is_not():
     lightning is filed at 4.4 edps, exactly as shown: quality raises physical
     damage and nothing else.
     """
-    from sox.valuation.query import rune_free_dps
+    from sox.valuation.damage import rune_free_dps
 
     head = ("Item Class: Two Hand Maces\nRarity: Rare\nX\nY\n--------\n"
             "Quality: +{q}% (augmented)\n{damage}Attacks per Second: 1.10\n"
@@ -1197,7 +1197,7 @@ def test_a_listings_damage_is_read_through_its_markup():
     """A listing names the line "[Physical] Damage", and an exact-name lookup
     found no physical damage on ANY listing — a mace's dps came out 124.7
     against the 216.78 the API had already worked out from the same item."""
-    from sox.valuation.query import rune_free_dps
+    from sox.valuation.damage import rune_free_dps
 
     mace = _listed_weapon("64-91", ["9-13", "6-86"], 1.55)
     assert rune_free_dps(mace) == pytest.approx(232.5, abs=0.5)
@@ -1212,7 +1212,7 @@ def test_a_second_elemental_type_is_not_lost_with_the_first():
     dps floor instead of raising it and moved the search from 2,659 listings
     to 5,083 cheaper ones. The score went up and the price went down.
     """
-    from sox.valuation.query import rune_free_dps
+    from sox.valuation.damage import rune_free_dps
 
     head = ("Item Class: One Hand Maces\nRarity: Rare\nFoe Blow\nMarauding Mace\n"
             "--------\nPhysical Damage: 45-85\n{elemental}\n"
@@ -1225,7 +1225,7 @@ def test_a_second_elemental_type_is_not_lost_with_the_first():
 
 
 def test_every_range_on_one_line_counts():
-    from sox.valuation.query import _average_range
+    from sox.valuation.damage import _average_range
 
     assert _average_range("43-56, 2-27") == 49.5 + 14.5
     assert _average_range("45-85") == 65.0

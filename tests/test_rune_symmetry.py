@@ -15,7 +15,8 @@ from pathlib import Path
 import pytest
 
 from sox import itemtext
-from sox.valuation.query import damage_filters, meets_without_runes
+from sox.valuation.damage import damage_filters
+from sox.valuation.query import meets_without_runes
 
 CROSSBOW = itemtext.parse(
     (Path(__file__).parent / "fixtures" / "items" / "HighDamageRareItem.txt").read_text()

@@ -108,7 +108,8 @@ def test_the_query_lines_state_the_dps_floor():
     output said so: a spear's searched list showed the socket and quality
     floors and stopped, with the damage mods folded into a filter the
     report never named."""
-    from sox.valuation.query import LOCAL_DAMAGE_MODS, searchable_mods
+    from sox.valuation.damage import LOCAL_DAMAGE_MODS
+    from sox.valuation.query import searchable_mods
 
     item = parsed("HighDamageRareItem.txt")
     lines = explain_query(item, MODS, NOTABLES)
