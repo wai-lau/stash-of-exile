@@ -112,3 +112,43 @@ def test_a_write_from_another_thread_is_read_here(tmp_path):
     worker.join()
     assert cache.get("t", "thread") == 2
     assert cache.get("t", "main") == 1
+
+
+def test_the_write_that_finds_the_file_gone_is_kept(tmp_path):
+    """It reconnects and writes again, so one lost file costs its old rows
+    and not the answer that was just paid for."""
+    path = tmp_path / "c.sqlite"
+    cache = Cache(path)
+    cache.put("t", "old", 1, ttl=60)
+    path.unlink()
+    cache.put("t", "new", 2, ttl=60)
+    assert cache.get("t", "new") == 2
+    assert Cache(path).get("t", "new") == 2, "on disk, not in a file nobody can open"
+    assert cache.get("t", "old") is None
+
+
+def test_a_closed_cache_reads_nothing_and_opens_again_to_write(tmp_path):
+    cache = Cache(tmp_path / "c.sqlite")
+    cache.put("t", "k", 1, ttl=60)
+    cache.close()
+    cache.close()                       # a second close is not an error
+    assert cache.get("t", "k") is None
+    cache.put("t", "k2", 2, ttl=60)
+    assert cache.get("t", "k") == 1 and cache.get("t", "k2") == 2
+
+
+def test_an_entry_lives_through_its_last_second(tmp_path):
+    now = [1000.0]
+    cache = Cache(tmp_path / "c.sqlite", clock=lambda: now[0])
+    cache.put("t", "k", "v", ttl=10)
+    now[0] = 1010.0
+    assert cache.get("t", "k") == "v"
+
+
+def test_how_long_each_answer_is_kept():
+    """In seconds, so a changed factor shows. Too long is an old price."""
+    assert TTL == {
+        "filters_data": 604_800, "stats_data": 604_800, "exchange_static": 604_800,
+        "trade_price": 43_200, "index_price": 21_600, "exchange_book": 21_600,
+        "exchange_fills": 3_600,
+    }

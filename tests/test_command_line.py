@@ -192,3 +192,142 @@ def test_a_listing_status_the_site_does_not_know_is_refused(tmp_path):
     path.write_text('status = "offline"\n')
     with pytest.raises(ValueError, match="offline"):
         load_config(path)
+
+
+# --- with the trade site ---------------------------------------------------
+
+
+class Trade:
+    """The trade client, as far as starting up asks of it."""
+
+    def __init__(self, *_args):
+        pass
+
+    def stats(self):
+        return {"result": [{"id": "explicit", "label": "Explicit", "entries": [
+            {"id": "explicit.stat_1", "text": "#% increased Zapping Speed", "type": "explicit"}]}]}
+
+
+@pytest.fixture
+def online(monkeypatch, closed):
+    """Trade on and scripted; the list holds each `_price_item` call."""
+    calls = []
+    fills = Snapshot({"Divine Orb": (400.0, 1e6)}, None)
+
+    def priced(item, index, rates, mod_index, *_rest):
+        trade, _cache, cfg, exchange, fills_ = _rest[3:]
+        calls.append(types.SimpleNamespace(rates=rates, mods=mod_index, trade=trade,
+                                           cfg=cfg, exchange=exchange, fills=fills_))
+        return cli.report.PricedItem(
+            name=item["baseType"], item_class=cli.classify(item), price_ex=None,
+            source="unpriced", tag="junk", searches_used=2)
+
+    monkeypatch.setattr(cli, "TradeClient", Trade)
+    monkeypatch.setattr(cli, "ExchangeClient", lambda *_args: "exchange")
+    monkeypatch.setattr(cli, "_price_item", priced)
+    monkeypatch.setattr(cli, "exchange_rates",
+                        lambda _ex, rates, fills: {**rates, "divine": fills.get("Divine Orb")[0]})
+    monkeypatch.setattr(Scout, "exchange_fills", lambda *_a, **_kw: fills, raising=False)
+    monkeypatch.setattr(Scout, "cached_fills", lambda *_a: fills, raising=False)
+    return calls
+
+
+@pytest.mark.parametrize("flags, trade, force", [
+    ([], True, False), (["--force"], True, True), (["--no-trade"], False, False),
+])
+def test_the_flags_reach_the_pricer(monkeypatch, online, flags, trade, force):
+    monkeypatch.setattr(cli.sys, "stdin", io.StringIO(DIVINE))
+    assert cli.main(["price", *flags]) == 0
+    (call,) = online
+    assert (isinstance(call.trade, Trade), call.exchange == "exchange") == (trade, trade)
+    assert call.cfg.force is force
+    assert call.rates["divine"] == (400.0 if trade else 320.0), "fills beat the index"
+    assert bool(call.fills) is trade
+
+
+def test_a_mod_only_the_trade_site_knows_can_be_searched(online):
+    """Dropped, it is left off every search and the item reads as a plainer one."""
+    listed = cli.load_mods()
+    plain, full = cli._mod_index(listed, None), cli._mod_index(listed, Trade())
+    assert len(full) == len(plain) + 1
+    assert set(plain) < set(full)
+
+
+@pytest.mark.parametrize("flag, config, asked", [
+    ([], "", False), (["--hardcore"], "", True), ([], "hardcore = true\n", True),
+])
+def test_hardcore_is_asked_for_by_flag_or_by_config(monkeypatch, tmp_path, capsys, closed,
+                                                    flag, config, asked):
+    path, seen = tmp_path / "config.toml", []
+    path.write_text(config)
+    monkeypatch.setattr(cli, "load_config", lambda _path: load_config(path))
+    monkeypatch.setattr(Scout, "league",
+                        lambda _self, _name, hardcore: seen.append(hardcore) or LEAGUE)
+    assert cli.main([*flag, "leagues"]) == 0
+    assert seen == [asked]
+    assert capsys.readouterr().out.startswith("current league : ")
+
+
+@pytest.mark.parametrize("should, entry, category, force, wanted", [
+    (True, "indexed", None, False, True), (False, "indexed", "Bows", True, True),
+    (False, "indexed", "Bows", False, False), (False, None, "Bows", False, True),
+    (False, None, "Fishing Rods", False, False),
+])
+def test_a_search_is_spent_on_what_the_index_cannot_price(should, entry, category, force,
+                                                          wanted):
+    item = {"itemClass": category, "baseType": "X", "rarity": "Rare", "frameType": 2}
+    verdict = types.SimpleNamespace(should_search=should)
+    assert cli.wants_search(verdict, entry, item, force) is wanted
+
+
+def test_without_force_said_no_search_is_forced():
+    verdict = types.SimpleNamespace(should_search=False)
+    assert cli.wants_search(verdict, "indexed", {}) is False
+
+
+def test_a_session_with_trade_on_counts_and_shows_what_is_left(monkeypatch, capsys, online):
+    from sox.ggg.governor import Budget
+
+    session = types.SimpleNamespace(budget=lambda name: Budget(11, 15, 60),
+                                    down=lambda name: 0.0)
+    monkeypatch.setattr(cli, "_ggg_session", lambda *_args: session)
+    monkeypatch.setattr(clipboard, "describe_backend", lambda: "test")
+    monkeypatch.setattr(cli.sys, "stdin", io.StringIO(""))
+    args = types.SimpleNamespace(poll=1, no_trade=False)
+    cfg = types.SimpleNamespace(user_agent="x", status="any", league=None,
+                                max_searches=4, force=False)
+    assert cli.run_watch(args, cfg, None, Scout(), LEAGUE, iter([DIVINE, CHAOS])) == 0
+    out = capsys.readouterr().out
+    assert "1 div = 400 ex" in out
+    assert "2 junk" in out and "unpriced" not in out and "4 searches" in out
+    assert "11/15 left (60s window)" in out
+    assert [call.rates["divine"] for call in online] == [400.0, 400.0]
+    session.down = lambda name: 600.0
+    assert cli._down(session) == 600.0 and cli._down(None) == 0.0
+    assert cli._budget(None) is None
+
+
+def test_a_refreshed_snapshot_changes_the_rate_between_two_items(monkeypatch, capsys, online):
+    landed = iter([False, True])
+    newer = Snapshot({"Divine Orb": (440.0, 1e6)}, None)
+
+    class Fills(cli.LiveFills):
+        def refresh(self, *_args, **_kw):
+            pass
+
+        def take_update(self):
+            if next(landed):
+                self._current = newer
+                return True
+            return False
+
+    monkeypatch.setattr(cli, "LiveFills", Fills)
+    monkeypatch.setattr(cli, "_ggg_session", lambda *_args: None)
+    monkeypatch.setattr(clipboard, "describe_backend", lambda: "test")
+    monkeypatch.setattr(cli.sys, "stdin", io.StringIO(""))
+    args = types.SimpleNamespace(poll=1, no_trade=False)
+    cfg = types.SimpleNamespace(user_agent="x", status="any", league=None,
+                                max_searches=4, force=False)
+    cli.run_watch(args, cfg, None, Scout(), LEAGUE, iter([DIVINE, CHAOS]))
+    assert [call.rates["divine"] for call in online] == [400.0, 440.0]
+    assert capsys.readouterr().out.count("1 div = 440 ex") == 1
