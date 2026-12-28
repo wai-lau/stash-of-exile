@@ -317,6 +317,12 @@ def _parse_section(section: list[str], item: dict) -> None:
         item["properties"].append({"name": key, "values": [[value, 0]]})
         matched_property = True
 
+    # A charm's or a flask's own numbers are sentences without a colon: "Lasts
+    # 3.40 Seconds", "Consumes 20 of 60 Charges on use", and what it does. Read
+    # as mods they were five red "unsearchable" rows on every charm.
+    if any(CHARGES_LINE.match(line) for line in section):
+        return
+
     # A section with no colons and no modifier header is either an implicit
     # (when advanced descriptions are off) or unique flavour text. Only lines
     # that look like a stat are kept.
@@ -352,6 +358,10 @@ NOTE_LINE = re.compile(r"^Note:\s*(.*)$", re.I)
 # reclaim this by shift-clicking this item." The reclaim sentence is the
 # tell; the verb rule below would take "Has" for a stat.
 COSMETIC_LINE = re.compile(r"reclaim this by shift-clicking", re.I)
+
+
+# Only the block of a flask's or a charm's own numbers carries this line.
+CHARGES_LINE = re.compile(r"^Currently has \d+ Charges?$", re.I)
 
 
 def _looks_like_mod(line: str) -> bool:

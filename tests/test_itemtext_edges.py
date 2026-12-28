@@ -136,3 +136,19 @@ def test_a_crafted_mod_counts_with_advanced_descriptions_off_too():
     parsed = item("+40 to maximum Life\n8% increased Attack Speed (crafted)")
     assert parsed["explicitMods"] == ["+40 to maximum Life", "8% increased Attack Speed"]
     assert parsed["craftedMods"] == ["8% increased Attack Speed"]
+
+
+@pytest.mark.parametrize("head, block", [
+    ("Item Class: Charms\nRarity: Magic\nSilver Charm",
+     "Lasts 3.40 (augmented) Seconds\nConsumes 20 of 60 (augmented) Charges on use\n"
+     "Currently has 0 Charges\nYour speed is unaffected by Slows"),
+    ("Item Class: Life Flasks\nRarity: Magic\nUltimate Life Flask",
+     "Recovers 920 Life over 3 Seconds\nConsumes 10 of 75 Charges on use\n"
+     "Currently has 75 Charges"),
+])
+def test_what_a_flask_says_of_its_charges_is_no_mod(head, block):
+    """Read as mods they were five red "unsearchable" rows on every charm."""
+    parsed = item("Quality: +14% (augmented)\n" + block, "Item Level: 80",
+                  "51% increased Charges", head=head)
+    assert parsed["explicitMods"] == ["51% increased Charges"]
+    assert parsed["properties"] == [{"name": "Quality", "values": [["+14%", 0]]}]
