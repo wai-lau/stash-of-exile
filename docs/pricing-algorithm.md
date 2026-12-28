@@ -753,7 +753,7 @@ itself can fall behind — its hourly snapshots stopped for a day on
 
 ---
 
-Generated from the implementation: `src/sox/cli.py` routes, and in
+Generated from the implementation: `src/sox/pricing.py` picks the source, and in
 `src/sox/valuation/` `candidates.py` says which uniques escalate,
 `worth.py` prices the mods, `query.py` builds the search (`equipment.py` floors
 the item's totals, `ladder.py` orders what widening drops, `waystones.py` scores

@@ -53,7 +53,7 @@ def test_coherence_reports_but_does_not_gate_the_search():
     A low score is worth reporting — it says the item is unremarkable — but
     withholding the price on account of it answers a question nobody asked.
     """
-    from sox.cli import wants_search
+    from sox.pricing import wants_search
     from sox.valuation import candidates
     from sox.valuation.allowlists import load_bases, load_uniques
 

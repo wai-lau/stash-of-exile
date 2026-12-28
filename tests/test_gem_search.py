@@ -47,7 +47,7 @@ def test_every_cut_gem_class_has_a_trade_category():
 
 
 def test_a_gem_the_index_lacks_is_searched_not_left_unpriced():
-    from sox.cli import wants_search
+    from sox.pricing import wants_search
 
     item = gem()
     assert classify(item) is ItemClass.GEM
@@ -107,7 +107,7 @@ def test_a_gem_the_index_lacks_is_priced_by_search_end_to_end(tmp_path):
     import types
 
     from sox.cache import Cache
-    from sox.cli import _price_item
+    from sox.pricing import price_item
     from sox.ggg.trade import Listing
 
     sent = []
@@ -125,7 +125,7 @@ def test_a_gem_the_index_lacks_is_priced_by_search_end_to_end(tmp_path):
         def ids(self):
             return {}
 
-    priced = _price_item(
+    priced = price_item(
         gem(), {}, {"exalted": 1.0}, MODS, BASES, UNIQUES, NOTABLES, OneRung(),
         Cache(tmp_path / "c.sqlite"),
         types.SimpleNamespace(status="any", max_searches=4, force=False),

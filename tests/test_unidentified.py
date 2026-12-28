@@ -8,7 +8,7 @@ import types
 
 import pytest
 
-from sox import cli, itemtext, report
+from sox import cli, itemtext, pricing, report
 from sox.cache import Cache
 from sox.ggg.session import SearchDown
 from sox.ggg.trade import Listing
@@ -61,9 +61,9 @@ def ex(*prices, total=None):
 @pytest.fixture
 def price(tmp_path, monkeypatch):
     def run(text, site, book=None):
-        monkeypatch.setattr(cli, "price_by_exchange", lambda *_a, **_k: book)
+        monkeypatch.setattr(pricing, "price_by_exchange", lambda *_a, **_k: book)
         item = itemtext.parse(text)
-        priced = cli._price_item(
+        priced = pricing.price_item(
             item, {}, RATES, cli.build_index(cli.load_mods()), cli.load_bases(),
             cli.load_uniques(), cli.load_notables(), site, Cache(tmp_path / "c.sqlite"),
             types.SimpleNamespace(status="securable", max_searches=6, force=False),

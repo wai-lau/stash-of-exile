@@ -12,7 +12,7 @@ from pathlib import Path
 import httpx
 import pytest
 
-from sox import cli, clipboard
+from sox import cli, clipboard, pricing
 from sox.config import load_config
 from sox.scout import IndexEntry, Snapshot
 from sox.valuation.rolls import roll_percentiles
@@ -130,7 +130,7 @@ def test_a_watch_session_prices_each_copy_and_skips_the_rest(monkeypatch, capsys
     (KeyError("mods"), "unexpected KeyError"),
 ])
 def test_an_item_that_fails_does_not_end_the_session(monkeypatch, capsys, failure, said):
-    real, seen = cli._price_item, []
+    real, seen = cli.price_item, []
 
     def flaky(item, *args, **kw):
         seen.append(item)
@@ -138,7 +138,7 @@ def test_an_item_that_fails_does_not_end_the_session(monkeypatch, capsys, failur
             raise failure
         return real(item, *args, **kw)
 
-    monkeypatch.setattr(cli, "_price_item", flaky)
+    monkeypatch.setattr(cli, "price_item", flaky)
     assert _watch(monkeypatch, [DIVINE, CHAOS]) == 0
     out = capsys.readouterr().out
     assert said in out
@@ -158,10 +158,10 @@ def test_a_stale_snapshot_is_said_and_a_fresh_one_is_not(monkeypatch, capsys):
 def test_the_best_roll_comes_from_the_item_before_the_template():
     entry = IndexEntry("X", 1.0, 1, {"explicit_mods": ["+(0-100) to maximum Life"]})
     item = {"explicitMods": ["+20 to maximum Life"]}
-    assert cli._best_roll(item, entry) == pytest.approx(0.2)
+    assert pricing.best_roll(item, entry) == pytest.approx(0.2)
     item["modRanges"] = {"+20 to maximum Life": (20.0, 10.0, 20.0)}
-    assert cli._best_roll(item, entry) == 1.0
-    assert cli._best_roll({"explicitMods": ["Cannot be Frozen"]}, None) is None
+    assert pricing.best_roll(item, entry) == 1.0
+    assert pricing.best_roll({"explicitMods": ["Cannot be Frozen"]}, None) is None
 
 
 def test_a_roll_is_read_against_its_own_line_whatever_the_order():
@@ -219,12 +219,12 @@ def online(monkeypatch, closed):
         calls.append(types.SimpleNamespace(rates=rates, mods=mod_index, trade=trade,
                                            cfg=cfg, exchange=exchange, fills=fills_))
         return cli.report.PricedItem(
-            name=item["baseType"], item_class=cli.classify(item), price_ex=None,
+            name=item["baseType"], item_class=pricing.classify(item), price_ex=None,
             source="unpriced", tag="junk", searches_used=2)
 
     monkeypatch.setattr(cli, "TradeClient", Trade)
     monkeypatch.setattr(cli, "ExchangeClient", lambda *_args: "exchange")
-    monkeypatch.setattr(cli, "_price_item", priced)
+    monkeypatch.setattr(cli, "price_item", priced)
     monkeypatch.setattr(cli, "exchange_rates",
                         lambda _ex, rates, fills: {**rates, "divine": fills.get("Divine Orb")[0]})
     monkeypatch.setattr(Scout, "exchange_fills", lambda *_a, **_kw: fills, raising=False)
@@ -277,12 +277,12 @@ def test_a_search_is_spent_on_what_the_index_cannot_price(should, entry, categor
                                                           wanted):
     item = {"itemClass": category, "baseType": "X", "rarity": "Rare", "frameType": 2}
     verdict = types.SimpleNamespace(should_search=should)
-    assert cli.wants_search(verdict, entry, item, force) is wanted
+    assert pricing.wants_search(verdict, entry, item, force) is wanted
 
 
 def test_without_force_said_no_search_is_forced():
     verdict = types.SimpleNamespace(should_search=False)
-    assert cli.wants_search(verdict, "indexed", {}) is False
+    assert pricing.wants_search(verdict, "indexed", {}) is False
 
 
 def test_a_session_with_trade_on_counts_and_shows_what_is_left(monkeypatch, capsys, online):

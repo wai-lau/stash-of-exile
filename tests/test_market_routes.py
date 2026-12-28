@@ -26,7 +26,7 @@ def test_the_rungs_walked_before_the_price_are_kept_with_their_listings(tmp_path
     import types
 
     from sox.cache import Cache
-    from sox.cli import _price_item
+    from sox.pricing import price_item
     from sox.ggg.trade import Listing
 
     class Ladder:
@@ -53,7 +53,7 @@ def test_the_rungs_walked_before_the_price_are_kept_with_their_listings(tmp_path
             return {}
 
     trade = Ladder()
-    priced = _price_item(
+    priced = price_item(
         load("TriResMinionBelt"), {}, {"exalted": 1.0}, MODS, BASES, UNIQUES, NOTABLES,
         trade, Cache(tmp_path / "c.sqlite"),
         types.SimpleNamespace(status="any", max_searches=4, force=False),
@@ -70,7 +70,7 @@ def test_a_capped_search_with_no_book_keeps_the_sample_and_its_note(tmp_path):
     import types
 
     from sox.cache import Cache
-    from sox.cli import _price_item
+    from sox.pricing import price_item
     from sox.ggg.trade import Listing
 
     class CappedRung:
@@ -86,7 +86,7 @@ def test_a_capped_search_with_no_book_keeps_the_sample_and_its_note(tmp_path):
             return {}
 
     item = load("RareItem")
-    priced = _price_item(
+    priced = price_item(
         item, {}, {"exalted": 1.0}, MODS, BASES, UNIQUES, NOTABLES,
         CappedRung(), Cache(tmp_path / "c.sqlite"),
         types.SimpleNamespace(status="any", max_searches=4, force=True),
@@ -103,7 +103,7 @@ def test_with_the_search_down_gear_is_priced_without_it(tmp_path):
     import types
 
     from sox.cache import Cache
-    from sox.cli import _price_item
+    from sox.pricing import price_item
 
     class Down:
         def down(self):
@@ -115,7 +115,7 @@ def test_with_the_search_down_gear_is_priced_without_it(tmp_path):
         fetch = search
 
     item = load("RareItem")
-    priced = _price_item(
+    priced = price_item(
         item, {}, {"exalted": 1.0}, MODS, BASES, UNIQUES, NOTABLES, Down(),
         Cache(tmp_path / "c.sqlite"),
         types.SimpleNamespace(status="any", max_searches=4, force=True),
@@ -134,7 +134,7 @@ def test_an_exchange_listed_item_is_priced_off_its_book_not_the_search(tmp_path)
     import types
 
     from sox.cache import Cache
-    from sox.cli import _price_item
+    from sox.pricing import price_item
     from sox.ggg.exchange import Book, Offer
 
     class NoSearch:
@@ -153,7 +153,7 @@ def test_an_exchange_listed_item_is_priced_off_its_book_not_the_search(tmp_path)
             return Book([], 0)
 
     item = load("Breachstone")
-    priced = _price_item(
+    priced = price_item(
         item, {}, {"exalted": 1.0}, MODS, BASES, UNIQUES, NOTABLES,
         NoSearch(), Cache(tmp_path / "c.sqlite"),
         types.SimpleNamespace(status="any", max_searches=4, force=False),
@@ -174,7 +174,7 @@ def test_one_sellers_book_does_not_outrank_the_index(tmp_path):
     import types
 
     from sox.cache import Cache
-    from sox.cli import _price_item
+    from sox.pricing import price_item
     from sox.ggg.exchange import Book, Offer
     from sox.scout import IndexEntry
 
@@ -190,7 +190,7 @@ def test_one_sellers_book_does_not_outrank_the_index(tmp_path):
 
     index = {"Omen of Sinistral Crystallisation":
              IndexEntry("Omen of Sinistral Crystallisation", 275.0, 118, {})}
-    priced = _price_item(
+    priced = price_item(
         load("OmenSinistral"), index, {"exalted": 1.0, "divine": 580.0},
         MODS, BASES, UNIQUES, NOTABLES, None, Cache(tmp_path / "c.sqlite"),
         types.SimpleNamespace(status="any", max_searches=4, force=False),
@@ -210,7 +210,7 @@ def test_with_the_exchange_locked_out_a_commodity_is_priced_off_the_index(tmp_pa
     import types
 
     from sox.cache import Cache
-    from sox.cli import _price_item
+    from sox.pricing import price_item
     from sox.ggg.session import SearchDown
     from sox.scout import IndexEntry
 
@@ -224,7 +224,7 @@ def test_with_the_exchange_locked_out_a_commodity_is_priced_off_the_index(tmp_pa
 
     index = {"Omen of Sinistral Crystallisation":
              IndexEntry("Omen of Sinistral Crystallisation", 275.0, 118, {})}
-    priced = _price_item(
+    priced = price_item(
         load("OmenSinistral"), index, {"exalted": 1.0, "divine": 580.0},
         MODS, BASES, UNIQUES, NOTABLES, None, Cache(tmp_path / "c.sqlite"),
         types.SimpleNamespace(status="any", max_searches=4, force=False),

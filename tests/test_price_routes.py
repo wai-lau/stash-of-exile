@@ -5,11 +5,12 @@ between them. A wrong turn still prints a price, only from the wrong market.
 """
 
 import types
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
 
-from sox import cli, itemtext, report
+from sox import cli, itemtext, pricing, report
 from sox.ggg.session import SearchDown
 from sox.scout import IndexEntry
 from sox.valuation.exchange_pricer import BulkPrice
@@ -49,10 +50,10 @@ def price(monkeypatch):
             read.append(name_)
             return answer(book)
 
-        monkeypatch.setattr(cli, "price_by_search", search)
-        monkeypatch.setattr(cli, "price_by_exchange", read_book)
+        monkeypatch.setattr(pricing, "price_by_search", search)
+        monkeypatch.setattr(pricing, "price_by_exchange", read_book)
         item = item or itemtext.parse((FIXTURES / f"{name}.txt").read_text())
-        priced = cli._price_item(
+        priced = pricing.price_item(
             item, index or {}, RATES, cli.build_index(cli.load_mods()),
             cli.load_bases(), cli.load_uniques(), cli.load_notables(),
             types.SimpleNamespace(down=lambda: down) if trade else None, None,
@@ -107,8 +108,8 @@ def test_what_the_index_prices_is_not_searched_unless_forced(price):
 def test_a_rare_that_cannot_be_searched_keeps_its_mods_price(price, monkeypatch, liked,
                                                              trade, down, tag):
     """Whatever the score thinks of it: "JUNK" stood under "about 67 ex"."""
-    real = cli.candidates.assess
-    monkeypatch.setattr(cli.candidates, "assess", lambda *args, **kw: cli.replace(
+    real = pricing.candidates.assess
+    monkeypatch.setattr(pricing.candidates, "assess", lambda *args, **kw: replace(
         real(*args, **kw), should_search=liked))
     priced, asked, _ = price("RareItem", trade=trade, down=down)
     assert asked == []
@@ -265,8 +266,8 @@ def test_what_has_no_market_says_which_gap_it_fell_in(price, item, tag):
 ])
 def test_a_verdict_is_junk_only_when_the_score_said_so(price, monkeypatch, should, down, tag):
     """Junk is a judgement on the item, so a lockout must not be told as one."""
-    real = cli.candidates.assess
-    monkeypatch.setattr(cli.candidates, "assess", lambda *args, **kw: cli.replace(
+    real = pricing.candidates.assess
+    monkeypatch.setattr(pricing.candidates, "assess", lambda *args, **kw: replace(
         real(*args, **kw), should_search=should))
     item = {"itemClass": "Bows", "rarity": "Magic", "baseType": "Rider Bow", "frameType": 1}
     priced, _, _ = price("", item=item, trade=bool(down), down=down)

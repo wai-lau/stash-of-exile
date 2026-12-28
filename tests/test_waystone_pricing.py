@@ -28,7 +28,7 @@ def test_a_waystone_is_priced_off_its_tiers_bulk_book_without_a_search(tmp_path)
     import types
 
     from sox.cache import Cache
-    from sox.cli import _price_item
+    from sox.pricing import price_item
     from sox.ggg.exchange import Book, Offer
     from sox.valuation.waystones import loot_score
 
@@ -48,7 +48,7 @@ def test_a_waystone_is_priced_off_its_tiers_bulk_book_without_a_search(tmp_path)
             return Book([], 0)
 
     item = load("RareMap")
-    priced = _price_item(
+    priced = price_item(
         item, {}, {"exalted": 1.0}, MODS, BASES, UNIQUES, NOTABLES,
         NoSearch(), Cache(tmp_path / "c.sqlite"),
         types.SimpleNamespace(status="any", max_searches=4, force=False),
@@ -68,7 +68,7 @@ def test_a_waystone_without_a_book_is_unpriced_but_still_scored(tmp_path):
     import types
 
     from sox.cache import Cache
-    from sox.cli import _price_item
+    from sox.pricing import price_item
     from sox.ggg.trade import Listing
 
     class OneRung:
@@ -80,7 +80,7 @@ def test_a_waystone_without_a_book_is_unpriced_but_still_scored(tmp_path):
                     for _ in hashes]
 
     item = load("RareMap")
-    priced = _price_item(
+    priced = price_item(
         item, {}, {"exalted": 1.0}, MODS, BASES, UNIQUES, NOTABLES, OneRung(),
         Cache(tmp_path / "c.sqlite"),
         types.SimpleNamespace(status="any", max_searches=4, force=False),
@@ -100,7 +100,7 @@ def test_a_waystone_worth_juicing_is_searched_on_its_totals(tmp_path):
     import types
 
     from sox.cache import Cache
-    from sox.cli import _price_item
+    from sox.pricing import price_item
     from sox.ggg.trade import Listing
     from sox.valuation.waystones import loot_score
 
@@ -119,7 +119,7 @@ def test_a_waystone_worth_juicing_is_searched_on_its_totals(tmp_path):
     item = load("RareMapFakeAllProps")
     assert loot_score(item) == (86, "juice it")
     trade = OneRung()
-    priced = _price_item(
+    priced = price_item(
         item, {}, {"exalted": 1.0}, MODS, BASES, UNIQUES, NOTABLES, trade,
         Cache(tmp_path / "c.sqlite"),
         types.SimpleNamespace(status="any", max_searches=4, force=False),
@@ -137,7 +137,7 @@ def test_a_stone_worth_running_is_searched_for_its_sale_price(tmp_path):
     import types
 
     from sox.cache import Cache
-    from sox.cli import _price_item
+    from sox.pricing import price_item
     from sox.ggg.trade import Listing
     from sox.valuation.waystones import loot_score
 
@@ -156,7 +156,7 @@ def test_a_stone_worth_running_is_searched_for_its_sale_price(tmp_path):
     item = load("SellableMap")
     assert loot_score(item) == (83, "juice it")
     trade = OneRung()
-    priced = _price_item(
+    priced = price_item(
         item, {}, {"exalted": 1.0}, MODS, BASES, UNIQUES, NOTABLES, trade,
         Cache(tmp_path / "c.sqlite"),
         types.SimpleNamespace(status="any", max_searches=4, force=False),
@@ -177,7 +177,7 @@ def test_a_stone_better_than_all_listed_is_searched_again_on_what_sells_it(tmp_p
     import types
 
     from sox.cache import Cache
-    from sox.cli import _price_item
+    from sox.pricing import price_item
     from sox.ggg.trade import Listing
     from sox.valuation.waystones import loot_score
 
@@ -196,7 +196,7 @@ def test_a_stone_better_than_all_listed_is_searched_again_on_what_sells_it(tmp_p
     item = load("JuicyMap")
     assert loot_score(item) == (107, "chase")
     trade = SecondAnswers()
-    priced = _price_item(
+    priced = price_item(
         item, {}, {"exalted": 1.0}, MODS, BASES, UNIQUES, NOTABLES, trade,
         Cache(tmp_path / "c.sqlite"),
         types.SimpleNamespace(status="any", max_searches=4, force=False),
@@ -215,7 +215,7 @@ def test_a_sixteen_with_nothing_as_good_listed_falls_to_its_tier_not_the_book(tm
     import types
 
     from sox.cache import Cache
-    from sox.cli import _price_item
+    from sox.pricing import price_item
     from sox.ggg.trade import Listing
 
     class TierOnlyAnswers:
@@ -242,7 +242,7 @@ def test_a_sixteen_with_nothing_as_good_listed_falls_to_its_tier_not_the_book(tm
 
     item = load("RareMapFakeAllProps")
     trade = TierOnlyAnswers()
-    priced = _price_item(
+    priced = price_item(
         item, {}, {"exalted": 1.0}, MODS, BASES, UNIQUES, NOTABLES, trade,
         Cache(tmp_path / "c.sqlite"),
         types.SimpleNamespace(status="any", max_searches=4, force=False),
@@ -263,7 +263,7 @@ def test_a_sixteens_floor_is_the_cheapest_listed_not_the_capped_samples(tmp_path
     import types
 
     from sox.cache import Cache
-    from sox.cli import _price_item
+    from sox.pricing import price_item
     from sox.ggg.trade import Listing
 
     class Cut:
@@ -288,7 +288,7 @@ def test_a_sixteens_floor_is_the_cheapest_listed_not_the_capped_samples(tmp_path
                     for _ in hashes]
 
     trade = Cut()
-    priced = _price_item(
+    priced = price_item(
         load("RareMapFakeAllProps"), {}, {"exalted": 1.0}, MODS, BASES, UNIQUES,
         NOTABLES, trade, Cache(tmp_path / "c.sqlite"),
         types.SimpleNamespace(status="any", max_searches=4, force=False),
@@ -308,7 +308,7 @@ def test_a_lockout_while_looking_for_the_floor_keeps_what_was_found(
     import types
 
     from sox.cache import Cache
-    from sox.cli import _price_item
+    from sox.pricing import price_item
     from sox.ggg.session import SearchDown
     from sox.ggg.trade import Listing
 
@@ -325,7 +325,7 @@ def test_a_lockout_while_looking_for_the_floor_keeps_what_was_found(
         def fetch(self, query_id, hashes):
             return [Listing(amount=73.0, currency="exalted", account="a") for _ in hashes]
 
-    priced = _price_item(
+    priced = price_item(
         load("RareMapFakeAllProps"), {}, {"exalted": 1.0}, MODS, BASES, UNIQUES,
         NOTABLES, RunsOut(), Cache(tmp_path / "c.sqlite"),
         types.SimpleNamespace(status="any", max_searches=1, force=False),
@@ -338,7 +338,7 @@ def test_a_sixteens_capped_search_keeps_the_sample_not_the_book(tmp_path):
     import types
 
     from sox.cache import Cache
-    from sox.cli import _price_item
+    from sox.pricing import price_item
     from sox.ggg.trade import Listing
 
     class Capped:
@@ -356,7 +356,7 @@ def test_a_sixteens_capped_search_keeps_the_sample_not_the_book(tmp_path):
         def book(self, item_id, have="exalted"):
             raise AssertionError("a sixteen is never priced off the book")
 
-    priced = _price_item(
+    priced = price_item(
         load("RareMapFakeAllProps"), {}, {"exalted": 1.0}, MODS, BASES, UNIQUES,
         NOTABLES, Capped(), Cache(tmp_path / "c.sqlite"),
         types.SimpleNamespace(status="any", max_searches=4, force=False),
@@ -370,7 +370,7 @@ def test_a_stone_under_the_search_gate_is_not_searched(tmp_path):
     import types
 
     from sox.cache import Cache
-    from sox.cli import _price_item
+    from sox.pricing import price_item
     from sox.valuation.waystones import loot_score
 
     class NoSearch:
@@ -381,7 +381,7 @@ def test_a_stone_under_the_search_gate_is_not_searched(tmp_path):
 
     item = load("GhostExpedition")
     assert loot_score(item) == (65, "run it")
-    priced = _price_item(
+    priced = price_item(
         item, {}, {"exalted": 1.0}, MODS, BASES, UNIQUES, NOTABLES, NoSearch(),
         Cache(tmp_path / "c.sqlite"),
         types.SimpleNamespace(status="any", max_searches=4, force=False),
@@ -397,7 +397,7 @@ def test_a_searched_stone_with_no_comparable_falls_back_to_the_book_as_a_floor(t
     import types
 
     from sox.cache import Cache
-    from sox.cli import _price_item
+    from sox.pricing import price_item
     from sox.ggg.exchange import Book, Offer
 
     class NothingListed:
@@ -417,7 +417,7 @@ def test_a_searched_stone_with_no_comparable_falls_back_to_the_book_as_a_floor(t
             return Book([], 0)
 
     item = load("SellableMap")
-    priced = _price_item(
+    priced = price_item(
         item, {}, {"exalted": 1.0}, MODS, BASES, UNIQUES, NOTABLES,
         NothingListed(), Cache(tmp_path / "c.sqlite"),
         types.SimpleNamespace(status="any", max_searches=4, force=False),
@@ -435,7 +435,7 @@ def test_with_the_search_down_a_stone_keeps_its_loot_and_its_book(tmp_path):
     import types
 
     from sox.cache import Cache
-    from sox.cli import _price_item
+    from sox.pricing import price_item
     from sox.ggg.exchange import Book, Offer
 
     class Down:
@@ -457,7 +457,7 @@ def test_with_the_search_down_a_stone_keeps_its_loot_and_its_book(tmp_path):
             return Book([], 0)
 
     item = load("SellableMap")   # for sale: would search, if it could
-    priced = _price_item(
+    priced = price_item(
         item, {}, {"exalted": 1.0}, MODS, BASES, UNIQUES, NOTABLES, Down(),
         Cache(tmp_path / "c.sqlite"),
         types.SimpleNamespace(status="any", max_searches=4, force=False),

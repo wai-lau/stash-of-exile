@@ -253,7 +253,7 @@ def test_an_unmapped_class_says_so_rather_than_blaming_the_index(tmp_path):
     import types
 
     from sox.cache import Cache
-    from sox.cli import _price_item
+    from sox.pricing import price_item
 
     rod = itemtext.parse(
         "Item Class: Fishing Rods\nRarity: Rare\nX\nY\n"
@@ -261,7 +261,7 @@ def test_an_unmapped_class_says_so_rather_than_blaming_the_index(tmp_path):
         "{ Prefix Modifier }\n+96(90-100) to maximum Life\n"
     )
     assert category_for(rod) is None
-    priced = _price_item(
+    priced = price_item(
         rod, {}, {"exalted": 1.0}, MODS, BASES, UNIQUES, NOTABLES, None,
         Cache(tmp_path / "c.sqlite"),
         types.SimpleNamespace(status="any", max_searches=4, force=False),
