@@ -18,6 +18,7 @@ from sox.valuation.query import (
     meets_without_runes,
     query_hash,
 )
+from sox.valuation.unidentified import is_unidentified
 
 FETCH_LIMIT = 10   # the fetch endpoint takes at most 10 hashes per call
 FETCH_CEILING = 30  # at most three calls when rune-inflated listings thin it
@@ -149,6 +150,9 @@ def price_by_search(
     best_at: int | None = None     # best's index in walked, when it is thin
     walked: list[tuple[int, int, tuple[float, ...]]] = []
     seen: set[str] = set()
+    # An unidentified item's next rung gives up its tier, which is most of its
+    # price: a few of the same tier say more than a hundred of any.
+    enough = ("firm", "thin") if is_unidentified(item) else ("firm",)
 
     # The budget is spent on SEARCHES, not on rungs. A rung answered from the
     # cache, or one that repeats the rung above it, costs no API call and must
@@ -188,7 +192,7 @@ def price_by_search(
             result = TradeResult(**{**kept, "from_cache": True,
                                     "prices": tuple(cached.get("prices", ())),
                                     "rungs": ()})
-            if result.confidence == "firm":
+            if result.confidence in enough:
                 best, best_at = result, None
                 break
             if best is None:
@@ -263,7 +267,7 @@ def price_by_search(
         # Keep the first usable answer, but keep relaxing while the sample is
         # too small to trust — a wider search finds the ordinary listings that
         # actually set the price.
-        if result.confidence == "firm":
+        if result.confidence in enough:
             best, best_at = result, None
             break
         if best is None:

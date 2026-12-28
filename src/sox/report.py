@@ -26,6 +26,7 @@ from sox.valuation.query import (
     waystone_stat_texts,
 )
 from sox.valuation.trade_pricer import SEARCH_CAP
+from sox.valuation.unidentified import RUNG_NAMES, describe, is_unidentified
 from sox.valuation.worth import Worth, ask_for, week_range
 
 # The market row is the answer; everything else on screen explains it.
@@ -218,7 +219,10 @@ def _price_lines(item: dict, priced: PricedItem, rates: dict[str, float]) -> lis
         elif priced.tag == "mods-only":
             out.append("  price      not searched — go by the mods above")
         elif priced.tag == "unpriced:unidentified":
-            out.append("  price      not priced — identify it first")
+            out.append("  price      not searched — identify it first")
+        elif priced.tag == "unpriced:not-traded-unidentified":
+            out.append("  price      not traded unidentified — nobody lists this base")
+            out.append("             identify it to see what it is worth")
         elif priced.tag == "unpriced:search-down":
             out.append(f"  price      not priced — search down, "
                        f"{priced.search_down / 60:.0f} min left")
@@ -288,13 +292,16 @@ def _price_lines(item: dict, priced: PricedItem, rates: dict[str, float]) -> lis
         # The rungs above the price, each too thin to price on and each an
         # answer the firm rung cannot give: what the buyer of THIS item sees.
         # One belt at 35 divine is a result; so is nothing at all.
+        width = 17 if is_unidentified(item) else 14
         for i, (asked, matches, prices) in enumerate(priced.rungs):
             label = f"all {asked} stats" if i == 0 else f"{asked} stats"
+            if is_unidentified(item):
+                label = RUNG_NAMES[i]
             found = f"{matches} listing" + ("" if matches == 1 else "s")
             if prices:
                 found += " — " + ", ".join(fmt_row(list(prices), rates))
             out.append(("  tighter    " if i == 0 else "             ")
-                       + f"{label:<14}{found}")
+                       + f"{label:<{width}}{found}")
         # Last, with the other caveats: the numbers are the answer, and this
         # says how to read them. Live, a ring whose comparables ran 1 / 20 /
         # 45 ex was reported as a 1 ex item, and four items priced that way
@@ -469,6 +476,7 @@ def render(item: dict, priced: PricedItem, rates: dict[str, float]) -> str:
         # The row shows where the corrupted flag came from — the small red
         # word at the tooltip's foot.
         + ("corrupted · " if item.get("corrupted") else "")
+        + (f"{describe(item)} · " if is_unidentified(item) else "")
         + f"{priced.item_class_name or priced.item_class}"
         + (f" → {priced.category}" if priced.category else "")
         + (f"   ilvl {item['ilvl']}" if item.get("ilvl") else "")

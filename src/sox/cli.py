@@ -48,6 +48,7 @@ from sox.valuation.query import (
     waystone_tier,
 )
 from sox.valuation.trade_pricer import price_by_search
+from sox.valuation.unidentified import RUNGS, is_unidentified
 from sox.valuation.worth import estimate
 
 ITEM_SEPARATOR = "\n\n"
@@ -432,6 +433,33 @@ def _price_item(item, index, rates, mod_index, base_rules, unique_rules,
     return replace(priced, exchange_down=refused) if refused else priced
 
 
+def _price_unidentified(item, item_class, verdict, trade, cache, rates,
+                        cfg) -> report.PricedItem | None:
+    """Priced against the other unidentified copies of its base; None when the
+    trade site has no category to ask under."""
+    category = category_for(item)
+    if category is None:
+        return None
+    result = price_by_search(item, category, {}, {}, trade, cache, rates,
+                             status=cfg.status, max_searches=cfg.max_searches,
+                             true_low=category == "map.waystone")
+    priced = result.ceiling_ex is not None
+    # Nothing found, so the report states the widest question that was asked.
+    rung = result.relax_used if priced else len(RUNGS) - 1
+    return report.PricedItem(
+        name=display_name(item), item_class=item_class,
+        price_ex=result.ceiling_ex, source="trade" if priced else "unpriced",
+        tag=result.tag if priced else "unpriced:not-traded-unidentified",
+        reason=verdict.reason, listings=result.listings, matches=result.matches,
+        median_ex=result.median_ex, p25_ex=result.p25_ex,
+        confidence=result.confidence, skewed=result.skewed,
+        relax_used=result.relax_used, rungs=result.rungs,
+        searches_used=result.searches_used, from_cache=result.from_cache,
+        query_stats=tuple(explain_query(item, {}, {}, relax=rung)),
+        **_identity_fields(item),
+    )
+
+
 def _price(item, index, rates, mod_index, base_rules, unique_rules,
            notables, trade, cache, cfg, exchange, book) -> report.PricedItem:
     """`book(name)` is the exchange read, or None when it is refused."""
@@ -455,6 +483,17 @@ def _price(item, index, rates, mod_index, base_rules, unique_rules,
     # item is priced with what is left — the index, the book, the loot
     # score — and the report says the search was down.
     search_down = float(getattr(trade, "down", lambda: 0.0)()) if trade is not None else 0.0
+    if is_unidentified(item) and trade is not None and not search_down:
+        try:
+            found = _price_unidentified(item, item_class, verdict, trade, cache,
+                                        rates, cfg)
+        except SearchDown as exc:
+            found, search_down = None, exc.seconds
+        # A waystone nobody lists unidentified still has its tier's book, except
+        # a sixteen, whose book is bait.
+        if found is not None and (found.price_ex is not None or sixteen
+                                  or category_for(item) != "map.waystone"):
+            return found
     if category_for(item) == "map.waystone" and (search_down or not (asks or sixteen)):
         bulk = None
         if exchange is not None and item.get("baseType") and not sixteen:
@@ -650,7 +689,7 @@ def _price(item, index, rates, mod_index, base_rules, unique_rules,
         tag = f"unpriced:no-category:{item.get('itemClass') or item_class}"
     elif worth is not None and not search_down:
         tag = "mods-only"
-    elif not item.get("identified", True):
+    elif is_unidentified(item):
         # No mod is known, so the score is nought and "junk" would be a verdict
         # on an item nobody has seen.
         tag = "unpriced:search-down" if search_down else "unpriced:unidentified"

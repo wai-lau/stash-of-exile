@@ -112,6 +112,7 @@ session, so sox holds no credentials at all.
 | Rares, jewels | trade search for "the cheapest item at least as good as yours", every mod on the item in the first search, each compared at the floor of its roll's tier — a point under your roll is the same good |
 | Normal and magic bases | the same search, pinned to the base and floored at its item level. Every gear search also floors the rune socket count, and quality past the 20% a whetstone can reach |
 | Waystones | a loot score, a search for a good stone or a Tier 16 (run it or sell it?), the bulk book for the rest. [What pays](docs/waystones.md) |
+| Anything unidentified | trade search among other unidentified copies of the same base, tier and item level. The report says so when nobody lists one |
 | Tablets, relics, charms | trade search; no index covers them. A plain unit the exchange lists by name takes its bulk book instead — a rolled one is searched on its mods |
 | Anything allocating a notable | searched by the exact notable — a Megalomaniac's rolled notables, or a corrupted amulet's instill. An uncorrupted amulet's instill is never searched: the buyer can redo it, so it is not the good |
 

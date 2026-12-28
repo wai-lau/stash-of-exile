@@ -101,6 +101,7 @@ their book-or-search choice is deliberate per stone.
 | Jewel allocating a notable | always search | Value is *which* notables; the index reports ~1 ex for all 25,000 Megalomaniacs. |
 | Unique | index unless escalated | See below. |
 | Rare gear | always search | Its mods are also priced one by one (stage 04), which needs no search. |
+| Anything unidentified | search among the unidentified | Asked for by base, tier and item level. See [Unidentified items](#unidentified-items). |
 | Magic, normal gear | always search | No index covers gear. With no search (`--no-trade`, a lockout), one scoring under 4 is called junk. |
 
 A unique escalates from index to search when *any* holds:
@@ -432,6 +433,25 @@ prefix marks) would be priced at nothing. Ward, block and spirit are
 compared as shown.
 
 A unique keeps its rolls because they are all that separates two copies.
+
+#### Unidentified items
+
+An unidentified item is compared only with other unidentified copies
+(`identified = No`) of its rarity and base, since its mods are not known.
+Two floors go with that: the tier behind the word, as in "Unidentified
+(Tier 5)", and the item level. The tier is most of the price. On 2026-12-28
+the ten cheapest unidentified rare rings asked 1 augmentation at any tier and
+1 to 5 chaos at tier 5.
+
+When fewer than three are listed, the item level is given up first and the
+tier second, and the report calls the result a floor. Three listings are
+enough to stop here, where other items need eight: the next step would
+compare a tier 5 item with tier 1 ones. When nobody lists the base at all, the
+report says `not traded unidentified`.
+
+A waystone is asked for by its own tier alone, and falls back on that tier's
+bulk book, except a sixteen. A unique's name is not shown until it is
+identified, so its price is that of any unique on the base.
 
 #### Waystones
 

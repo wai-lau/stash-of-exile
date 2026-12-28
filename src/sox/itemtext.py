@@ -91,7 +91,7 @@ FLAGS = {
     "split": "split",
 }
 
-UNIDENTIFIED_TIER = re.compile(r"(?<=^unidentified)\s*\(tier \d+\)$")
+UNIDENTIFIED_TIER = re.compile(r"(?<=^unidentified)\s*\(tier (\d+)\)$")
 
 # A twice-corrupted item prints only "Twice Corrupted" — never "Corrupted" as
 # well — so the plain flag has to be implied or the item reads as untouched.
@@ -264,6 +264,9 @@ def _parse_section(section: list[str], item: dict) -> None:
         if key:
             if key == "unidentified":
                 item["identified"] = False
+                tier = UNIDENTIFIED_TIER.search(line.strip().lower())
+                if tier:
+                    item["unidentifiedTier"] = int(tier.group(1))
             else:
                 item[FLAGS[key]] = True
                 implied = IMPLIES.get(FLAGS[key])

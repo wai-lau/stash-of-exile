@@ -18,6 +18,7 @@ from dataclasses import replace
 
 from functools import lru_cache
 
+from sox.valuation import unidentified
 from sox.valuation.allowlists import (
     ModEntry,
     load_base_types,
@@ -1229,6 +1230,10 @@ def _build(
     One function, because the report is evidence about the price and the two
     used to be derived separately from the same item.
     """
+    if unidentified.is_unidentified(item):
+        query, shown = unidentified.build(item, category, status, relax)
+        return query, "", [], shown
+
     max_stats = RELAX_STEPS[min(relax, len(RELAX_STEPS) - 1)]
     scale = 1.0  # minimums are never lowered; see RELAX_STEPS
 
