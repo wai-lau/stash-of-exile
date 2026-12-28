@@ -15,7 +15,8 @@ from sox.ggg.trade import Listing
 from sox.report import fmt_price
 from sox.valuation.allowlists import load_bases, load_mods, load_notables
 from sox.valuation.mods import build_index
-from sox.valuation.query import RELAX_STEPS, build_query, category_for, query_hash
+from sox.valuation.categories import category_for
+from sox.valuation.query import RELAX_STEPS, build_query, query_hash
 from sox.valuation.trade_pricer import MIN_SAMPLE, price_by_search
 
 MODS = build_index(load_mods())
@@ -192,7 +193,8 @@ def test_explanation_matches_the_rung_used():
 
 def test_minimums_are_never_lowered():
     """Searching below your own values prices a WORSE item, not yours."""
-    from sox.valuation.query import build_query, category_for
+    from sox.valuation.categories import category_for
+    from sox.valuation.query import build_query
 
     def minimums(relax):
         q = build_query(ITEM, category_for(ITEM), MODS, NOTABLES, relax=relax)
@@ -230,7 +232,8 @@ def test_the_first_search_asks_for_the_whole_item():
 
 def test_widening_drops_the_worst_tier_mod_first():
     """Tier 1 is the best roll, so the highest tier number goes first."""
-    from sox.valuation.query import build_query, category_for
+    from sox.valuation.categories import category_for
+    from sox.valuation.query import build_query
 
     item = itemtext.parse(
         "Item Class: Bows\nRarity: Rare\nTest Bow\nRider Bow\n"
@@ -307,7 +310,8 @@ def test_local_defences_are_searched_as_equipment_filters():
     builder rather than by the allowlist.
     """
     from sox.valuation.mods import normalize_mod
-    from sox.valuation.query import build_query, category_for
+    from sox.valuation.categories import category_for
+    from sox.valuation.query import build_query
 
     for text in ("#% increased Evasion Rating", "#% increased Armour"):
         assert normalize_mod(text) not in MODS, f"{text} must not be a stat"
@@ -367,7 +371,8 @@ def test_a_weapon_is_searched_on_its_dps():
     traded off against damage rather than added to it, so a minimum on either
     excludes comparables rather than weak items.
     """
-    from sox.valuation.query import build_query, category_for
+    from sox.valuation.categories import category_for
+    from sox.valuation.query import build_query
 
     staff = itemtext.parse(
         "Item Class: Quarterstaves\nRarity: Rare\nX\nBolting Quarterstaff\n"
@@ -393,7 +398,8 @@ def test_a_damage_mod_covered_by_dps_is_not_also_a_stat_filter():
     """Left as a stat filter it would be asked for twice — and worse, it pins
     the SOURCE: a weapon with the same elemental DPS rolled as fire instead of
     cold is a comparable, and "Adds # to # Cold Damage" excludes it."""
-    from sox.valuation.query import build_query, category_for, defence_mod_texts
+    from sox.valuation.categories import category_for
+    from sox.valuation.query import build_query, defence_mod_texts
 
     mace = itemtext.parse(
         "Item Class: One Hand Maces\nRarity: Rare\nPain Ram\nBandit Mace\n"
@@ -444,7 +450,8 @@ def test_requirements_are_capped_not_floored():
     comparable; one demanding more is not. It is also what separates a Bandit
     Mace from the whole one-handed mace category.
     """
-    from sox.valuation.query import build_query, category_for
+    from sox.valuation.categories import category_for
+    from sox.valuation.query import build_query
 
     mace = itemtext.parse(
         "Item Class: One Hand Maces\nRarity: Rare\nPain Ram\nBandit Mace\n"
@@ -469,7 +476,8 @@ def test_added_damage_filters_on_the_average():
     (the average) returns 8. Passing the low asks for items at least as good
     as the BOTTOM of the range, which is a different question.
     """
-    from sox.valuation.query import build_query, category_for, filter_value
+    from sox.valuation.categories import category_for
+    from sox.valuation.query import build_query, filter_value
 
     assert filter_value("Adds # to # Cold Damage", [121.0, 183.0]) == 152.0
     assert filter_value("# to maximum Life", [96.0]) == 96.0
@@ -494,7 +502,8 @@ def test_default_status_is_instant_buyout():
     3ex item in the hundreds.
     """
     from sox.config import Config
-    from sox.valuation.query import build_query, category_for
+    from sox.valuation.categories import category_for
+    from sox.valuation.query import build_query
 
     assert Config().status == "securable"
     query = build_query(ITEM, category_for(ITEM), MODS, NOTABLES,
@@ -552,7 +561,8 @@ def test_a_local_mod_is_never_constrained_twice():
     On the sceptre the equipment filter covers it, so it must not also appear
     as a stat filter; on the amulet there is no such property, so it must.
     """
-    from sox.valuation.query import build_query, category_for
+    from sox.valuation.categories import category_for
+    from sox.valuation.query import build_query
 
     sceptre = itemtext.parse(
         "Item Class: Sceptres\nRarity: Rare\nX\nRattling Sceptre\n"
@@ -584,7 +594,8 @@ def test_pseudo_totals_replace_the_mods_that_feed_them():
     the pseudo total returns 2,128 — the difference is items carrying the
     stat across several mods, which a per-mod filter cannot see.
     """
-    from sox.valuation.query import build_query, category_for, pseudo_totals
+    from sox.valuation.categories import category_for
+    from sox.valuation.query import build_query, pseudo_totals
 
     item = itemtext.parse(
         "Item Class: Helmets\nRarity: Rare\nX\nFreebooter Cap\n"
@@ -604,7 +615,8 @@ def test_pseudo_totals_replace_the_mods_that_feed_them():
 
 def test_notables_outrank_pseudo_totals_and_mods():
     """A notable identifies the item; it must survive the whole ladder."""
-    from sox.valuation.query import RELAX_STEPS, build_query, category_for
+    from sox.valuation.categories import category_for
+    from sox.valuation.query import RELAX_STEPS, build_query
 
     from pathlib import Path
     fixtures = Path(__file__).parent / "fixtures" / "items"
@@ -1008,7 +1020,8 @@ def test_the_explanation_only_names_stats_the_query_actually_asks_for():
     damage mods had all become one DPS filter, it still read "searched as
     elemental" with no elemental stat in the query at all.
     """
-    from sox.valuation.query import build_query, category_for, explain_selection
+    from sox.valuation.categories import category_for
+    from sox.valuation.query import build_query, explain_selection
 
     mace = itemtext.parse(
         "Item Class: One Hand Maces\nRarity: Rare\nPain Ram\nBandit Mace\n"

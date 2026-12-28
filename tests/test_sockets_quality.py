@@ -22,7 +22,8 @@ from sox.valuation.allowlists import load_mods, load_notables
 from sox.valuation.classify import ItemClass
 from sox.valuation.mods import build_index
 from sox.valuation.properties import socket_count
-from sox.valuation.query import build_query, category_for, explain_query
+from sox.valuation.categories import category_for
+from sox.valuation.query import build_query, explain_query
 
 MODS = build_index(load_mods())
 NOTABLES = load_notables()

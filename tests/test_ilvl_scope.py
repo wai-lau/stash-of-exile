@@ -15,7 +15,8 @@ from pathlib import Path
 from sox import itemtext
 from sox.valuation.allowlists import load_mods, load_notables
 from sox.valuation.mods import build_index
-from sox.valuation.query import build_query, category_for
+from sox.valuation.categories import category_for
+from sox.valuation.query import build_query
 
 MODS = build_index(load_mods())
 NOTABLES = load_notables()

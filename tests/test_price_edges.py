@@ -20,7 +20,7 @@ from sox.valuation.exchange_pricer import (
     stock_weighted_quantile,
 )
 from sox.valuation.mods import build_index
-from sox.valuation.query import category_for
+from sox.valuation.categories import category_for
 from sox.valuation.trade_pricer import (
     SEARCH_CAP,
     UNDER_CAP_TRIES,

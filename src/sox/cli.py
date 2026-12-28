@@ -37,8 +37,8 @@ from sox.valuation.rolls import (
     roll_score,
     roll_score_from_item,
 )
+from sox.valuation.categories import category_for
 from sox.valuation.query import (
-    category_for,
     explain_query,
     explain_selection,
     loot_score,

@@ -10,13 +10,8 @@ from sox.valuation import candidates
 from sox.valuation.allowlists import load_bases, load_mods, load_notables, load_uniques
 from sox.valuation.classify import ItemClass, classify
 from sox.valuation.mods import build_index
-from sox.valuation.query import (
-    RELAX_STEPS,
-    build_query,
-    category_for,
-    explain_selection,
-    query_hash,
-)
+from sox.valuation.categories import category_for
+from sox.valuation.query import RELAX_STEPS, build_query, explain_selection, query_hash
 
 FIXTURES = Path(__file__).parent / "fixtures" / "items"
 MODS = build_index(load_mods())
@@ -218,7 +213,8 @@ def test_open_slots_add_nothing_on_a_rare():
 
 
 def test_never_searched_on_an_unrevealed_mod():
-    from sox.valuation.query import build_query, category_for
+    from sox.valuation.categories import category_for
+    from sox.valuation.query import build_query
 
     item = itemtext.parse(
         "Item Class: Body Armours\nRarity: Rare\nDoom Guardian\nVaal Cuirass\n"
@@ -401,7 +397,7 @@ def test_endgame_families_map_to_a_search_category():
     its own class — so the base name carries the family instead. 20 items in
     the map group have no index price and reach a price only this way.
     """
-    from sox.valuation.query import category_for
+    from sox.valuation.categories import category_for
 
     cases = {
         "Inscribed Ultimatum": "map.ultimatum",
@@ -876,7 +872,8 @@ def test_the_ladder_can_widen_all_the_way_to_no_mods():
     whose exact mods nobody else rolled came back unpriced while comparable
     maces were listed at 10 divine.
     """
-    from sox.valuation.query import RELAX_STEPS, build_query, category_for
+    from sox.valuation.categories import category_for
+    from sox.valuation.query import RELAX_STEPS, build_query
 
     assert RELAX_STEPS[-1] == 0
     mace = itemtext.parse(
@@ -1498,7 +1495,7 @@ def test_a_normal_or_magic_or_unique_item_is_searched_as_its_base():
 def test_the_base_is_read_out_of_whatever_the_clipboard_calls_it():
     """A magic item wraps its base in affixes and a normal one with quality
     prefixes "Superior", so the longest known base on the line is the base."""
-    from sox.valuation.query import base_type
+    from sox.valuation.categories import base_type
 
     assert base_type({"baseType": "Crackling Temple Maul of the Brute"}) == "Temple Maul"
     assert base_type({"baseType": "Superior Divine Crown"}) == "Divine Crown"
@@ -1532,7 +1529,7 @@ def test_every_melee_family_the_trade_filters_carry_has_a_class():
     the type row reading "Talismans" with no category after it. A talisman is
     filed under WEAPONS, not accessories.
     """
-    from sox.valuation.query import ITEM_CLASS_CATEGORIES
+    from sox.valuation.categories import ITEM_CLASS_CATEGORIES
 
     talisman = load("RareTalisman")
     assert category_for(talisman) == "weapon.talisman"

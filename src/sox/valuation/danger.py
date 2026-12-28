@@ -21,7 +21,7 @@ from __future__ import annotations
 
 import re
 
-from sox.valuation.query import category_for
+from sox.valuation.categories import category_for
 
 DEADLY = [re.compile(p, re.I) for p in (
     r"maximum Player Resistances",

@@ -249,11 +249,8 @@ def unsearched_rows(item: dict, index, notables,
     "re-instillable" — an uncorrupted amulet's instill, which the buyer can
     redo, so no rung asks for it on purpose (see redoable_instills).
     """
-    from sox.valuation.query import (
-        category_for,
-        redoable_instills,
-        searched_item_texts,
-    )
+    from sox.valuation.categories import category_for
+    from sox.valuation.query import redoable_instills, searched_item_texts
 
     # A waystone's mods are difficulty, searched through the tooltip totals
     # (see searchable_mods); six red rows of them would say the price rests

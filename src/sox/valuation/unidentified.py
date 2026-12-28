@@ -32,7 +32,8 @@ def describe(item: dict) -> str:
 
 def build(item: dict, category: str, status: str, relax: int) -> tuple[dict, list[str]]:
     """The query for one rung, and its lines for the report."""
-    from sox.valuation.query import base_type, waystone_tier
+    from sox.valuation.categories import base_type
+    from sox.valuation.query import waystone_tier
 
     asked = RUNGS[min(relax, len(RUNGS) - 1)]
     rarity = rarity_of(item) or Rarity.RARE

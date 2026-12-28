@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from sox import itemtext
-from sox.valuation.query import category_for
+from sox.valuation.categories import category_for
 from sox.valuation.worth import (
     ROLL_CAP,
     ask_for,

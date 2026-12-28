@@ -17,7 +17,8 @@ from pathlib import Path
 from sox import itemtext
 from sox.valuation.allowlists import load_mods, load_notables
 from sox.valuation.mods import build_index, unlisted_mods
-from sox.valuation.query import build_query, category_for, explain_query, explain_selection
+from sox.valuation.categories import category_for
+from sox.valuation.query import build_query, explain_query, explain_selection
 
 STATS = json.load(gzip.open(
     Path(__file__).parent / "fixtures" / "trade2_stats.json.gz", "rt"))

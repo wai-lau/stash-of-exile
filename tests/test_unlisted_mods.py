@@ -16,7 +16,8 @@ from sox import itemtext
 from sox.valuation.allowlists import load_mods, load_notables
 from sox.valuation.candidates import item_mods
 from sox.valuation.mods import build_index, match_mod, score_mods, unlisted_mods
-from sox.valuation.query import build_query, category_for
+from sox.valuation.categories import category_for
+from sox.valuation.query import build_query
 
 STATS = json.load(gzip.open(
     Path(__file__).parent / "fixtures" / "trade2_stats.json.gz", "rt"))
@@ -125,7 +126,8 @@ def test_map_and_monster_wordings_are_not_gear_mods():
     and never as floors — "Monster Elemental Resistances ≥ 30" asks for a
     HARDER stone, the wrong direction. The generator already refuses these
     wordings; the runtime has to refuse the same ones."""
-    from sox.valuation.query import build_query, category_for
+    from sox.valuation.categories import category_for
+    from sox.valuation.query import build_query
 
     for text in ("+30% Monster Elemental Resistances",
                  "Monsters Break Armour equal to 29% of Physical Damage dealt",
