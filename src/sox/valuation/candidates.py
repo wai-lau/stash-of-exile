@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 from sox.scout import IndexEntry
 from sox.valuation.allowlists import BaseRules, ModEntry, UniqueRules
-from sox.valuation.classify import ItemClass, Rarity, classify, display_name, rarity_of
+from sox.valuation.classify import ItemClass, Rarity, classify, rarity_of
 from sox.valuation.mods import (
     coherence_bonus,
     coherence_keys,

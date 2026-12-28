@@ -17,11 +17,6 @@ from sox.valuation.rolls import parse_values
 # 74-231", "Lightning Damage: 10-273 (lightning)", "Attacks per Second: 1.89".
 # DPS is the axis a weapon is actually shopped on — a buyer compares numbers
 # the tooltip already worked out, not the mods behind them.
-DAMAGE_PROPERTIES = {
-    "physical": ("Physical Damage",),
-    "elemental": ("Fire Damage", "Cold Damage", "Lightning Damage"),
-    "chaos": ("Chaos Damage",),
-}
 DAMAGE_RANGE = re.compile(r"(\d[\d,]*(?:\.\d+)?)\s*-\s*(\d[\d,]*(?:\.\d+)?)")
 
 # Weapon-local damage mods, which the tooltip has already folded into the

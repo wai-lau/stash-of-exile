@@ -30,7 +30,7 @@ from sox.valuation.allowlists import load_bases, load_mods, load_notables, load_
 from sox.valuation.classify import ItemClass, classify, display_name
 from sox.valuation.exchange_pricer import exchange_rates, price_by_exchange
 from sox.valuation.index_pricer import index_key, index_price_for
-from sox.valuation.mods import build_index, explain_score, unlisted_mods
+from sox.valuation.mods import build_index, unlisted_mods
 from sox.valuation.rolls import (
     roll_percentiles,
     roll_percentiles_from_item,
