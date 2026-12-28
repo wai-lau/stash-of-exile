@@ -122,8 +122,8 @@ def test_the_shipped_curves_ask_more_than_the_cheapest_listing():
     """What the tracked sales say: about twice the cheapest comparable for
     three days, four times for a week, and never past eight."""
     asks = [ask_for(days, 100.0, "low") for days in (3, 7, 14)]
-    assert asks == [pytest.approx(198, abs=5), pytest.approx(420, abs=5),
-                    pytest.approx(776, abs=10)]
+    assert asks == [pytest.approx(204, abs=2), pytest.approx(433, abs=3),
+                    pytest.approx(800, abs=1)]
     assert [ask_for(days, 100.0, "mods") for days in (3, 7, 14)] == [
         pytest.approx(59, abs=2), pytest.approx(198, abs=3), pytest.approx(536, abs=5)]
     for source in ("low", "mods"):

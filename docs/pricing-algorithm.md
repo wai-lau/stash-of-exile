@@ -307,18 +307,18 @@ weeks.
 
 It follows the low, the cheapest listing the search found, and only falls
 back on the mods' worth when there was no search or nothing was found. Of
-536 rares followed after sox had priced them, 104 left, and the low told
+536 rares followed after sox had priced them, 119 left, and the low told
 which ones would go far better than the mods did. It also beat the 25th
 percentile, even where the low was one seller dumping. The mods' own column
 rests on 8,058 listings, 505 of which left. None of the 536 was followed for
-more than 36 hours, so the week and two-week figures extend the curve past
+more than 48 hours, so the week and two-week figures extend the curve past
 what was watched.
 
 | Gone within (even odds) | Ask, against the low | 90% range | Ask, against the mods | 90% range |
 |---|---|---|---|---|
-| 3 days | 2.0x | 1.4x to 2.8x | 0.59x | 0.35x to 0.91x |
-| 7 days | 4.2x | 2.8x to 6.8x | 2.0x | 1.5x to 2.6x |
-| 14 days | 7.8x | 4.4x to 15x | 5.4x | 4.2x to 6.7x |
+| 3 days | 2.0x | 1.6x to 2.7x | 0.59x | 0.35x to 0.91x |
+| 7 days | 4.3x | 3.1x to 6.4x | 2.0x | 1.5x to 2.6x |
+| 14 days | 8.0x | 5.1x to 14x | 5.4x | 4.2x to 6.7x |
 
 The ranges are wide, so the row gives round figures and says how far off the
 week's price may be. No ask goes past 8 times the low or 16 times the mods'
@@ -327,11 +327,11 @@ worth: past that the listings followed say nothing more.
 - **Low and mods far apart.** On about one rare in five the mods are worth
   over 64 times the low, nearly half the time after the search had widened
   three times or more. Too few of those left to side with either price: 8 of
-  42 asking near the mods' worth, where the low expected 5 and the mods 14.
+  42 asking near the mods' worth, where the low expected 6 and the mods 15.
   The row then names the mods' price for a week too, and says to try it
   first. A price can come down later; a sale cannot be undone.
 - **Capped searches.** Past 10,000 matches the low comes from a sample. Of 26
-  such items 8 left where 3 were expected, so there the row reads a little
+  such items 9 left where 4 were expected, so there the row reads a little
   too cheap.
 - **Sold or taken down** looks the same from outside, so the real odds are a
   little worse.

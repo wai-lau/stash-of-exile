@@ -423,7 +423,7 @@ def _list_at_lines(priced: PricedItem, rates: dict[str, float]) -> list[str]:
     """What to ask for the time the seller will wait.
 
     Off the cheapest comparable whenever a search found one, a dump listing
-    included: over 536 rares followed for up to 36 hours it told what left far
+    included: over 536 rares followed for up to 48 hours it told what left far
     better than the mods' worth, and better than the 25th even under a dump.
     """
     if priced.source == "trade" and priced.price_ex:
