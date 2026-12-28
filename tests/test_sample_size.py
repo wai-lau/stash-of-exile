@@ -399,7 +399,8 @@ def test_a_damage_mod_covered_by_dps_is_not_also_a_stat_filter():
     the SOURCE: a weapon with the same elemental DPS rolled as fire instead of
     cold is a comparable, and "Adds # to # Cold Damage" excludes it."""
     from sox.valuation.categories import category_for
-    from sox.valuation.query import build_query, defence_mod_texts
+    from sox.valuation.equipment import defence_mod_texts
+    from sox.valuation.query import build_query
 
     mace = itemtext.parse(
         "Item Class: One Hand Maces\nRarity: Rare\nPain Ram\nBandit Mace\n"

@@ -181,7 +181,7 @@ def score_rows(item: dict, index, base_rules) -> list[tuple[str, object, str]]:
     dominant, _ = dominant_archetype(entries)
 
     from sox.valuation.pseudo import pseudo_mod_texts
-    from sox.valuation.query import defence_mod_texts
+    from sox.valuation.equipment import defence_mod_texts
     from sox.valuation.stat_filters import granted_skill_text, searchable_implicits
 
     via_equipment = set(defence_mod_texts(item))

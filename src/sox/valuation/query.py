@@ -9,48 +9,20 @@ which makes the cheapest one a CEILING on our ask rather than a comparable
 sale.
 """
 
-
 from __future__ import annotations
 
 import hashlib
 import json
-from dataclasses import replace
 
 from sox.valuation import unidentified
 from sox.valuation.allowlists import ModEntry
 from sox.valuation.categories import base_type, category_for
 from sox.valuation.classify import ItemClass, Rarity, classify, rarity_of
-from sox.valuation.damage import LOCAL_DAMAGE_MODS, damage_filters
-from sox.valuation.defences import DEFENCE_PROPERTIES, defence_seed, equipment_minimum
-from sox.valuation.mods import (
-    DEFENCE_FAMILY,
-    coherence_keys,
-    dominant_archetype,
-    match_mod,
-    matched,
-    normalize_mod,
-    select_synergistic,
-    strip_annotation,
-    survival_class,
-)
-from sox.valuation.properties import (
-    QUALITY_BASELINE,
-    property_number,
-    quality_percent,
-    socket_count,
-)
-from sox.valuation.pseudo import ordered_pseudo_totals
-from sox.valuation.rolls import parse_values
-from sox.valuation.stat_filters import (
-    filter_value,
-    flag_stat_id,
-    granted_skill_filter,
-    granted_skill_text,
-    redoable_instills,
-    regroup,
-    searchable_mods,
-    stat_ids_for,
-)
+from sox.valuation.equipment import defence_mod_texts, equipment_floors
+from sox.valuation.ladder import rank
+from sox.valuation.mods import normalize_mod
+from sox.valuation.properties import QUALITY_BASELINE, property_number, quality_percent
+from sox.valuation.stat_filters import granted_skill_filter, granted_skill_text, searchable_mods
 from sox.valuation.waystones import waystone_filters
 
 # Widening ladder: how many cohering stats to keep at each rung.
@@ -82,45 +54,8 @@ ALL_STATS = 99
 RELAX_STEPS = (ALL_STATS, 4, 3, 2, 1, 0)
 
 
-class _Notable:
-    """A notable allocation, which has an exact id and no numeric minimum."""
-
-    __slots__ = ("stat_id",)
-
-    def __init__(self, stat_id: str) -> None:
-        self.stat_id = stat_id
-
-
-class _Flag:
-    """A unique's value-less mod: an exact id, and no minimum to ask for."""
-
-    __slots__ = ("stat_id",)
-
-    def __init__(self, stat_id: str) -> None:
-        self.stat_id = stat_id
-
-
-def _build(
-    item: dict,
-    category: str,
-    index: dict[str, ModEntry],
-    notables: dict[str, str],
-    status: str = "any",
-    relax: int = 0,
-    only: tuple[str, ...] | None = None,
-) -> tuple[dict, str, list[str]]:
-    """The query, the buyer group behind it, and the stats it asks for.
-
-    One function, because the report is evidence about the price and the two
-    used to be derived separately from the same item.
-    """
-    if unidentified.is_unidentified(item):
-        query, shown = unidentified.build(item, category, status, relax)
-        return query, "", [], shown
-
-    max_stats = RELAX_STEPS[min(relax, len(RELAX_STEPS) - 1)]
-    scale = 1.0  # minimums are never lowered; see RELAX_STEPS
-
+def _scope(item: dict, category: str) -> tuple[dict, dict, dict]:
+    """(type filters, requirement caps, misc filters): what kind of item it is."""
     type_filters: dict = {"category": {"option": category}}
     rarity = rarity_of(item)
     if classify(item) is ItemClass.UNIQUE:
@@ -144,7 +79,7 @@ def _build(
     # comparables while describing nothing a buyer shops for.
     ilvl = int(item.get("ilvl") or 0)
     if ilvl and rarity in (Rarity.NORMAL, Rarity.MAGIC):
-        type_filters["ilvl"] = {"min": int(ilvl * scale)}
+        type_filters["ilvl"] = {"min": ilvl}
 
     # Quality on a gem is part of what is being bought, at any value. On
     # everything else a whetstone takes a listing to 20%, so up to the
@@ -187,387 +122,6 @@ def _build(
         if key != "lvl"
     }
 
-    all_mods = searchable_mods(item)
-
-    equipment: dict = dict(damage_filters(item))
-    # Each defence filter is a line of the query too. The mods feeding it
-    # are searched through the displayed total, so they appear in neither
-    # list — and boots searched "as es" showed nothing that said why.
-    equipment_lines: list[str] = []
-    # The DPS floor is the whole of a weapon's damage in one filter, and
-    # this is the only line the report has for it: "was the dps searched?"
-    # was asked of a spear whose searched list showed the socket and
-    # quality floors and stopped.
-    if "dps" in equipment:
-        feeders = [t for t in all_mods if any(p.search(t) for p in LOCAL_DAMAGE_MODS)]
-        equipment_lines.append(f"dps ≥ {equipment['dps']['min']}"
-                               + (f" from {', '.join(feeders)}" if feeders else ""))
-    for prop_name, (filter_id, flat, percent) in DEFENCE_PROPERTIES.items():
-        value = equipment_minimum(item, prop_name, flat, percent)
-        if value:
-            equipment[filter_id] = {"min": value}
-            feeders = [t for t in all_mods if flat.search(t) or percent.search(t)]
-            equipment_lines.append(f"{prop_name.lower()} ≥ {value}"
-                                   + (f" from {', '.join(feeders)}" if feeders else ""))
-
-    # The socket count is a floor like the defences: a listing with fewer
-    # sockets is a worse item wearing our numbers, whatever else it shows.
-    sockets = socket_count(item)
-    if sockets:
-        equipment["rune_sockets"] = {"min": sockets}
-        equipment_lines.append(f"rune sockets ≥ {sockets}")
-    # The level and quality floors are not equipment filters, but they are
-    # lines of the query all the same, and these are the only place the
-    # report states them.
-    if "gem_level" in misc:
-        equipment_lines.append(f"gem level ≥ {misc['gem_level']['min']}")
-    if "quality" in type_filters:
-        equipment_lines.append(f"quality ≥ {type_filters['quality']['min']}%")
-
-    # Notables ARE the value of a Megalomaniac, so they outrank every mod and
-    # are trimmed last. They still take part in the ladder: an exact pair is
-    # often unlisted, while "a Megalomaniac with this one notable" usually is,
-    # and that single notable is what the item is really worth.
-    NOTABLE_WEIGHT = 99
-    # Ranked with the notables and for the same reason: a flag is what the
-    # item IS, not what it is worth, so widening must drop mods around it
-    # rather than dropping it.
-    FLAG_WEIGHT = 99
-    # A mod already covered by an equipment filter must not also be a stat
-    # filter: the item's total includes it, so constraining both asks for it
-    # twice. Spirit is the case that matters — local on a sceptre, where the
-    # filter covers it, but global on an amulet, where it must stay a stat.
-    covered = set(defence_mod_texts(item))
-
-    # Stats with a pseudo total are searched as that total instead, so their
-    # mods must not also appear individually.
-    #
-    # A total that does not serve the item's archetype is still searched — the
-    # resistances on an attack ring are worth something — but it goes in
-    # BEHIND the mods that do, so widening drops it first. Ahead of them, an
-    # Intelligence total on an elemental weapon constrained the search to
-    # items carrying Intelligence, which most comparables do not: that alone
-    # moved a 3ex quarterstaff to a 50ex median.
-    totals, off_archetype = ordered_pseudo_totals(item, index)
-    for _pseudo_id, _value, used in totals + off_archetype:
-        covered.update(used)
-
-    scored: list[tuple[int, str, object]] = []
-    instills = redoable_instills(item)
-    for text in all_mods:
-        if text in covered:
-            continue
-        if text.startswith("Allocates "):
-            # An uncorrupted amulet's instill is not the good: the buyer can
-            # instill their own, so it is neither scored nor searched. Kept
-            # in, it pinned "Allocates Warlord Leader" through every rung
-            # while the +3 minion skills and the ES were widened away, and
-            # the price was any rare amulet with that notable. Corruption
-            # closes the socket, and then the instill is bought with the
-            # item. A ROLLED notable — a Megalomaniac's — is identity and
-            # is never an enchant.
-            if text in instills:
-                continue
-            # Through the annotation: the amulet says "Allocates The Soul
-            # Meridian — Unscalable Value", and the tag is not part of the
-            # notable's name. Left on, the lookup missed and the item's most
-            # valuable line was neither scored nor searched.
-            stat_id = notables.get(
-                strip_annotation(text[len("Allocates "):]).strip())
-            if stat_id:
-                scored.append((NOTABLE_WEIGHT, text, _Notable(stat_id)))
-            continue
-        # A flag is checked before the allowlist because the allowlist has
-        # nothing to say about it: there is no roll to weigh, so it never
-        # earned an entry, and the value-less test below would drop it anyway.
-        stat_id = flag_stat_id(item, text)
-        if stat_id is not None:
-            scored.append((FLAG_WEIGHT, text, _Flag(stat_id)))
-            continue
-        entry = match_mod(text, index)
-        if entry is None:
-            continue  # never guess a stat id
-        if not parse_values(text):
-            continue
-        # A COPY per occurrence, because the allowlist hands back one shared
-        # entry per wording and an item can carry that wording twice: an Iron
-        # Ring's implicit and its Flaring prefix are both "Adds # to #
-        # Physical Damage to Attacks". The maps below are keyed on entry
-        # identity, so one shared object made the two mods one — the Tier-1
-        # prefix, 12 to 31, was asked for as the implicit's floor of 2.5,
-        # twice, and never as itself. The search then described any Iron Ring
-        # with the base implicit, and priced a 1-divine ring at 1 exalted.
-        scored.append((entry.weight, text, replace(entry)))
-
-    # Choose stats that SYNERGIZE, not merely the heaviest ones. Selecting by
-    # weight alone can mix archetypes and describe a buyer who does not exist.
-    notable_items = [(w, t, e) for w, t, e in scored if isinstance(e, _Notable)]
-    flag_items = [(w, t, e) for w, t, e in scored if isinstance(e, _Flag)]
-    mod_items = [(w, t, e) for w, t, e in scored
-                 if not isinstance(e, (_Notable, _Flag))]
-
-    # Judged from the WHOLE item, as the totals above and the label below
-    # are. mod_items is what is left once the equipment filters and the
-    # totals took theirs, and a judge shown only the leftovers on ES boots
-    # saw no buyer and ranked a shock-duration roll over 80% of resistance.
-    chosen_entries, order_key = select_synergistic(
-        [e for _, _, e in mod_items], max_stats,
-        tiers=item.get("modTiers") or {},
-        texts={id(e): t for _, t, e in mod_items},
-        rolls=item.get("modRanges") or {},
-        seed=defence_seed(item),
-        desecrated=set(item.get("desecratedMods") or []),
-        judge=matched(all_mods, index),
-    )
-    by_entry = {id(e): t for _, t, e in mod_items}
-
-    # Every stat filter travels with the wording the report will show it as.
-    # The two were derived twice from the same item and drifted: the report
-    # named Spirit as searched at one rung and dropped it at the next while
-    # the query carried it at every rung, so the breakdown said a mod had been
-    # ignored that the price in fact rested on.
-    #
-    # The order everything survives widening, front kept longest:
-    #
-    #   1. identity — unique flags, and notables the item ROLLED (a
-    #      Megalomaniac's cannot be changed; drop one and the search
-    #      describes a different item)
-    #   2. archetype — the pseudo totals and mods the dominant buyer
-    #      filters on
-    #   3. anointed notables — an anoint can be re-anointed, so it is a mod
-    #      of the amulet, not its identity
-    #   4. generic value — defence totals and mods (life, resistances)
-    #      every buyer pays for whatever their build
-    #   5. unrelated — mods and totals serving some OTHER buyer. An attack
-    #      mod on a minion ring constrains the comparables while describing
-    #      nobody who would buy it; it outlived a 36% chaos-res total, and
-    #      the rung that priced the ring searched a buyer who does not exist.
-    ranked: list[tuple[dict, list[str]]] = []
-
-    # A Corruption Enhancement reads like an explicit mod but is filed under
-    # the enchant group; searching it as explicit returned 0 listings where
-    # enchant returned thousands.
-    enchant_texts = set(item.get("enchantMods") or [])
-    implicit_texts = set(item.get("implicitMods") or [])
-
-    # An enchant-sourced "Allocates" IS an anoint; a rolled one is identity.
-    rolled_notables = [(w, t, e) for w, t, e in notable_items
-                       if t not in enchant_texts]
-    anointed_notables = [(w, t, e) for w, t, e in notable_items
-                         if t in enchant_texts]
-
-    ranked += [({"id": e.stat_id, "value": {}}, [text])
-               for _, text, e in rolled_notables]
-
-    # No minimum, because there is no number to put one on. The id alone is
-    # the whole filter: the listing either counts as a Forest Map or it does
-    # not.
-    ranked += [({"id": e.stat_id, "value": {}}, [text])
-               for _, text, e in flag_items]
-
-    # On-archetype totals lead the mods they cohere with. With NO cluster
-    # they are held back and merged in by rank below: a total had none, so
-    # two totals of weight-1 rolls (72% resistance, 12 intelligence) led an
-    # amulet's ladder ahead of its +3 minion skills, and rung 3 kept the
-    # two of them and dropped the mod.
-    cohering_totals: list[tuple[dict, list[str], int]] = []
-    for pseudo_id, value, used in totals:
-        labels = [e.text if (e := match_mod(t, index)) else t for t in used]
-        feeders = [e for t in used if (e := match_mod(t, index)) is not None]
-        weight = max((e.weight for e in feeders), default=0)
-        # Three rolls or more feeding one total are worth a rank more than
-        # the heaviest of them. Onslaught Bond, live: 107 resistance over
-        # four lines ranked as one weight-1 roll, under a weight-2 minion
-        # enchant, and rung 3 kept life + minion — 3,087 belts at 1 ex —
-        # when life + resistance was 1,376 belts from 2 divine.
-        if len(feeders) >= 3:
-            weight += 1
-        cohering_totals.append(({"id": pseudo_id, "value": {"min": value}}, labels, weight))
-    if order_key:
-        ranked += [(row, labels) for row, labels, _ in cohering_totals]
-
-    cohering_rows: list[tuple[dict, list[str]]] = []
-    # (weight, desecrated, a total) per cohering row, for the merge below.
-    cohering_rank: list[tuple[int, bool, bool]] = []
-    desecrated_texts = set(item.get("desecratedMods") or [])
-    generic_rows: list[tuple[dict, list[str]]] = []
-    unrelated_rows: list[tuple[dict, list[str]]] = []
-    buckets = (cohering_rows, generic_rows, unrelated_rows)
-    for entry in chosen_entries:
-        text = by_entry[id(entry)]
-        values = parse_values(text)
-        minimum = round(filter_value(entry.text, values) * scale, 2)
-        # A roll one point under ours is the same good at the same tier, so
-        # the floor of the roll's own range is the honest minimum — exactly
-        # as implicits already search. Gale Nail, live: five minimums at the
-        # exact rolls matched 0 listings, because every same-tier near-copy
-        # rolled a point under on some axis (leech 7.76 against 7.81), and
-        # the ladder, able only to drop whole mods, then priced the ring at
-        # the 1 ex junk floor while the same-tier market sat at 3-20 ex.
-        # Single-value mods only: an added-damage filter compares the
-        # AVERAGE of its two numbers, and modRanges holds one roll's range,
-        # not the average's — flooring it would compare the wrong quantity.
-        # NOT for uniques: there is no same-tier near-copy of a unique, only
-        # a worse one, and the roll is the only thing separating copies —
-        # exactly as the defences already search. Erian's Cobble, live: every
-        # mod rolls from 0, so its floors asked for any copy at all — 112
-        # listings at 1 ex, the roll that escalated it never in the query.
-        span = (item.get("modRanges") or {}).get(text)
-        if span and len(values) == 1 and rarity_of(item) is not Rarity.UNIQUE:
-            minimum = min(minimum, round(span[1] * scale, 2))
-        ids = stat_ids_for(entry, category)
-        if text in enchant_texts:
-            ids = regroup(ids, "enchant")
-        elif text in implicit_texts:
-            # The implicit twin is a different stat id, not a prefix swap on
-            # the same one, so it comes from the allowlist rather than
-            # regroup(). Without a twin the mod cannot be searched at all —
-            # asking the explicit table about an implicit returns nothing, so
-            # omitting it beats sending a filter that matches no listing.
-            if not entry.implicit_ids:
-                continue
-            ids = entry.implicit_ids
-            # An implicit comes with the base rather than being rolled onto
-            # it, so the buyer is shopping for the base and will take any roll
-            # of it. Filtering at ours would drop the same base over a
-            # difference nobody is paying for, so the floor of the range is
-            # the honest minimum.
-            span = (item.get("modRanges") or {}).get(text)
-            if span:
-                minimum = round(span[1] * scale, 2)
-        # One mod, several ids the listing might carry it under — Spirit is
-        # local on a sceptre and global on an amulet — so it is asked for as
-        # "at least one of these". It is still ONE mod and takes one place in
-        # the ladder: kept outside it, an or-group could not be widened away
-        # and rungs 0 and 1 built the identical query.
-        if len(ids) > 1:
-            row = ({
-                "type": "count",
-                "value": {"min": 1},
-                "filters": [
-                    {"id": stat_id, "value": {"min": minimum}} for stat_id in ids
-                ],
-            }, [entry.text])
-        else:
-            row = ({"id": ids[0], "value": {"min": minimum}}, [entry.text])
-        klass = survival_class(entry, order_key or None)
-        buckets[klass].append(row)
-        if klass == 0:
-            cohering_rank.append((entry.weight, text in desecrated_texts, False))
-
-    if not order_key:
-        # Rank alone decides: a total ranks as its heaviest feeder — a rank
-        # higher from three feeders — ahead of a lone mod of the same weight,
-        # two rolls describing the item better than one, and behind a
-        # desecrated mod, which leads whatever the weights say. Totals
-        # arrive heaviest first and keep that order.
-        for row, labels, weight in cohering_totals:
-            at = next((i for i, (w, bone, total) in enumerate(cohering_rank)
-                       if not bone and (w < weight or (w == weight and not total))),
-                      len(cohering_rank))
-            cohering_rows.insert(at, (row, labels))
-            cohering_rank.insert(at, (weight, False, True))
-
-    ranked += cohering_rows
-    ranked += [({"id": e.stat_id, "value": {}}, [text])
-               for _, text, e in anointed_notables]
-
-    # A total is generic value when any mod feeding it carries the defence
-    # tag — resistances and life are bought by every build — and unrelated
-    # otherwise: an Intelligence total on an elemental weapon constrained the
-    # search to items most comparables do not carry, which alone moved a 3ex
-    # quarterstaff to a 50ex median. Unrelated totals sit at the very back.
-    generic_totals: list[tuple[dict, list[str]]] = []
-    unrelated_totals: list[tuple[dict, list[str]]] = []
-    for pseudo_id, value, used in off_archetype:
-        labels = [e.text if (e := match_mod(t, index)) else t for t in used]
-        row = ({"id": pseudo_id, "value": {"min": value}}, labels)
-        feeders = [e for t in used if (e := match_mod(t, index)) is not None]
-        if any("defence" in coherence_keys(e) for e in feeders):
-            generic_totals.append(row)
-        else:
-            unrelated_totals.append(row)
-
-    ranked += generic_totals + generic_rows
-    ranked += unrelated_rows + unrelated_totals
-
-    # The granted skill is exempt from the widening cap. Dropping it would not
-    # widen the search, it would change what is being searched for: a Level 20
-    # Chaos Bolt wand priced without the Chaos Bolt is priced as a bare wand.
-    skill = granted_skill_filter(item)
-    # A count group is a stat group of its own, never a member of the `and`.
-    skill_filters = [skill] if skill and "type" not in skill else []
-    skill_groups = [skill] if skill and "type" in skill else []
-    # The no-mods rung still keeps one notable. A notable-granting jewel IS
-    # its notables — priced without them it is one of ~25,000 Megalomaniacs
-    # the index already reports as worth 1 exalted. A unique's flag is the
-    # same kind of thing: drop the biome and a Mastered Domain tablet is one
-    # of 26,357 the index also reports as worth 1 exalted.
-    keep = max(max_stats, 1) if rolled_notables or flag_items else max_stats
-    kept = ranked[:keep]
-    and_filters = skill_filters + [f for f, _ in kept if "type" not in f]
-    or_groups = skill_groups + [f for f, _ in kept if "type" in f]
-    searched = [text for _, labels in kept for text in labels]
-    # The query as sent, one line per stat filter with the floor it asks at.
-    # The skill line already carries its level in its own wording.
-    shown = granted_skill_text(item) + equipment_lines + [
-        _query_line(f, labels) for f, labels in kept]
-    # The market the search is scoped to leads: the rarity always pins, and
-    # the name and base pin for the rarities bought as one thing. A unique
-    # searched by name printed nothing that said so, and 603 Oaksworn
-    # listings read as an anonymous shield market.
-    pin = []
-    if item.get("name") and rarity_of(item) is Rarity.UNIQUE:
-        pin.append(item["name"])
-    if classify(item) is ItemClass.UNIQUE:
-        pin.append("unique")
-    elif rarity_of(item) is not None:
-        pin.append(rarity_of(item).value)
-    if rarity_of(item) in (Rarity.NORMAL, Rarity.MAGIC, Rarity.UNIQUE):
-        base = base_type(item)
-        if base:
-            pin.append(base)
-    if pin:
-        shown = [" · ".join(pin)] + shown
-
-    # Named from the ITEM's mods, not from what a rung kept. The archetype is
-    # the judge that ordered the whole ladder — cohering mods survive, the
-    # rest drop first — so the label and the judge must come from the same
-    # derivation. Read off the surviving filters instead, the name drifted or
-    # vanished exactly where the reader needs it most: a minion ring widened
-    # down to minion crit alone reported no archetype at all.
-    group = dominant_archetype(matched(all_mods, index),
-                               seed=defence_seed(item))[0] or ""
-    # A defence family is what the item is, not who buys it; when a
-    # build-defining mod leads the ladder under one, the search is for
-    # that buyer, and "as es" over a minion-first query named the wrong one.
-    if group in DEFENCE_FAMILY and chosen_entries \
-            and survival_class(chosen_entries[0], group) == 0:
-        group = coherence_keys(chosen_entries[0])[0]
-    if notable_items:
-        group = "notable"
-    elif flag_items and not group and rarity_of(item) is Rarity.UNIQUE:
-        # A unique tablet IS its flag. A rare carrying an implicit flag —
-        # an Unset Ring's skill slot — is still bought on its mods, and
-        # keeps its archetype name or none at all.
-        group = "variant"
-
-    query: dict = {
-        "query": {
-            "status": {"option": status},
-            "filters": {"type_filters": {"filters": type_filters}},
-            "stats": [{"type": "and", "filters": and_filters}, *or_groups],
-        },
-        "sort": {"price": "asc"},
-    }
-    if equipment:
-        query["query"]["filters"]["equipment_filters"] = {"filters": equipment}
-    if requirements:
-        query["query"]["filters"]["req_filters"] = {"filters": requirements}
-    endgame = waystone_filters(item, category, only)
-    if endgame:
-        query["query"]["filters"]["map_filters"] = {"filters": endgame}
-
     # A corrupted or sanctified listing is not "at least as good" as an
     # untouched copy — corruption closes off every further craft, and a
     # sanctified copy carries a bonus ours does not. Leaving them in the
@@ -583,6 +137,98 @@ def _build(
     if not item.get("corrupted") and not item.get("sanctified"):
         misc["corrupted"] = {"option": "false"}
         misc["sanctified"] = {"option": "false"}
+    return type_filters, requirements, misc
+
+
+def _pin(item: dict) -> list[str]:
+    """The market the search is scoped to, as the report's first line."""
+    # The market the search is scoped to leads: the rarity always pins, and
+    # the name and base pin for the rarities bought as one thing. A unique
+    # searched by name printed nothing that said so, and 603 Oaksworn
+    # listings read as an anonymous shield market.
+    pin = []
+    if item.get("name") and rarity_of(item) is Rarity.UNIQUE:
+        pin.append(item["name"])
+    if classify(item) is ItemClass.UNIQUE:
+        pin.append("unique")
+    elif rarity_of(item) is not None:
+        pin.append(rarity_of(item).value)
+    if rarity_of(item) in (Rarity.NORMAL, Rarity.MAGIC, Rarity.UNIQUE):
+        base = base_type(item)
+        if base:
+            pin.append(base)
+    return [" · ".join(pin)] if pin else []
+
+
+def _build(
+    item: dict,
+    category: str,
+    index: dict[str, ModEntry],
+    notables: dict[str, str],
+    status: str = "any",
+    relax: int = 0,
+    only: tuple[str, ...] | None = None,
+) -> tuple[dict, str, list[str], list[str]]:
+    """The query, the buyer group behind it, the stats it asks for, and its
+    lines for the report.
+
+    One function, because the report is evidence about the price and the two
+    used to be derived separately from the same item.
+    """
+    if unidentified.is_unidentified(item):
+        query, shown = unidentified.build(item, category, status, relax)
+        return query, "", [], shown
+
+    max_stats = RELAX_STEPS[min(relax, len(RELAX_STEPS) - 1)]
+    type_filters, requirements, misc = _scope(item, category)
+    equipment, equipment_lines = equipment_floors(item)
+    # The level and quality floors are not equipment filters, but they are
+    # lines of the query all the same, and these are the only place the
+    # report states them.
+    if "gem_level" in misc:
+        equipment_lines.append(f"gem level ≥ {misc['gem_level']['min']}")
+    if "quality" in type_filters:
+        equipment_lines.append(f"quality ≥ {type_filters['quality']['min']}%")
+
+    ladder = rank(item, category, index, notables, max_stats)
+    # The granted skill is exempt from the widening cap. Dropping it would not
+    # widen the search, it would change what is being searched for: a Level 20
+    # Chaos Bolt wand priced without the Chaos Bolt is priced as a bare wand.
+    skill = granted_skill_filter(item)
+    # A count group is a stat group of its own, never a member of the `and`.
+    skill_filters = [skill] if skill and "type" not in skill else []
+    skill_groups = [skill] if skill and "type" in skill else []
+    # The no-mods rung still keeps one notable. A notable-granting jewel IS
+    # its notables — priced without them it is one of ~25,000 Megalomaniacs
+    # the index already reports as worth 1 exalted. A unique's flag is the
+    # same kind of thing: drop the biome and a Mastered Domain tablet is one
+    # of 26,357 the index also reports as worth 1 exalted.
+    keep = max(max_stats, 1) if ladder.identity else max_stats
+    kept = ladder.rows[:keep]
+    and_filters = skill_filters + [f for f, _ in kept if "type" not in f]
+    or_groups = skill_groups + [f for f, _ in kept if "type" in f]
+    searched = [text for _, labels in kept for text in labels]
+    # The query as sent, one line per stat filter with the floor it asks at.
+    # The skill line already carries its level in its own wording.
+    shown = _pin(item) + granted_skill_text(item) + equipment_lines + [
+        _query_line(f, labels) for f, labels in kept]
+
+    rarity = rarity_of(item)
+    query: dict = {
+        "query": {
+            "status": {"option": status},
+            "filters": {"type_filters": {"filters": type_filters}},
+            "stats": [{"type": "and", "filters": and_filters}, *or_groups],
+        },
+        "sort": {"price": "asc"},
+    }
+    if equipment:
+        query["query"]["filters"]["equipment_filters"] = {"filters": equipment}
+    if requirements:
+        query["query"]["filters"]["req_filters"] = {"filters": requirements}
+    endgame = waystone_filters(item, category, only)
+    if endgame:
+        query["query"]["filters"]["map_filters"] = {"filters": endgame}
     if misc:
         query["query"]["filters"]["misc_filters"] = {"filters": misc}
     # Keyed on the item's RARITY, not on its pricing class. A unique Tablet,
@@ -610,9 +256,9 @@ def _build(
     # base from the allowlist, which carries no gem. Without it the query
     # describes a category: every support gem in the game, priced at the
     # cheapest.
-    if is_gem and item.get("baseType"):
+    if classify(item) is ItemClass.GEM and item.get("baseType"):
         query["query"]["type"] = item["baseType"]
-    return query, group, searched, shown
+    return query, ladder.buyer, searched, shown
 
 
 def _query_line(f: dict, labels: list[str]) -> str:
@@ -690,33 +336,6 @@ def explain_selection(
     _, group, searched, _ = _build(
         item, category_for(item) or "", index, notables, relax=relax)
     return (group or None), searched
-
-
-def defence_mod_texts(item: dict) -> list[str]:
-    """Item mods that feed an equipment filter rather than a stat filter.
-
-    They are not in the allowlist and score nothing, but they ARE part of the
-    search — through the item's displayed total — so the breakdown must not
-    show them as ignored.
-    """
-    out = []
-    for prop_name, (_id, flat, percent) in DEFENCE_PROPERTIES.items():
-        if property_number(item, prop_name) is None:
-            continue
-        for text in searchable_mods(item):
-            if (flat.search(text) or percent.search(text)) and text not in out:
-                out.append(text)
-
-    # A weapon's damage mods are covered by dps/pdps/edps the same way. Left
-    # as stat filters too they would be asked for twice — and worse, they pin
-    # the SOURCE: a weapon with the same elemental DPS rolled as fire instead
-    # of cold is a comparable, and searching "Adds # to # Cold Damage"
-    # excludes it.
-    if damage_filters(item):
-        for text in searchable_mods(item):
-            if any(p.search(text) for p in LOCAL_DAMAGE_MODS) and text not in out:
-                out.append(text)
-    return out
 
 
 def searched_item_texts(item: dict, index, notables, relax: int = 0) -> list[str]:

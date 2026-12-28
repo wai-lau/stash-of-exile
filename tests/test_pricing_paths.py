@@ -1580,7 +1580,8 @@ def test_highlights_respect_the_rung_that_priced():
     cli appended every implicit unconditionally, so the ring's implicit lit
     up cyan at a rung that had dropped the chaos total it rides in.
     """
-    from sox.valuation.query import defence_mod_texts, searched_item_texts
+    from sox.valuation.equipment import defence_mod_texts
+    from sox.valuation.query import searched_item_texts
 
     ring = load("MinionRing")
     lit = searched_item_texts(ring, MODS, NOTABLES, relax=1)
