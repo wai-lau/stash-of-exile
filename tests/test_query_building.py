@@ -12,7 +12,8 @@ from sox.valuation.allowlists import ModEntry, load_flags, load_skills
 from sox.valuation.mods import build_index
 from sox.valuation.categories import category_for
 from sox.valuation.defences import DEFENCE_PROPERTIES, equipment_minimum, rune_free_defence
-from sox.valuation.query import build_query, pseudo_totals, query_hash
+from sox.valuation.pseudo import pseudo_totals
+from sox.valuation.query import build_query, query_hash
 from sox.valuation.stat_filters import (
     filter_value,
     flag_stat_id,

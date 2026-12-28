@@ -1698,7 +1698,8 @@ def test_a_resistance_penalty_is_not_summed_as_resistance():
     """
     import re
 
-    from sox.valuation.query import explain_query, pseudo_totals
+    from sox.valuation.pseudo import pseudo_totals
+    from sox.valuation.query import explain_query
     from sox.valuation.rolls import parse_values
 
     item = load("RondelOfFragility")
@@ -2301,7 +2302,7 @@ def test_a_minions_resistance_is_not_the_players_total():
     Ring's 20 — and the ring was priced as a 89-resistance minion ring at
     40 divine. A total is the item's own rolls, the lines that open with
     the number; a line that opens with its subject is that subject's."""
-    from sox.valuation.query import pseudo_totals
+    from sox.valuation.pseudo import pseudo_totals
 
     item = load("MinionResRing")
     totals = {pid: (value, used) for pid, value, used in pseudo_totals(item, MODS)}
@@ -2319,7 +2320,7 @@ def test_with_no_cluster_a_total_of_three_rolls_outranks_a_lone_heavier_mod():
     3 kept life + minion: 3,087 belts at 1 ex, when life + resistance was
     1,376 belts from 2 divine. Three rolls or more feeding a total are
     worth one rank more than the heaviest of them."""
-    from sox.valuation.query import pseudo_totals
+    from sox.valuation.pseudo import pseudo_totals
 
     item = load("TriResMinionBelt")
     totals = {pid: value for pid, value, _ in pseudo_totals(item, MODS)}

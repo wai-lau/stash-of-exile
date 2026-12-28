@@ -596,7 +596,8 @@ def test_pseudo_totals_replace_the_mods_that_feed_them():
     stat across several mods, which a per-mod filter cannot see.
     """
     from sox.valuation.categories import category_for
-    from sox.valuation.query import build_query, pseudo_totals
+    from sox.valuation.pseudo import pseudo_totals
+    from sox.valuation.query import build_query
 
     item = itemtext.parse(
         "Item Class: Helmets\nRarity: Rare\nX\nFreebooter Cap\n"
@@ -635,7 +636,7 @@ def test_every_source_the_item_owns_feeds_the_pseudo_total():
     Explicit, desecrated, fractured and the base's implicit all contribute.
     A socketed rune does not: its bonus leaves with the rune.
     """
-    from sox.valuation.query import pseudo_totals
+    from sox.valuation.pseudo import pseudo_totals
 
     item = itemtext.parse(
         "Item Class: Body Armours\nRarity: Rare\nX\nVaal Cuirass\n"
