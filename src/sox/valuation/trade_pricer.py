@@ -69,6 +69,12 @@ def _confidence(count: int) -> str:
     return "thin" if count >= THIN_SAMPLE else "very-thin"
 
 
+def _cents(value: float) -> float:
+    """Two decimals, but never nought: one augmentation is a price, and at 0.0
+    it was reported as no price at all."""
+    return round(value, 2) or value
+
+
 def _median(values: list[float]) -> float:
     ordered = sorted(values)
     middle = len(ordered) // 2
@@ -237,9 +243,9 @@ def price_by_search(
         skewed = middle > 0 and cheapest * SKEW_RATIO < middle
 
         result = TradeResult(
-            ceiling_ex=round(cheapest, 2),
-            median_ex=round(middle, 2),
-            p25_ex=round(quartile, 2),
+            ceiling_ex=_cents(cheapest),
+            median_ex=_cents(middle),
+            p25_ex=_cents(quartile),
             tag="exact" if step == 0 else f"relaxed:{step}",
             listings=len(prices),
             matches=matches,

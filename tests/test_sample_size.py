@@ -12,6 +12,7 @@ import pytest
 from sox import itemtext
 from sox.cache import Cache
 from sox.ggg.trade import Listing
+from sox.report import fmt_price
 from sox.valuation.allowlists import load_bases, load_mods, load_notables
 from sox.valuation.mods import build_index
 from sox.valuation.query import RELAX_STEPS, build_query, category_for, query_hash
@@ -1216,3 +1217,10 @@ def test_every_range_on_one_line_counts():
     assert _average_range("43-56, 2-27") == 49.5 + 14.5
     assert _average_range("45-85") == 65.0
     assert _average_range(None) == 0.0
+
+
+def test_a_price_under_half_a_cent_is_still_a_price(tmp_path):
+    """One augmentation rounded to 0.0, which was reported as no price."""
+    result = price(ScriptedTrade([(9, [0.001] * 9)]), tmp_path)
+    assert (result.ceiling_ex, result.p25_ex, result.median_ex) == (0.001, 0.001, 0.001)
+    assert fmt_price(result.ceiling_ex, RATES) == "<0.01 ex"

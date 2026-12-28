@@ -186,6 +186,9 @@ def fmt_row(values: list[float | None], rates: dict[str, float]) -> list[str]:
 
 
 def _round(value: float) -> str:
+    if 0 < value < 0.005:
+        # An augmentation is a price, and "0 ex" reads as worth nothing.
+        return "<0.01"
     if value >= 100:
         return f"{value:,.0f}"
     return f"{value:,.2f}".rstrip("0").rstrip(".")
