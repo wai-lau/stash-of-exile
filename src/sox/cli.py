@@ -689,8 +689,11 @@ def _price(item, index, rates, mod_index, base_rules, unique_rules,
         # and "no-index" read as a fact about the market rather than a gap in
         # a table in this repo.
         tag = f"unpriced:no-category:{item.get('itemClass') or item_class}"
-    elif worth is not None and not search_down:
-        tag = "mods-only"
+    elif worth is not None:
+        # Never junk, however low the score: a rare the score passed over asks
+        # about as much as one it liked at the same mods price (1,886 of them,
+        # 2026-12-26), and "JUNK" under "about 67 ex" said two things at once.
+        tag = "unpriced:search-down" if search_down else "mods-only"
     elif is_unidentified(item):
         # No mod is known, so the score is nought and "junk" would be a verdict
         # on an item nobody has seen.

@@ -101,17 +101,20 @@ def test_what_the_index_prices_is_not_searched_unless_forced(price):
 
 
 @pytest.mark.parametrize("trade, down, tag", [
-    (True, 300.0, "junk or down"), (False, 0.0, "mods-only"),
+    (True, 300.0, "unpriced:search-down"), (False, 0.0, "mods-only"),
 ])
-def test_a_rare_that_cannot_be_searched_keeps_its_mods_price(price, trade, down, tag):
+@pytest.mark.parametrize("liked", [True, False])
+def test_a_rare_that_cannot_be_searched_keeps_its_mods_price(price, monkeypatch, liked,
+                                                             trade, down, tag):
+    """Whatever the score thinks of it: "JUNK" stood under "about 67 ex"."""
+    real = cli.candidates.assess
+    monkeypatch.setattr(cli.candidates, "assess", lambda *args, **kw: cli.replace(
+        real(*args, **kw), should_search=liked))
     priced, asked, _ = price("RareItem", trade=trade, down=down)
     assert asked == []
     has(priced, price_ex=None, source="unpriced", search_down=down)
     assert priced.worth is not None and priced.counted_ex == priced.worth.price_ex
-    if not down:
-        assert priced.tag == tag
-    else:
-        assert priced.tag in ("junk", "unpriced:search-down")
+    assert priced.tag == tag
 
 
 def test_a_lockout_in_the_middle_of_an_item_is_reported(price):
