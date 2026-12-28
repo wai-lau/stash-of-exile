@@ -343,7 +343,7 @@ def test_equipment_minimum_normalises_to_the_worst_roll():
     Asking for 485 would exclude the identical item with a worse roll, which
     is exactly a comparable.
     """
-    from sox.valuation.query import DEFENCE_PROPERTIES, equipment_minimum
+    from sox.valuation.defences import DEFENCE_PROPERTIES, equipment_minimum
 
     filter_id, flat, percent = DEFENCE_PROPERTIES["Evasion Rating"]
     assert filter_id == "ev"
@@ -536,7 +536,7 @@ def test_percent_defence_mods_are_normalised_multiplicatively():
     A sceptre showing 152 Spirit from a 52%(51-55) roll has a base of 100, so
     at the worst roll it would show 151.
     """
-    from sox.valuation.query import DEFENCE_PROPERTIES, equipment_minimum
+    from sox.valuation.defences import DEFENCE_PROPERTIES, equipment_minimum
 
     _, flat, percent = DEFENCE_PROPERTIES["Spirit"]
     item = itemtext.parse(
@@ -737,7 +737,7 @@ def test_a_socketed_rune_does_not_inflate_the_equipment_filter():
     400-ES item, and pricing it as a 500-ES item asks for something the
     seller is not selling.
     """
-    from sox.valuation.query import DEFENCE_PROPERTIES, equipment_minimum
+    from sox.valuation.defences import DEFENCE_PROPERTIES, equipment_minimum
 
     _, flat, percent = DEFENCE_PROPERTIES["Energy Shield"]
     with_rune = itemtext.parse(
@@ -782,7 +782,7 @@ def test_the_items_own_defence_type_counts_toward_coherence():
     base does; the same mod on a ring serves nobody in particular.
     """
     from sox.valuation.candidates import coherence_of
-    from sox.valuation.query import defence_seed
+    from sox.valuation.defences import defence_seed
 
     chest = itemtext.parse(
         "Item Class: Body Armours\nRarity: Rare\nX\nVaal Regalia\n"
@@ -916,8 +916,8 @@ def test_a_listing_that_only_meets_our_defences_with_runes_is_not_a_comparable()
     Live, all four cheapest matches for a 1294-Evasion Forgotten Warden were
     rune-inflated — 1376 showing, 1260 without — and they set the price.
     """
-    from sox.valuation.query import meets_without_runes, rune_free_defence
-    from sox.valuation.query import DEFENCE_PROPERTIES
+    from sox.valuation.defences import meets_without_runes, rune_free_defence
+    from sox.valuation.defences import DEFENCE_PROPERTIES
 
     # Both sides filed at 20% quality, which is the unit the filters compare
     # in: the floor the query sent, and the listing recomputed here.
@@ -1055,7 +1055,7 @@ def test_a_defence_floor_is_filed_at_twenty_percent_quality():
     It cuts both ways. Above 20% the filter DE-rates: a +27% Forgotten Warden
     showing 1,294 rune-free Evasion is filed at 1,222.
     """
-    from sox.valuation.query import DEFENCE_PROPERTIES, equipment_minimum
+    from sox.valuation.defences import DEFENCE_PROPERTIES, equipment_minimum
 
     _, flat, percent = DEFENCE_PROPERTIES["Armour"]
     head = ("Item Class: Boots\nRarity: Rare\nX\nIron Greaves\n"
@@ -1078,7 +1078,7 @@ def test_spirit_and_block_are_left_at_face_value():
     exactly 100 returns sceptres SHOWING 100 at +10%, +11%, +12%, +13% and
     +14% quality alike; a filed filter would have excluded every one of them.
     """
-    from sox.valuation.query import DEFENCE_PROPERTIES, equipment_minimum
+    from sox.valuation.defences import DEFENCE_PROPERTIES, equipment_minimum
 
     _, flat, percent = DEFENCE_PROPERTIES["Spirit"]
     item = itemtext.parse(
@@ -1097,7 +1097,7 @@ def test_an_item_with_no_runes_is_never_rune_inflated():
     The search already applied every floor. With no rune there is nothing to
     take off, so there is nothing left to check.
     """
-    from sox.valuation.query import meets_without_runes
+    from sox.valuation.defences import meets_without_runes
 
     bare = _listed(evasion=1, energy_shield=1, own_pct=0, rune_pct=0)
     assert meets_without_runes(bare, {"ev": {"min": 99999}})

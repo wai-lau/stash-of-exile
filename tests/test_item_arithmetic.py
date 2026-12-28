@@ -20,7 +20,7 @@ from sox.valuation.mods import (
     select_synergistic,
 )
 from sox.valuation.damage import rune_free_aps, rune_free_dps
-from sox.valuation.query import DEFENCE_PROPERTIES, meets_without_runes, rune_free_defence
+from sox.valuation.defences import DEFENCE_PROPERTIES, meets_without_runes, rune_free_defence
 from sox.valuation.waystones import for_sale, loot_score, loot_verdict, run_or_sell, sale_searches
 from sox.valuation.rolls import roll_percentiles
 from sox.valuation.worth import ask_for, estimate, features, week_range

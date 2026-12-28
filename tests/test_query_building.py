@@ -11,16 +11,14 @@ import pytest
 from sox.valuation.allowlists import ModEntry, load_flags, load_skills
 from sox.valuation.mods import build_index
 from sox.valuation.categories import category_for
+from sox.valuation.defences import DEFENCE_PROPERTIES, equipment_minimum, rune_free_defence
 from sox.valuation.query import (
-    DEFENCE_PROPERTIES,
     build_query,
-    equipment_minimum,
     filter_value,
     flag_stat_id,
     granted_skill_filter,
     pseudo_totals,
     query_hash,
-    rune_free_defence,
     stat_ids_for,
 )
 from sox.valuation.waystones import waystone_filters

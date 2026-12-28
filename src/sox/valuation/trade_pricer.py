@@ -12,12 +12,8 @@ from dataclasses import dataclass, fields
 from sox.cache import TTL, Cache
 from sox.ggg.session import SearchDown
 from sox.valuation.allowlists import ModEntry
-from sox.valuation.query import (
-    RELAX_STEPS,
-    build_query,
-    meets_without_runes,
-    query_hash,
-)
+from sox.valuation.defences import meets_without_runes
+from sox.valuation.query import RELAX_STEPS, build_query, query_hash
 from sox.valuation.unidentified import is_unidentified
 
 FETCH_LIMIT = 10   # the fetch endpoint takes at most 10 hashes per call

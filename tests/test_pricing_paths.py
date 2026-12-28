@@ -674,7 +674,7 @@ def test_a_hybrid_defence_mod_counts_for_every_defence_it_names():
     """"increased Evasion and Energy Shield" ends on Energy Shield, so an
     Evasion pattern anchored to the end of the line missed it — the same mod
     adjusted the ES total and left Evasion untouched."""
-    from sox.valuation.query import DEFENCE_PROPERTIES
+    from sox.valuation.defences import DEFENCE_PROPERTIES
 
     def hit(text):
         return sorted({fid for _, (fid, _, pct) in DEFENCE_PROPERTIES.items()

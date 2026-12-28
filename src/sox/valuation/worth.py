@@ -24,7 +24,7 @@ from sox.valuation.classify import Rarity, rarity_of
 from sox.valuation.mods import normalize_mod
 from sox.valuation.categories import category_for
 from sox.valuation.damage import rune_free_dps
-from sox.valuation.query import DEFENCE_PROPERTIES, rune_free_defence
+from sox.valuation.defences import DEFENCE_PROPERTIES, rune_free_defence
 from sox.valuation.rolls import parse_values
 
 # A roll counts up to this many times the slot's typical one. Past it the fit
