@@ -18,13 +18,8 @@ from sox.valuation.classify import (
     rarity_of,
 )
 from sox.valuation.mods import COHERENCE_FROM
-from sox.valuation.query import (
-    quality_percent,
-    run_or_sell,
-    sale_searches,
-    socket_count,
-    waystone_stat_texts,
-)
+from sox.valuation.properties import quality_percent, socket_count
+from sox.valuation.query import run_or_sell, sale_searches, waystone_stat_texts
 from sox.valuation.trade_pricer import SEARCH_CAP
 from sox.valuation.unidentified import RUNG_NAMES, describe, is_unidentified
 from sox.valuation.worth import Worth, ask_for, week_range

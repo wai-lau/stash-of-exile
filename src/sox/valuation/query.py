@@ -9,22 +9,17 @@ which makes the cheapest one a CEILING on our ask rather than a comparable
 sale.
 """
 
+
 from __future__ import annotations
 
 import hashlib
 import json
 import re
 from dataclasses import replace
-
 from functools import lru_cache
 
 from sox.valuation import unidentified
-from sox.valuation.allowlists import (
-    ModEntry,
-    load_base_types,
-    load_flags,
-    load_skills,
-)
+from sox.valuation.allowlists import ModEntry, load_base_types, load_flags, load_skills
 from sox.valuation.classify import ItemClass, Rarity, classify, rarity_of
 from sox.valuation.mods import (
     DEFENCE_FAMILY,
@@ -32,6 +27,17 @@ from sox.valuation.mods import (
     match_mod,
     select_synergistic,
     survival_class,
+)
+from sox.valuation.properties import (
+    QUALITY_BASELINE,
+    clean_markup,
+    filed_at_baseline_quality,
+    listing_texts,
+    property_number,
+    property_text,
+    property_texts,
+    quality_percent,
+    socket_count,
 )
 from sox.valuation.rolls import parse_values
 
@@ -99,21 +105,6 @@ DEFENCE_PROPERTIES = {
                      re.compile(r"increased Block chance$", re.I)),
 }
 
-
-# The trade filters do not compare the number an item shows. Every defence in
-# a listing's `extended` block — the field ar/es/ev actually read — is
-# normalised to 20% quality: a 0-quality boot showing 78 Armour is filed at
-# 94, and one at 15% quality showing 95 is filed at 99.
-#
-#     filed = shown * 1.2 / (1 + quality/100)
-#
-# Our floor came off the clipboard un-normalised. A search for "at least my 94
-# Armour" therefore asked for items FILED at 94 — a fifth weaker than ours —
-# and the rune check then threw every one of them out for a reason that had
-# nothing to do with runes: of 30 listings dropped as rune-inflated on one
-# pair of boots, 29 carried no rune at all.
-QUALITY_BASELINE = 20
-
 # Only the three, and it was measured rather than assumed. `extended` reports
 # ar, es and ev and nothing else: a sceptre's block carries no derived value
 # at all, and `spirit` pinned to exactly 100 returns sceptres SHOWING 100 at
@@ -121,40 +112,6 @@ QUALITY_BASELINE = 20
 # excluded every one of them. Spirit, Runic Ward and Block chance are compared
 # at face value.
 QUALITY_SCALED = ("ar", "es", "ev")
-
-
-def quality_percent(item: dict) -> int:
-    """The item's quality, from the clipboard or from a listing payload."""
-    for prop in item.get("properties") or []:
-        if clean_markup(prop.get("name", "")) != "Quality":
-            continue
-        values = prop.get("values") or []
-        if values and values[0]:
-            try:
-                return int(str(values[0][0]).split()[0].strip("+").rstrip("%"))
-            except (ValueError, IndexError):
-                return 0
-    return 0
-
-
-def socket_count(item: dict) -> int:
-    """How many rune sockets the item carries, from its "Sockets: S S" line.
-
-    Only the S sockets: a meta gem's "Sockets: G G G G" holds skill gems,
-    which the rune_sockets filter does not count.
-    """
-    for prop in item.get("properties") or []:
-        if clean_markup(prop.get("name", "")) != "Sockets":
-            continue
-        values = prop.get("values") or []
-        if values and values[0]:
-            return str(values[0][0]).split().count("S")
-    return 0
-
-
-def filed_at_baseline_quality(value: float, item: dict) -> float:
-    """A total as the trade filters file it: normalised to 20% quality."""
-    return value * (1 + QUALITY_BASELINE / 100) / (1 + quality_percent(item) / 100)
 
 
 def at_baseline_quality(value: float, item: dict, property_name: str) -> float:
@@ -185,7 +142,7 @@ def equipment_minimum(item: dict, property_name: str, flat, percent) -> int | No
         base      = total / (1 + pct_actual) - flat_actual
         minimum   = (base + flat_min) * (1 + pct_min)
     """
-    total = _property(item, property_name)
+    total = property_number(item, property_name)
     if total is None:
         return None
 
@@ -223,6 +180,7 @@ def equipment_minimum(item: dict, property_name: str, flat, percent) -> int | No
     base = total / (1 + pct_actual / 100) - flat_actual
     minimum = (base + flat_min) * (1 + pct_min / 100)
     return max(int(round(at_baseline_quality(minimum, item, property_name))), 1)
+
 
 # Item Class -> trade category. Item Class comes straight from the clipboard.
 ITEM_CLASS_CATEGORIES = {
@@ -301,30 +259,6 @@ class _Flag:
 LOCAL_CATEGORY_PREFIXES = ("armour.", "weapon.")
 
 
-# Listing payloads wrap every game term in markup: "[Evasion|Evasion Rating]"
-# renders as "Evasion Rating", "[Quality]" as "Quality".
-_MARKUP_ALIAS = re.compile(r"\[[^\]|]*\|([^\]]*)\]")
-_MARKUP_PLAIN = re.compile(r"\[([^\]]*)\]")
-
-
-def clean_markup(text: str) -> str:
-    return _MARKUP_PLAIN.sub(r"\1", _MARKUP_ALIAS.sub(r"\1", text or ""))
-
-
-def _listing_texts(item: dict, key: str) -> list[str]:
-    """Mod descriptions under `key`, with their markup stripped.
-
-    Each carries its ACTUAL roll inline — "292% increased Evasion and Energy
-    Shield" — which is what a defence total has to be unwound with.
-    """
-    out = []
-    for mod in item.get(key) or []:
-        text = mod.get("description") if isinstance(mod, dict) else mod
-        if text:
-            out.append(clean_markup(text))
-    return out
-
-
 def rune_free_defence(item: dict, property_name: str, flat, percent) -> float | None:
     """A listed item's defence total with its socketed runes removed.
 
@@ -349,8 +283,8 @@ def rune_free_defence(item: dict, property_name: str, flat, percent) -> float | 
     if total is None:
         return None
 
-    rune_texts = _listing_texts(item, "runeMods")
-    own_texts = sum((_listing_texts(item, k) for k in
+    rune_texts = listing_texts(item, "runeMods")
+    own_texts = sum((listing_texts(item, k) for k in
                      ("explicitMods", "implicitMods", "enchantMods")), [])
 
     def totals(texts):
@@ -549,7 +483,7 @@ def defence_seed(item: dict) -> dict[str, int]:
     """One coherence vote per defence the item actually provides."""
     seed: dict[str, int] = {}
     for prop_name, tag in DEFENCE_TAG_BY_PROPERTY.items():
-        if _property(item, prop_name):
+        if property_number(item, prop_name):
             seed[tag] = 1
     # Deliberately NOT seeding the umbrella "defence" tag. Nearly every
     # defensive mod carries it, so seeding it lets the catch-all outvote the
@@ -655,30 +589,6 @@ LOCAL_DAMAGE_MODS = (
 )
 
 
-def _property_texts(item: dict, name: str) -> list[str]:
-    """Every value under a property, matched through its markup.
-
-    Both halves cost real damage. A listing names the line
-    "[Physical] Damage", so an exact-name lookup found no physical damage on
-    ANY listing and computed a mace's dps from its elemental alone — 124.7
-    against the 216.78 the API had already worked out.
-
-    And a weapon carrying two elemental types stops printing them by name:
-    both collapse into one "Elemental Damage" line holding a range apiece,
-    "9-13, 6-86", which read at its first value alone loses the rest. The two
-    of them are 88.35 edps, and the first is 17.
-    """
-    for prop in item.get("properties") or []:
-        if clean_markup(prop.get("name", "")) == name:
-            return [str(value[0]) for value in (prop.get("values") or []) if value]
-    return []
-
-
-def _property_text(item: dict, name: str) -> str | None:
-    values = _property_texts(item, name)
-    return values[0] if values else None
-
-
 def _average_range(text: str | None) -> float:
     """The midpoint of "74-231", summed over every range on the line.
 
@@ -740,8 +650,8 @@ def _own_and_rune_totals(item: dict, flat: re.Pattern, percent: re.Pattern):
                 pct_sum += values[0]
         return flat_sum, pct_sum
 
-    flat_rune, pct_rune = totals(_listing_texts(item, "runeMods"))
-    own = sum((_listing_texts(item, k)
+    flat_rune, pct_rune = totals(listing_texts(item, "runeMods"))
+    own = sum((listing_texts(item, k)
                for k in ("explicitMods", "implicitMods", "enchantMods")), [])
     _flat_own, pct_own = totals(own)
     return flat_rune, pct_rune, pct_own
@@ -761,10 +671,10 @@ def _strip_runes(shown: float, flat_rune: float, pct_rune: float, pct_own: float
 
 def rune_free_aps(item: dict) -> float:
     """Attacks per Second with any rune-granted attack speed removed."""
-    shown = _average_range(_property_text(item, "Attacks per Second"))
+    shown = _average_range(property_text(item, "Attacks per Second"))
     if not shown:
         try:
-            shown = float((_property_text(item, "Attacks per Second") or "0").replace(",", ""))
+            shown = float((property_text(item, "Attacks per Second") or "0").replace(",", ""))
         except ValueError:
             return 0.0
     _flat, pct_rune, pct_own = _own_and_rune_totals(item, NEVER, ATTACK_SPEED_PCT)
@@ -783,7 +693,7 @@ def rune_free_dps(item: dict) -> float | None:
     combined = 0.0
     for names, flat, percent in RUNE_DAMAGE_TYPES:
         shown = sum(_average_range(text)
-                    for n in names for text in _property_texts(item, n))
+                    for n in names for text in property_texts(item, n))
         if shown <= 0:
             continue
         free = _strip_runes(shown, *_own_and_rune_totals(item, flat, percent))
@@ -829,18 +739,6 @@ def damage_filters(item: dict) -> dict[str, dict]:
     """
     dps = rune_free_dps(item)
     return {} if dps is None else {"dps": {"min": round(dps, 1)}}
-
-
-def _property(item: dict, name: str) -> int | None:
-    for prop in item.get("properties") or []:
-        if prop.get("name") == name:
-            values = prop.get("values") or []
-            if values and values[0]:
-                try:
-                    return int(str(values[0][0]).split()[0].rstrip("%"))
-                except (ValueError, IndexError):
-                    return None
-    return None
 
 
 # Clipboard property name -> map_filters id. Verified against
@@ -908,7 +806,7 @@ def loot_score(item: dict) -> tuple[int, str] | None:
     An integer, and the band is the integer's: a 64.6 printed as 65 and
     banded as "run it" read as a contradiction.
     """
-    totals = {name: _property(item, name) for name in LOOT_WEIGHTS}
+    totals = {name: property_number(item, name) for name in LOOT_WEIGHTS}
     if all(value is None for value in totals.values()):
         return None
     exact = sum((totals[name] or 0) * weight for name, weight in LOOT_WEIGHTS.items())
@@ -919,6 +817,7 @@ def loot_score(item: dict) -> tuple[int, str] | None:
 
 def loot_verdict(score: int) -> str:
     return next(label for floor, label in LOOT_BANDS if score >= floor)
+
 
 # The tier lives in the base name — "Waystone (Tier 14)" — not in the
 # property block.
@@ -945,7 +844,7 @@ def for_sale(item: dict) -> tuple[str, ...]:
 
 def _at_cliff(item: dict) -> tuple[str, ...]:
     return tuple(name for name, cliff in SALE_CLIFFS.items()
-                 if (_property(item, name) or 0) >= cliff)
+                 if (property_number(item, name) or 0) >= cliff)
 
 
 def sale_searches(item: dict) -> tuple[tuple[str, ...], ...]:
@@ -963,7 +862,7 @@ def sale_searches(item: dict) -> tuple[tuple[str, ...], ...]:
     cliff = _at_cliff(item)
     if loot is None or not (loot[0] >= RUN_LOOT or cliff):
         return ()
-    worth = {name: (_property(item, name) or 0) * weight
+    worth = {name: (property_number(item, name) or 0) * weight
              for name, weight in LOOT_WEIGHTS.items()}
     every = tuple(name for name in WAYSTONE_PROPERTIES
                   if worth.get(name) or name in cliff)
@@ -982,7 +881,7 @@ def run_or_sell(item: dict, price_ex: float | None, divine_ex: float | None) -> 
 def sale_texts(item: dict) -> tuple[str, ...]:
     """`for_sale`, worded for the report: "item rarity 84% clears 80"."""
     return tuple(
-        f"{_MAP_FILTER_TEXT[WAYSTONE_PROPERTIES[name]][0]} {_property(item, name)}% "
+        f"{_MAP_FILTER_TEXT[WAYSTONE_PROPERTIES[name]][0]} {property_number(item, name)}% "
         f"clears {SALE_CLIFFS[name]}"
         for name in for_sale(item)
     )
@@ -1011,7 +910,7 @@ def waystone_filters(item: dict, category: str,
     for prop_name, filter_id in WAYSTONE_PROPERTIES.items():
         if only is not None and prop_name not in only:
             continue
-        value = _property(item, prop_name)
+        value = property_number(item, prop_name)
         if value is not None and value > 0:
             out[filter_id] = {"min": value}
     return out
@@ -1271,7 +1170,7 @@ def _build(
     # at exactly nothing.
     is_gem = classify(item) is ItemClass.GEM
     if is_gem:
-        quality = _property(item, "Quality")
+        quality = property_number(item, "Quality")
         if quality:
             type_filters["quality"] = {"min": quality}
     elif (quality := quality_percent(item)) > QUALITY_BASELINE:
@@ -1282,7 +1181,7 @@ def _build(
     # as good. The misc group also carries the corruption pin, below.
     misc: dict = {}
     if is_gem:
-        level = _property(item, "Level")
+        level = property_number(item, "Level")
         if level:
             misc["gem_level"] = {"min": level}
 
@@ -1823,7 +1722,7 @@ def defence_mod_texts(item: dict) -> list[str]:
     """
     out = []
     for prop_name, (_id, flat, percent) in DEFENCE_PROPERTIES.items():
-        if _property(item, prop_name) is None:
+        if property_number(item, prop_name) is None:
             continue
         for text in searchable_mods(item):
             if (flat.search(text) or percent.search(text)) and text not in out:

@@ -21,12 +21,8 @@ from sox.report import PricedItem, render
 from sox.valuation.allowlists import load_mods, load_notables
 from sox.valuation.classify import ItemClass
 from sox.valuation.mods import build_index
-from sox.valuation.query import (
-    build_query,
-    category_for,
-    explain_query,
-    socket_count,
-)
+from sox.valuation.properties import socket_count
+from sox.valuation.query import build_query, category_for, explain_query
 
 MODS = build_index(load_mods())
 NOTABLES = load_notables()
