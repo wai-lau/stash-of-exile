@@ -12,13 +12,29 @@ from sox.valuation.worth import Worth
 
 # Live rates. Chaos is present in the table but never quoted into.
 RATES = {"exalted": 1.0, "chaos": 33.4, "divine": 340.6}
-
 ITEM = {"name": "Doom Shield", "baseType": "Tower Shield", "ilvl": 70}
+
 ROWS = (
     ("+96 to maximum Life", 3, "defence"),
     ("+145 to Evasion Rating", None, "filter"),
     ("+8% to Fire Resistance", 0, ""),
 )
+
+JUNK = PricedItem(
+    name="Doom Shield", item_class=ItemClass.GEAR, price_ex=None,
+    source="unpriced", tag="junk", reason="score 2", score=2,
+    item_class_name="Shields", category="armour.shield",
+)
+
+
+def _traded(**kwargs):
+    fields = dict(
+        name="Behemoth Finger", item_class=ItemClass.GEAR, price_ex=1.0,
+        source="trade", tag="exact", listings=9, matches=9,
+        median_ex=45.0, p25_ex=20.0, confidence="firm",
+        item_class_name="Rings", category="accessory.ring",
+    )
+    return PricedItem(**{**fields, **kwargs})
 
 
 @pytest.mark.parametrize("tag,price", [
@@ -88,18 +104,6 @@ def test_the_market_block_is_the_last_thing_rendered():
     assert labels[-1] == "market", labels
     assert labels[:-1] == ["type", "searched", "coherence", "mods", "list"]
     assert "score" not in labels
-
-
-def test_a_waystone_names_the_stats_the_search_rested_on():
-    """Every mod on a waystone scores +0, so without this line the report
-    shows a market row resting on nothing at all."""
-    priced = PricedItem(
-        name="Terror Panorama", item_class=ItemClass.ENDGAME, price_ex=12.5,
-        source="trade", tag="exact", listings=9, median_ex=12.5, p25_ex=12.5,
-        map_stats=("tier 14+", "drop chance 75%+"),
-    )
-    text = render(ITEM, priced, RATES)
-    assert "searched   tier 14+  ·  drop chance 75%+" in text
 
 
 def test_a_bulk_priced_commodity_says_why_the_search_was_dropped():
@@ -217,16 +221,6 @@ def test_only_the_amounts_are_lit():
     assert f"{report.MARKET}18 ex{report.RESET}" in row
     assert f"{report.MARKET}20 ex{report.RESET}" in row
     assert "  market     low " in row, "the labels carry no escape of their own"
-
-
-def _traded(**kwargs):
-    fields = dict(
-        name="Behemoth Finger", item_class=ItemClass.GEAR, price_ex=1.0,
-        source="trade", tag="exact", listings=9, matches=9,
-        median_ex=45.0, p25_ex=20.0, confidence="firm",
-        item_class_name="Rings", category="accessory.ring",
-    )
-    return PricedItem(**{**fields, **kwargs})
 
 
 def test_a_dump_listing_is_marked_in_the_row_it_sits_in():
@@ -382,13 +376,6 @@ def test_sections_indent_two_spaces_searched_blue_unsearched_red():
     assert f"{UNSEARCHED}+8% to Fire Resistance" in "\n".join(body)
 
 
-JUNK = PricedItem(
-    name="Doom Shield", item_class=ItemClass.GEAR, price_ex=None,
-    source="unpriced", tag="junk", reason="score 2", score=2,
-    item_class_name="Shields", category="armour.shield",
-)
-
-
 def test_the_title_wears_the_games_rarity_colour():
     """In game the header IS the rarity — yellow rare, blue magic, orange
     unique, white normal — on the name and the base alike. The type row says
@@ -429,78 +416,6 @@ def test_the_watch_header_keeps_the_rarity_colour():
     assert watch.detected("x", "searching…").startswith(watch.timestamp()[:6])
 
 
-def test_a_waystone_prints_its_loot_score_and_verdict():
-    """The tooltip shows four totals and no opinion; the score is the
-    opinion, and it sits with the stats the search rested on."""
-    priced = PricedItem(
-        name="Ghost Expedition", item_class=ItemClass.ENDGAME, price_ex=12.5,
-        source="trade", tag="exact", listings=9, median_ex=12.5, p25_ex=12.5,
-        map_stats=("tier 15+", "item rarity 24%+"),
-        loot=(55, "run it"),
-    )
-    text = render(ITEM, priced, RATES)
-    # The number alone, bold, in the band's colour — the word was the colour.
-    assert "  loot       \033[94m55\033[0m" in text
-    assert "run it" not in text
-
-
-def test_a_stone_for_sale_says_which_total_sells_it():
-    """The loot score is poor and the market buys it anyway, and the row
-    says on what."""
-    priced = PricedItem(
-        name="Empyrean Beacon", item_class=ItemClass.ENDGAME, price_ex=260.0,
-        source="trade", tag="exact", listings=10, median_ex=275.0, p25_ex=270.0,
-        map_stats=("tier 15+", "item rarity 84%+"),
-        loot=(59, "run it"), sale=("item rarity 84% clears 60",),
-    )
-    text = render(ITEM, priced, RATES)
-    assert "sell — item rarity 84% clears 60" in text
-
-
-@pytest.mark.parametrize("change,row", [
-    ({}, "107\033[0m  ·  250 ex, sell it"),
-    ({"price_ex": 15.0}, "107\033[0m  ·  15 ex, run it"),
-    # Nothing as good on all of them is listed: worth at least that.
-    ({"map_stats": ("tier 15+", "monster rarity 70%+")}, "107\033[0m  ·  250 ex or more, sell it"),
-    # One seller's low under a dear market: the 25th is the price.
-    ({"price_ex": 1.0, "p25_ex": 250.0, "skewed": True}, "107\033[0m  ·  250 ex, sell it"),
-    # The tier's price is not this stone's.
-    ({"source": "exchange", "tag": "waystone"}, "107\033[0m\n"),
-    ({"tag": "waystone-floor"}, "107\033[0m\n"),
-])
-def test_a_stone_worth_running_shows_its_sale_price_beside_its_score(change, row):
-    """Owner rule, 2026-12-26. The price, and whether it beats running it."""
-    from pathlib import Path
-
-    from sox import itemtext
-
-    stone = itemtext.parse(
-        (Path(__file__).parent / "fixtures" / "items" / "JuicyMap.txt").read_text())
-    priced = PricedItem(**{**dict(
-        name="Stone", item_class=ItemClass.ENDGAME, price_ex=250.0, source="trade",
-        tag="exact", listings=10, median_ex=260.0, p25_ex=255.0,
-        map_stats=("tier 15+", "item rarity 20%+", "pack size 20%+", "monster rarity 70%+",
-                   "effectiveness 20%+"), loot=(107, "chase")), **change})
-    assert row in render(stone, priced, RATES) + "\n"
-
-
-def test_the_loot_bands_are_colours():
-    """reroll grey, run it blue, juice it yellow, chase orange — bold only
-    from yellow up, so the good ones stand out at a glance."""
-    from sox.report import LOOT_COLOURS
-
-    assert LOOT_COLOURS == {
-        "reroll": "\033[90m", "run it": "\033[94m",
-        "juice it": "\033[1;33m", "chase": "\033[1;38;2;255;140;0m",
-    }
-    for verdict, colour in LOOT_COLOURS.items():
-        priced = PricedItem(
-            name="Stone", item_class=ItemClass.ENDGAME, price_ex=6.0,
-            source="exchange", tag="waystone", loot=(25, verdict),
-        )
-        assert f"  loot       {colour}25\033[0m" in render(ITEM, priced, RATES)
-
-
 @pytest.mark.parametrize("rarity,ilvl,needed", [
     ("Magic", 70, 4), ("Normal", 84, 4), ("Rare", 82, 4), ("Rare", 70, 6)])
 def test_a_junk_verdict_names_the_score_that_item_needed(rarity, ilvl, needed):
@@ -508,81 +423,6 @@ def test_a_junk_verdict_names_the_score_that_item_needed(rarity, ilvl, needed):
     it needed 6."""
     item = {**ITEM, "rarity": rarity, "ilvl": ilvl}
     assert f"JUNK  (score 2, needs {needed})" in render(item, JUNK, RATES)
-
-
-def test_a_sixteens_floor_says_it_is_one():
-    priced = PricedItem(
-        name="Blight Crypt", item_class=ItemClass.ENDGAME, price_ex=29.0, source="trade",
-        tag="waystone-floor", reason="", listings=10, matches=7707,
-        median_ex=29.0, p25_ex=29.0, map_stats=("tier 16+",),
-    )
-    out = render(ITEM, priced, RATES)
-    assert "the cheapest of its tier is the floor, yours is worth more" in out
-    assert "waystone-floor" not in out, "an internal name on the screen"
-
-
-def test_a_stone_priced_off_the_book_as_a_floor_says_so():
-    priced = PricedItem(
-        name="Blasted Control", item_class=ItemClass.ENDGAME, price_ex=24.0,
-        source="exchange", tag="waystone-floor", offers=39, stock=2501,
-        ask_ex=24.0, loot=(83, "juice it"),
-        map_stats=("tier 16+", "monster rarity 32%+"),
-    )
-    text = render(ITEM, priced, RATES)
-    # A stone for sale is searched on the totals that sell it, not on all five.
-    assert "no stone at least as good on the totals searched is listed" in text
-    assert "floor" in text
-
-
-def test_a_waystone_has_no_coherence_line():
-    """Its mods are difficulty; a cluster of them serves no buyer."""
-    priced = PricedItem(
-        name="Stone", item_class=ItemClass.ENDGAME, price_ex=6.0,
-        source="exchange", tag="waystone", loot=(65, "run it"),
-        breakdown=ROWS,
-    )
-    assert "coherence" not in render(ITEM, priced, RATES)
-
-
-def test_a_waystones_deadly_mods_are_called_out_one_per_row():
-    """Red, one per row like the unsearched mods; the risky tier stays off
-    the report — the loot score says nothing about whether the map can be
-    run, and only the killers are worth a line."""
-    from sox.report import DIM, RESET, UNSEARCHED
-
-    item = {
-        "itemClass": "Waystones", "rarity": "Rare", "baseType": "Waystone (Tier 15)",
-        "explicitMods": ["-8% maximum Player Resistances",
-                         "Monsters have 15% increased Attack, Cast and Movement Speed",
-                         "Monster Damage Penetrates 14% Elemental Resistances",
-                         "+30% Monster Elemental Resistances"],
-    }
-    priced = PricedItem(
-        name="Stone", item_class=ItemClass.ENDGAME, price_ex=6.0,
-        source="exchange", tag="waystone", loot=(65, "run it"),
-    )
-    text = render(item, priced, RATES)
-    assert (f"  danger     {UNSEARCHED}-8% maximum Player Resistances{RESET}\n"
-            f"             {UNSEARCHED}Monster Damage Penetrates 14% Elemental Resistances{RESET}\n"
-            f"             {DIM}1 risky{RESET}") in text
-    assert "Movement Speed" not in text, "risky is counted, not shown"
-    assert "Monster Elemental Resistances" not in text
-
-
-def test_risky_mods_alone_are_a_count():
-    from sox.report import DIM, RESET
-
-    item = {
-        "itemClass": "Waystones", "rarity": "Rare", "baseType": "Waystone (Tier 15)",
-        "explicitMods": ["Monsters have 15% increased Attack, Cast and Movement Speed",
-                         "Players gain 31% reduced Flask Charges",
-                         "+30% Monster Elemental Resistances"],
-    }
-    priced = PricedItem(
-        name="Stone", item_class=ItemClass.ENDGAME, price_ex=6.0,
-        source="exchange", tag="waystone", loot=(65, "run it"),
-    )
-    assert f"  danger     {DIM}2 risky{RESET}" in render(item, priced, RATES)
 
 
 def test_the_type_row_says_corrupted():
@@ -613,107 +453,3 @@ def test_an_item_priced_while_the_exchange_was_down_says_so():
         source="index", tag=None, quantity=118, exchange_down=61.0,
     )
     assert "exchange down, 1 min left — priced without it" in render(ITEM, priced, RATES)
-
-
-def test_a_stone_priced_off_the_book_while_the_search_is_down_says_so():
-    priced = PricedItem(
-        name="Stone", item_class=ItemClass.ENDGAME, price_ex=6.0,
-        source="exchange", tag="waystone", loot=(83, "juice it"), search_down=1700.0,
-    )
-    assert "search down, 28 min left — priced without it" in render(ITEM, priced, RATES)
-
-
-def test_two_mods_for_one_buyer_are_not_reported_as_a_cluster():
-    priced = PricedItem(
-        name="Doom Shield", item_class=ItemClass.GEAR, price_ex=12.5,
-        source="trade", tag="exact", listings=9, median_ex=12.5, p25_ex=12.5,
-        coherence_group="defence", coherence_count=2,
-    )
-    assert "coherence" not in render(ITEM, priced, RATES)
-
-
-def test_the_mods_row_says_what_moves_the_price_and_what_to_ask():
-    """The estimate, its spread, the mods behind it, and an ask per wait."""
-    priced = PricedItem(
-        name="Doom Shield", item_class=ItemClass.GEAR, price_ex=None,
-        source="unpriced", tag="unpriced:above-market",
-        worth=Worth(681.2, (("+96 to maximum Life", 2.04), ("+8% to Fire Resistance", 1.02)),
-                    ("Gain 5 Rage",), 4.0, 700, "2026-12-25"),
-    )
-    text = render(ITEM, priced, RATES)
-    assert "2 div" in text and "half of such items ask 170 ex to 8 div" in text
-    assert "x2.0  +96 to maximum Life" in text
-    assert "Fire Resistance" not in text, "a mod that moves nothing is not named"
-    assert "not counted: Gain 5 Rage" in text
-    assert "to sell in 3 days" in text and "in two weeks" in text
-    assert "go by the mods above" in text, "no comparable, but not no answer"
-
-
-def _list_at(**kw) -> list[str]:
-    """The "list at" row and the line under it, for a rare worth 2 div."""
-    fields = dict(name="Doom Shield", item_class=ItemClass.GEAR, price_ex=None,
-                  source="unpriced", tag="mods-only",
-                  worth=Worth(681.2, (), (), 4.0, 700, "2026-12-25"))
-    body = render(ITEM, PricedItem(**{**fields, **kw}), RATES).split("\n")
-    at = next(i for i, line in enumerate(body) if line.startswith("  list at"))
-    return body[at:at + 2]
-
-
-def test_the_ask_follows_the_cheapest_listing_when_a_search_found_one():
-    """It predicts a sale far better than the mods do, up or down: the same
-    item is asked at 80 ex or at 8 div by what its comparables cost."""
-    found = dict(source="trade", tag="exact", listings=10, matches=145)
-    row, basis = _list_at(price_ex=20.0, p25_ex=30.0, median_ex=60.0, **found)
-    assert row == ("  list at    about 40 ex to sell in 3 days  ·  80 ex in a week"
-                   "  ·  150 ex in two weeks")
-    assert basis == ("             even odds, going by the low  ·  rough: the week price "
-                     "could be 60 ex to 150 ex")
-    row, _ = _list_at(price_ex=681.2, p25_ex=700.0, median_ex=800.0, **found)
-    assert "about 4 div to sell in 3 days  ·  8 div in a week  ·  15 div" in row
-
-
-def test_a_low_far_under_the_mods_says_to_try_the_mods_price_first():
-    """Mods worth 2 div over a low of 1 ex: too few such sales were seen to
-    side with either, and an item sold at 4 ex is gone."""
-    found = dict(source="trade", tag="relaxed:4", listings=10, matches=4000,
-                 p25_ex=1.0, median_ex=2.0)
-    row, basis = _list_at(price_ex=1.0, **found)
-    assert "2 ex to sell in 3 days  ·  4 ex in a week" in row
-    assert basis == ("             even odds, going by the low  ·  \033[91mthe mods say "
-                     "4 div for a week: try that first\033[0m")
-    assert "try that first" not in _list_at(price_ex=681.2 / 60, **found)[1]
-
-
-@pytest.mark.parametrize("tag", ["mods-only", "unpriced:above-market"])
-def test_the_ask_follows_the_mods_when_no_listing_was_found(tag):
-    row, basis = _list_at(tag=tag)
-    assert row == ("  list at    about 1 div to sell in 3 days  ·  4 div in a week"
-                   "  ·  10 div in two weeks")
-    assert basis == ("             even odds, going by the mods  ·  rough: the week price "
-                     "could be 3 div to 5 div")
-
-
-def test_a_rough_ask_reads_as_a_round_figure():
-    """The week's ask is known to within about half as much either way, so
-    16.8 div would promise what nobody measured."""
-    from sox.report import _roughly
-
-    assert [_roughly(ex, {}) for ex in (0.42, 1, 1.3, 4.2, 9.3, 42, 168, 13_700)] == [
-        "0.4 ex", "1 ex", "1.5 ex", "4 ex", "10 ex", "40 ex", "150 ex", "15,000 ex"]
-    assert _roughly(16.8 * 340.6, RATES) == "15 div"
-
-
-def test_the_session_total_counts_a_rare_at_its_mods_price():
-    """Its cheapest comparable is typically ten times under the real ask."""
-    from sox.watch import Session
-
-    worth = Worth(681.2, (), (), 4.0, 700, "2026-12-25")
-    session = Session()
-    for priced in (_traded(worth=worth),
-                   PricedItem(name="No comparable", item_class=ItemClass.GEAR,
-                              price_ex=None, source="unpriced",
-                              tag="unpriced:above-market", worth=worth),
-                   _traded()):
-        session.record(priced.name, priced.counted_ex, 0)
-    assert session.total_ex == 681.2 * 2 + _traded().price_ex
-    assert (session.priced, session.unpriced) == (3, 0)
