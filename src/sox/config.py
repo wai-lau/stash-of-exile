@@ -39,10 +39,6 @@ class Config:
     force: bool = False            # search even low-scoring items
     hardcore: bool = False         # read the HC twin of the current league
 
-    @property
-    def league_or_current(self) -> str | None:
-        return self.league
-
 
 def load_config(path: Path | None = None) -> Config:
     path = path or DEFAULT_CONFIG_PATH
