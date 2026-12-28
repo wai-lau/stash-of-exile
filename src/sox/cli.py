@@ -20,6 +20,7 @@ from sox import clipboard, itemtext, report, watch as watch_ui
 from sox.cache import Cache
 from sox.config import DEFAULT_CONFIG_PATH, load_config
 from sox.ggg.governor import RateGovernor
+from sox.ggg.pace import PaceFile
 from sox.ggg.session import GGGError, GGGSession, SearchDown
 from sox.ggg.exchange import ExchangeClient
 from sox.ggg.trade import TradeClient
@@ -226,9 +227,11 @@ def _ggg_session(cfg, announce) -> GGGSession:
     Each endpoint answers its own limit policy — search 5:10:60, fetch
     12:4:10, exchange 5:15:60 — and the session pacing them with one
     governor per endpoint is what keeps a fetch from spending a search.
-    The governor's name is what the wait line prints.
+    The governor's name is what the wait line prints. What each has used is
+    kept beside the cache, so this run starts where the last one stopped.
     """
-    return GGGSession(lambda name: RateGovernor(on_wait=announce, name=name),
+    pace = PaceFile(cfg.cache_path.with_name("pace.json"))
+    return GGGSession(lambda name: RateGovernor(on_wait=announce, name=name, store=pace),
                       http_client(), cfg.user_agent)
 
 

@@ -19,7 +19,7 @@ def test_the_connect_timeout_is_short_and_the_read_timeout_is_not():
     assert timeout.read >= 20
 
 
-def test_the_index_and_the_trade_site_both_connect_that_way(monkeypatch):
+def test_the_index_and_the_trade_site_both_connect_that_way(monkeypatch, tmp_path):
     seen = {}
 
     class Stop(Exception):
@@ -33,6 +33,7 @@ def test_the_index_and_the_trade_site_both_connect_that_way(monkeypatch):
     monkeypatch.setattr(cli, "Cache", lambda _path: None)
     with pytest.raises(Stop):
         cli.main(["leagues"])
-    session = cli._ggg_session(types.SimpleNamespace(user_agent="sox/test"), None)
+    session = cli._ggg_session(types.SimpleNamespace(
+        user_agent="sox/test", cache_path=tmp_path / "cache.sqlite"), None)
     seen["trade"] = session._client.timeout.connect
     assert max(seen.values()) <= 5

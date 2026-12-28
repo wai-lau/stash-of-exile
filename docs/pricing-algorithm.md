@@ -206,23 +206,30 @@ searches GGG allows, spent pacing the wrong thing. The session keeps a
 governor per endpoint, keyed by the trade2 path segment.
 
 The governor also **takes GGG's count over its own**. The limit is per IP,
-and the `x-rate-limit-ip-state` header (`hits:period:restricted` per
-clause) counts what a local history cannot see: the trade site open in a
-browser, an overlay, a second sox, and the run before this one — restart
-`sox watch` and the last five minutes of searches are still on the clock,
-against a `30:300` clause whose penalty is 1,800 seconds. Of every clause
-of five or more, sox leaves the last call unspent, so `5:10` is four
+and the `x-rate-limit-ip-state` header (`hits:period:restricted` per clause)
+counts what a local history cannot see: the trade site open in a browser or
+an overlay. The `30:300` clause has a penalty of 1,800 seconds. Of every
+clause of five or more, sox leaves the last call unspent, so `5:10` is four
 searches in ten seconds. Each response reconciles the history to the
 server's count — padding hits it missed just outside the next shorter
 window, where the server says they are not — and a restriction in progress
 is waited out rather than earned twice. The watch status line prints what
-the tightest clause has left. A lockout longer than a minute — the
-`30:300` clause hands out 1,800 seconds — is never slept: the call is
-refused, nothing queues behind it, and every copy is priced with what is
-left (the index, the bulk book, a waystone's loot score) while the status
-line counts the lockout down. The exchange locks out the same way: a
-refused book leaves the index price standing, and the report prints
-`exchange down, 1 min left — priced without it`.
+the tightest clause has left. A lockout longer than a minute — the `30:300`
+clause hands out 1,800 seconds — is never slept: the call is refused,
+nothing queues behind it, and every copy is priced with what is left (the
+index, the bulk book, a waystone's loot score) while the status line counts
+the lockout down. The exchange locks out the same way: a refused book leaves
+the index price standing, and the report prints `exchange down, 1 min left —
+priced without it`.
+
+What every endpoint has used is **kept on disk**, in `pace.json` beside the
+cache, and each run starts from it. The limit is per IP and every `sox price`
+is a process of its own: started knowing nothing, a row of them each sent one
+search blind, and on 2026-12-28 that went over the `30:300` clause and
+locked the search for half an hour. A request is counted under a file lock
+before it leaves, so two runs at once cannot take the same place, and a run
+started during a lockout says so without asking.
+
 Static ids are cached for a week, books for six hours.
 
 Books are league-scoped, and so is the index. `league` in the config

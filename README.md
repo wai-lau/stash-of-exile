@@ -75,7 +75,7 @@ Optional, at `~/.config/sox/config.toml` (or `--config <path>`):
 | `hardcore` | `false` | Read the hardcore twin of the current league. Applies only when `league` is unset; a named league is taken as named. |
 | `status` | `"securable"` | Which listings a search reads: `securable` (instant buyout — the only prices anyone has committed to), `available`, `onlineleague`, `online`, `any`. |
 | `max_searches` | `6` | API searches per item, one per rung of the widening ladder. |
-| `cache_path` | `~/.local/share/sox/cache.sqlite` | Prices and API metadata. Never secrets. |
+| `cache_path` | `~/.local/share/sox/cache.sqlite` | Prices and API metadata. Never secrets. `pace.json` beside it counts the requests sent. |
 
 ## What makes it different from an overlay
 

@@ -25,8 +25,8 @@ and the session keeps one per endpoint. Its name is only for the wait line,
 which otherwise cannot say which bucket is full.
 
 The -state header is the server's count, and it wins over the local
-history: the limit is per IP, so it also counts the browser, an overlay,
-a second sox, and the run before this one.
+history: the limit is per IP, so it also counts the browser and an overlay.
+A second sox and the run before this one are counted from disk (pace.py).
 
     x-rate-limit-ip-state: 1:10:0,1:60:0,1:300:0,53:21600:0
 
@@ -38,8 +38,11 @@ from __future__ import annotations
 
 import time
 from collections import deque
-from collections.abc import Callable, Mapping
-from dataclasses import dataclass
+from collections.abc import Callable, Iterator, Mapping
+from contextlib import contextmanager
+from dataclasses import astuple, dataclass
+
+from sox.ggg.pace import PaceFile
 
 BASE_BACKOFF = 5.0
 MAX_BACKOFF = 300.0
@@ -48,9 +51,14 @@ MAX_BACKOFF = 300.0
 # behind it; instead the wait is recorded, the call refused, and the caller
 # prices without the search until it lapses.
 SEARCH_DOWN_AFTER = 60.0
+# No clause restricts for longer than this. A stored lockout that says more was
+# written under another clock.
+LONGEST_LOCKOUT = 2 * 3600.0
+# How far ahead of this clock a stored time may lie and still be believed.
+CLOCK_SLACK = 60.0
 # The last hit of every window is left unspent, for the two requests the
-# local count cannot place. One is the first of a new process, sent before
-# any header has said what the run before it used. The other is a request
+# local count cannot place. One is the first after a browser or an overlay on
+# this IP, sent before any header has said what that used. The other is a request
 # stamped here when it left and there when it landed: wait out exactly one
 # period on our clock and the server still counts the old one. Either would
 # be the hit over the line, and the line costs up to an hour. A window of a
@@ -108,6 +116,8 @@ class RateGovernor:
         sleeper: Callable[[float], None] = time.sleep,
         on_wait: Callable[[float, str], None] | None = None,
         name: str = "",
+        store: PaceFile | None = None,
+        wall: Callable[[], float] = time.time,
     ) -> None:
         self._clock = clock
         self._sleep = sleeper
@@ -118,6 +128,42 @@ class RateGovernor:
         self._history: deque[float] = deque()
         self._penalty_until = 0.0
         self._consecutive_429 = 0
+        self._store = store
+        self._wall = wall
+
+    @contextmanager
+    def _shared(self) -> Iterator[None]:
+        """Hold the state every run on this machine shares, if it is stored.
+
+        Read before and written after, under one lock. The stored times are
+        wall-clock ones, since each process has a monotonic clock of its own.
+        """
+        if self._store is None:
+            yield
+            return
+        with self._store.bucket(self._name) as state:
+            ahead = self._wall() - self._clock()
+            self._read(state, ahead)
+            yield
+            state["rules"] = [list(astuple(rule)) for rule in self.rules]
+            state["sent"] = [round(t + ahead, 3) for t in self._history]
+            state["locked_until"] = (round(self._penalty_until + ahead, 3)
+                                     if self._penalty_until > self._clock() else 0)
+
+    def _read(self, state: dict, ahead: float) -> None:
+        now = self._clock()
+        try:
+            rules = [Rule(str(name), int(limit), int(period), int(restriction))
+                     for name, limit, period, restriction in state["rules"]]
+            sent = sorted(float(t) - ahead for t in state["sent"])
+            locked = float(state["locked_until"]) - ahead
+        except (KeyError, TypeError, ValueError):
+            return
+        self.rules = rules or self.rules
+        # Rounding or a nudged clock can put the latest a moment ahead of now.
+        self._history = deque(min(t, now) for t in sent if t <= now + CLOCK_SLACK)
+        if now < locked <= now + LONGEST_LOCKOUT:
+            self._penalty_until = max(self._penalty_until, locked)
 
     def observe(self, headers: Mapping[str, str]) -> None:
         names = _header(headers, "Rules")
@@ -137,8 +183,9 @@ class RateGovernor:
                 rules.append(Rule(name, limit, period, restriction))
                 states.append(state[i] if i < len(state) else None)
         if rules:
-            self.rules = rules
-            self._reconcile(rules, states)
+            with self._shared():
+                self.rules = rules
+                self._reconcile(rules, states)
 
     def _reconcile(
         self, rules: list[Rule], states: list[tuple[int, int, int] | None]
@@ -172,22 +219,26 @@ class RateGovernor:
     def record_request(self) -> None:
         self._history.append(self._clock())
 
-    def before_request(self) -> None:
-        if not self.rules:
-            return
+    def before_request(self, claim: bool = False) -> None:
+        """Sleep until a request may go. `claim` counts it in the same step, so
+        no other run can take the same place."""
         while True:
-            wait, reason = self._wait_needed()
-            if wait <= 0:
-                return
+            with self._shared():
+                wait, reason = self._wait_needed()
+                if wait <= 0:
+                    if claim:
+                        self.record_request()
+                    return
             self._announce(wait, reason)
             self._sleep(wait)
 
     def budget(self) -> Budget | None:
         """The clause with the least left; None until a response has taught
         the rules."""
+        with self._shared():
+            now = self._clock()
         if not self.rules:
             return None
-        now = self._clock()
         tightest: Budget | None = None
         for rule in sorted(self.rules, key=lambda r: r.period):
             used = sum(1 for t in self._history if now - t < rule.period)
@@ -226,8 +277,9 @@ class RateGovernor:
             if retry_after >= SEARCH_DOWN_AFTER:
                 # A lockout is recorded, not slept; a short wait is slept
                 # through and leaves nothing to record.
-                self._penalty_until = max(self._penalty_until,
-                                          self._clock() + retry_after)
+                with self._shared():
+                    self._penalty_until = max(self._penalty_until,
+                                              self._clock() + retry_after)
                 return False
             self._announce(retry_after, "429, server asked us to wait")
             self._sleep(retry_after)
@@ -239,9 +291,8 @@ class RateGovernor:
 
     def wait(self) -> float:
         """Seconds a request would wait right now; nothing is slept."""
-        if not self.rules and self._penalty_until <= self._clock():
-            return 0.0
-        return max(self._wait_needed()[0], 0.0)
+        with self._shared():
+            return max(self._wait_needed()[0], 0.0)
 
     def on_success(self) -> None:
         self._consecutive_429 = 0

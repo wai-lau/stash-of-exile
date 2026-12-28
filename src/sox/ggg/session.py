@@ -75,31 +75,27 @@ class GGGSession:
 
     def budget(self, bucket: str) -> Budget | None:
         """What the bucket has left, or None before it has answered once."""
-        governor = self._governors.get(bucket)
-        return governor.budget() if governor else None
+        return self._bucket(bucket).budget()
 
     def down(self, bucket: str) -> float:
         """Seconds of lockout left on the bucket, 0 when a call would go."""
-        governor = self._governors.get(bucket)
-        wait = governor.wait() if governor else 0.0
+        wait = self._bucket(bucket).wait()
         return wait if wait >= SEARCH_DOWN_AFTER else 0.0
 
-    def _governor(self, url: str) -> RateGovernor:
-        name = bucket(url)
+    def _bucket(self, name: str) -> RateGovernor:
         if name not in self._governors:
             self._governors[name] = self._new_governor(name)
         return self._governors[name]
 
     def _request(self, method: str, url: str, **kw: Any) -> httpx.Response:
         headers = {**self._headers, **kw.pop("headers", {})}
-        governor = self._governor(url)
+        governor = self._bucket(bucket(url))
 
         for attempt in range(MAX_429_RETRIES + 1):
             wait = governor.wait()
             if wait >= SEARCH_DOWN_AFTER:
                 raise SearchDown(wait)
-            governor.before_request()
-            governor.record_request()
+            governor.before_request(claim=True)
             response = self._client.request(
                 method, url, headers=headers, follow_redirects=False, **kw
             )
