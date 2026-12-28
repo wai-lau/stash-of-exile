@@ -321,6 +321,8 @@ def _parse_section(section: list[str], item: dict) -> None:
             field = _KIND_TO_FIELD.get(marker or "", "explicitMods")
             plain = strip_rolls(stripped)
             item[field].append(plain)
+            if marker == "crafted":
+                item["craftedMods"].append(plain)
             # Advanced descriptions inline the roll range here too, not only
             # inside a "{ ... Modifier }" block. Missing them left desecrated
             # and rune mods with no roll quality, which decides both the roll

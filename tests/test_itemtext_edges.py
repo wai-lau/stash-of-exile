@@ -127,3 +127,11 @@ def test_an_unrevealed_mod_is_counted_apart(header):
     assert parsed["unrevealedMods"] == ["Unrevealed Suffix Modifier"]
     assert parsed["explicitMods"] == ["+40 to maximum Life"]
     assert parsed["desecratedMods"] == []
+
+
+def test_a_crafted_mod_counts_with_advanced_descriptions_off_too():
+    """The marker is printed either way. Read only under a mod header, the
+    same item had a different mods price by a setting of the game."""
+    parsed = item("+40 to maximum Life\n8% increased Attack Speed (crafted)")
+    assert parsed["explicitMods"] == ["+40 to maximum Life", "8% increased Attack Speed"]
+    assert parsed["craftedMods"] == ["8% increased Attack Speed"]
