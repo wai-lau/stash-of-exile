@@ -531,8 +531,9 @@ def _price(item, index, rates, mod_index, base_rules, unique_rules,
                                 rates, status=cfg.status, max_searches=1, only=(),
                                 true_low=True,
                             )
-                        except SearchDown:
-                            pass       # what the first search said still stands
+                        except SearchDown as exc:
+                            # What the first search said still stands.
+                            search_down = exc.seconds
                         if floor is not None and floor.ceiling_ex is not None:
                             return report.PricedItem(
                                 name=display_name(item), item_class=item_class,
@@ -557,7 +558,7 @@ def _price(item, index, rates, mod_index, base_rules, unique_rules,
                                 offers=bulk.offers, stock=bulk.stock,
                                 ask_ex=bulk.ask_ex, bid_ex=bulk.bid_ex,
                                 quoted=bulk.quoted, traded_ex=bulk.traded_ex,
-                                loot=loot, sale=selling,
+                                loot=loot, sale=selling, search_down=search_down,
                                 map_stats=tuple(waystone_stat_texts(item, category, only=only)),
                                 **_identity_fields(item),
                             )
@@ -604,7 +605,7 @@ def _price(item, index, rates, mod_index, base_rules, unique_rules,
                     unsearched=tuple(candidates.unsearched_rows(
                         item, mod_index, notables, relax=result.relax_used)),
                     map_stats=tuple(waystone_stat_texts(item, category, only=only)),
-                    loot=loot, worth=worth,
+                    loot=loot, worth=worth, search_down=search_down,
                 )
 
     # The exchange answers first: the game's own fills when the item traded

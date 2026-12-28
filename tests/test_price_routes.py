@@ -283,3 +283,19 @@ def test_an_unidentified_rare_has_no_mods_price_and_is_not_junk(price):
         text = report.render(item, priced, RATES)
         assert "  mods       not known yet — the item is unidentified\n" in text
         assert "list at" not in text and "JUNK" not in text
+
+
+@pytest.mark.parametrize("name, searches, book, said", [
+    (FIFTEEN, [NOTHING, SearchDown(300.0)], BOOK, "priced without it"),
+    (FIFTEEN, [NOTHING, SearchDown(300.0)], None, "only part of it was asked"),
+    (SIXTEEN, [NOTHING, NOTHING, SearchDown(300.0)], BOOK, "only part of it was asked"),
+])
+def test_a_lockout_between_two_questions_about_a_stone_is_said(price, name, searches,
+                                                               book, said):
+    """Unsaid, "nothing as good is listed" reads as the answer to both."""
+    item = itemtext.parse((FIXTURES / f"{name}.txt").read_text())
+    priced, _, _ = price(name, searches, book)
+    has(priced, search_down=300.0)
+    assert f"search down, 5 min left — {said}" in report.render(item, priced, RATES)
+    whole, _, _ = price(name, [NOTHING] * 3, book)
+    assert "search down" not in report.render(item, whole, RATES)

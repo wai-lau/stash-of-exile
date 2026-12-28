@@ -553,6 +553,10 @@ def render(item: dict, priced: PricedItem, rates: dict[str, float]) -> str:
     if priced.search_down and priced.price_ex is not None:
         lines.append(f"             search down, {priced.search_down / 60:.0f} min "
                      "left — priced without it")
+    elif priced.search_down and priced.tag == "unpriced:above-market":
+        # A stone is asked about twice; the lockout fell between the two.
+        lines.append(f"             search down, {priced.search_down / 60:.0f} min "
+                     "left — only part of it was asked")
     # The book was refused, not empty: without this an index price under an
     # exchange lockout reads as the exchange having nothing to say.
     if priced.exchange_down:
