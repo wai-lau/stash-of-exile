@@ -1,4 +1,6 @@
-"""A relic's mods are a table of their own, and went out as "any relic"."""
+"""A relic's mods, and a trial key's level: both went out as "any relic", "any key"."""
+
+import pytest
 
 from sox import itemtext
 from sox.valuation.categories import category_for
@@ -36,3 +38,14 @@ def test_a_relics_stat_is_asked_of_nothing_else():
     boots = RELIC.replace("Relics", "Boots").replace("Urn Relic", "Rawhide Boots")
     _item, query = search(boots)
     assert not any(f["id"].startswith("sanctum") for f in query["stats"][0]["filters"])
+
+
+@pytest.mark.parametrize("item_class,base,level", [
+    ("Trial Coins", "Djinn Barya", 75), ("Inscribed Ultimatum", "Inscribed Ultimatum", 80)])
+def test_a_trial_key_is_searched_at_its_area_level(item_class, base, level):
+    item, query = search(f"Item Class: {item_class}\nRarity: Currency\n{base}\n--------\n"
+                         f"Area Level: {level}\nNumber of Trials: 4\n--------\n"
+                         f"Item Level: {level}\n")
+    assert query["filters"]["misc_filters"]["filters"]["area_level"] == {"min": level}
+    assert query["type"] == base
+    assert f"area level ≥ {level}" in explain_query(item, INDEX, {})

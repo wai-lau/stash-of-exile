@@ -55,6 +55,9 @@ ALL_STATS = 99
 RELAX_STEPS = (ALL_STATS, 4, 3, 2, 1, 0)
 
 
+TRIAL_KEYS = ("map.barya", "map.ultimatum")
+
+
 def _scope(item: dict, category: str) -> tuple[dict, dict, dict]:
     """(type filters, requirement caps, misc filters): what kind of item it is."""
     type_filters: dict = {"category": {"option": category}}
@@ -106,6 +109,11 @@ def _scope(item: dict, category: str) -> tuple[dict, dict, dict]:
         if level:
             misc["gem_level"] = {"min": level}
 
+    # A trial key opens a trial at its area level, which is all that tells two
+    # of them apart: without it a level 80 was held against the level 45s.
+    if category in TRIAL_KEYS and (area := property_number(item, "Area Level")):
+        misc["area_level"] = {"min": area}
+
     # Requirements are a COST, not a benefit, so they take a max where every
     # other filter takes a min. An item demanding less than ours is strictly
     # easier to equip and is a comparable; one demanding more is not, and it
@@ -150,7 +158,8 @@ def _bought_as_base(item: dict) -> bool:
     of every colour from 1 exalted, and 57 Rubies from 10.
     """
     timelost = (base_type(item) or "").startswith("Time-Lost ")
-    return is_tablet(item) or timelost or rarity_of(item) in (
+    trial_key = category_for(item) in TRIAL_KEYS
+    return is_tablet(item) or timelost or trial_key or rarity_of(item) in (
         Rarity.NORMAL, Rarity.MAGIC, Rarity.UNIQUE)
 
 
@@ -201,6 +210,8 @@ def _build(
     # report states them.
     if "gem_level" in misc:
         equipment_lines.append(f"gem level ≥ {misc['gem_level']['min']}")
+    if "area_level" in misc:
+        equipment_lines.append(f"area level ≥ {misc['area_level']['min']}")
     if "quality" in type_filters:
         equipment_lines.append(f"quality ≥ {type_filters['quality']['min']}%")
 
