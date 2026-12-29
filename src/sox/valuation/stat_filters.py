@@ -29,13 +29,21 @@ def regroup(ids: tuple[str, ...], group: str) -> tuple[str, ...]:
     return tuple(f"{group}.{i.split('.', 1)[-1]}" for i in ids)
 
 
+RELIC = "sanctum.relic"
+# A Test of Will Barya holds what its owner's relics gave it.
+RELIC_MODS = (RELIC, "map.barya")
+
+
 def stat_ids_for(entry: ModEntry, category: str) -> tuple[str, ...]:
     """The ids to search, choosing the local twin where the item provides it.
 
     "+145 to Evasion Rating" reads identically on a helmet and an amulet, but
     they are different stats to the trade API. Searching the global id for a
-    helmet mod matches nothing.
+    helmet mod matches nothing. A relic's mods have a table of their own, and
+    there is nothing to ask for one of them on any other item.
     """
+    if category in RELIC_MODS:
+        return entry.relic_ids
     if entry.local_ids and category.startswith(LOCAL_CATEGORY_PREFIXES):
         return entry.local_ids
     return tuple(entry.ids)

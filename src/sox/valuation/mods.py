@@ -9,6 +9,7 @@ from it.
 from __future__ import annotations
 
 import re
+from dataclasses import replace
 
 from sox.valuation.allowlists import ModEntry
 from sox.valuation.tagging import (
@@ -151,7 +152,23 @@ def unlisted_mods(stats: dict, listed: list[ModEntry]) -> list[ModEntry]:
             subject=subject,
             minion_subtype=minion_subtype(text, subject),
         ))
-    return out
+    return out + _relic_mods(groups.get("sanctum", []), listed + out)
+
+
+def _relic_mods(entries: list[dict], others: list[ModEntry]) -> list[ModEntry]:
+    """A relic's mods are a table of their own, "Movement Speed" on it another
+    stat than on boots. One index holds both, so a wording gear can have too
+    keeps its entry and carries the relic's ids beside its own.
+    """
+    ids: dict[str, tuple[str, list[str]]] = {}
+    for entry in entries:
+        ids.setdefault(normalize_mod(entry["text"]), (entry["text"], []))[1].append(entry["id"])
+    shared = {key: e for e in others if (key := normalize_mod(e.text)) in ids}
+    return [
+        replace(shared[key], relic_ids=tuple(relic)) if key in shared else
+        ModEntry(ids=[], slug=re.sub(r"[^a-z0-9]+", "_", key).strip("_"), text=text,
+                 weight=0, category="relic", relic_ids=tuple(relic))
+        for key, (text, relic) in ids.items()]
 
 
 def match_mod(text: str, index: dict[str, ModEntry]) -> ModEntry | None:

@@ -23,6 +23,7 @@ class ModEntry:
     tags: tuple[str, ...] = ()
     local_ids: tuple[str, ...] = ()
     implicit_ids: tuple[str, ...] = ()
+    relic_ids: tuple[str, ...] = ()
     subject: str = "self"
     minion_subtype: str | None = None
     ambiguous: bool = False

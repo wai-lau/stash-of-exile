@@ -21,6 +21,7 @@ from sox.valuation.mods import (
 from sox.valuation.pseudo import ordered_pseudo_totals
 from sox.valuation.rolls import parse_values
 from sox.valuation.stat_filters import (
+    RELIC_MODS,
     filter_value,
     flag_stat_id,
     redoable_instills,
@@ -145,6 +146,8 @@ def _mod_row(item: dict, category: str, entry: ModEntry, text: str) -> Row | Non
             and len(rolled_values(entry.text, parse_values(text))) == 1:
         minimum = min(minimum, span[1])
     ids = stat_ids_for(entry, category)
+    if not ids:
+        return None
     # A Corruption Enhancement reads like an explicit mod but is filed under
     # the enchant group; searching it as explicit returned 0 listings where
     # enchant returned thousands.
@@ -224,7 +227,9 @@ def rank(item: dict, category: str, index: dict[str, ModEntry],
     # Intelligence total on an elemental weapon constrained the search to
     # items carrying Intelligence, which most comparables do not: that alone
     # moved a 3ex quarterstaff to a 50ex median.
-    totals, off_archetype = ordered_pseudo_totals(item, index)
+    # A relic's stats are its own and add up to no total of the site's.
+    totals, off_archetype = ([], []) if category in RELIC_MODS else \
+        ordered_pseudo_totals(item, index)
     for _pseudo_id, _value, used in totals + off_archetype:
         covered.update(used)
     scored = _searchable(item, index, notables, covered)
