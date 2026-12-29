@@ -143,6 +143,11 @@ def test_less_of_a_cost_is_asked_for_as_a_minus_and_a_drawback_is_not():
     line = "9% reduced Merchant Prices"
     stats = query(ring(line, modRanges={line: (9, 8, 10)}), prices)["stats"]
     assert stats[0]["filters"] == [{"id": "explicit.prices", "value": {"max": -8}}]
+    # The game prints such a range from its best end.
+    line = "48% reduced Duration of Bleeding on You"
+    bleed = mod("#% increased Duration of Bleeding on You", ids=["explicit.bleed"])
+    stats = query(ring(line, modRanges={line: (48, 50, 46)}), bleed)["stats"]
+    assert stats[0]["filters"] == [{"id": "explicit.bleed", "value": {"max": -46}}]
     speed = mod("#% increased Attack Speed", ids=["explicit.speed"])
     assert asked(ring("9% reduced Attack Speed"), speed) == []
 

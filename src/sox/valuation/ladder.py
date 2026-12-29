@@ -123,6 +123,12 @@ def _searchable(item: dict, index: dict[str, ModEntry], notables: dict[str, str]
     return scored
 
 
+def _floor(span: tuple[float, float, float]) -> float:
+    """The worst roll of a range. "14(15-10)% reduced Charges used" prints its
+    range from the best end, as a minus of the increase it is filed under."""
+    return min(span[1:])
+
+
 def _mod_row(item: dict, category: str, entry: ModEntry, text: str) -> Row | None:
     """One mod as a stat filter, or None when no id can ask for it."""
     # None when the mod has no roll: a listing carries "Immune to Chill" or not.
@@ -145,7 +151,7 @@ def _mod_row(item: dict, category: str, entry: ModEntry, text: str) -> Row | Non
     span = (item.get("modRanges") or {}).get(text)
     if span and rarity_of(item) is not Rarity.UNIQUE and minimum is not None \
             and len(rolled_values(entry.text, parse_values(text))) == 1:
-        minimum = min(minimum, span[1])
+        minimum = min(minimum, _floor(span))
     ids = stat_ids_for(entry, category)
     if not ids:
         return None
@@ -170,7 +176,7 @@ def _mod_row(item: dict, category: str, entry: ModEntry, text: str) -> Row | Non
         # the honest minimum.
         span = (item.get("modRanges") or {}).get(text)
         if span and minimum is not None:
-            minimum = span[1]
+            minimum = _floor(span)
     value = {} if minimum is None else {"max": -round(minimum, 2)} if entry.less \
         else {"min": round(minimum, 2)}
     # One mod, several ids the listing might carry it under — Spirit is
