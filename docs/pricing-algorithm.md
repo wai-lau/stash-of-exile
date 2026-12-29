@@ -694,7 +694,7 @@ a fallback for them.
 
 ### Tablets
 
-A rare is searched without its base everywhere else. On a tablet the base is
+A rare is searched without its base, Time-Lost jewels aside. On a tablet the base is
 most of the price, so it is always asked for. A used tablet is another good
 than a full one, so the uses left are asked for too, and no rung drops them.
 Measured on 2026-12-28, the ten cheapest of each, in exalted:
@@ -729,6 +729,17 @@ range, since a point less at the same tier is the same good, but a tablet mod
 has one tier and that floor is any roll of it. Priced both ways on 16 rares
 (2026-12-28), the cheapest match was typically 0.43 of the ask at the floor and
 0.76 at the own roll, and missed by a factor of 1.9 against 1.6.
+
+### Time-Lost jewels
+
+Their mods read "Notable Passive Skills in Radius also grant ...", which the
+filter against passive tree text used to shut out: of 220 such mods on 65 saved
+jewels, 211 were never searched, and every jewel read as 1 exalted. On four
+priced live on 2026-12-28 with every numbered mod matched, the cheapest asked
+170 to 13,055.
+The base is asked for as well. It changes nothing while several mods are, and
+keeps other colours out once one is left. An ordinary rare jewel needs no base:
+nine of nine had the same cheapest price with it and without.
 
 ### A craft base is floored at its item level
 

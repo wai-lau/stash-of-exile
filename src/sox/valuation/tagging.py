@@ -227,8 +227,11 @@ def tags_for(text):
 
 # Mods that can never be a tradeable affix on a player's item. Excluded before
 # any pattern runs, so map/monster/debuff text cannot leak into the allowlist.
+# "Notable Passive Skills in Radius also grant ..." is how every mod of a
+# Time-Lost jewel reads: shut out, 211 of the 220 on saved ones went unsearched.
 NOT_PLAYER_GEAR = re.compile(
-    r"^(Allocates|Small Passive|Notable Passive|Players |Player |Monsters? |"
+    r"^(Allocates|(Small|Notable) Passive(?! Skills in Radius also grant)|"
+    r"Players |Player |Monsters? |"
     r"Rare Monsters|Magic Monsters|Map |Area |Waystone|Unique Boss|Enemies |"
     r"Your Maps?|League |Strongbox|Shrines|Chests)|"
     r"( in Map$| per Level$|Monster |to Monsters)",

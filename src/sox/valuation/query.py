@@ -146,8 +146,11 @@ def _bought_as_base(item: dict) -> bool:
 
     A rare is bought on the mods it rolled, except a tablet: the base is what it
     adds to the map, and a rare Abyss asks ten times a rare Irradiated.
+    A Time-Lost jewel is another: widened to one mod, a Ruby met 4,722 jewels
+    of every colour from 1 exalted, and 57 Rubies from 10.
     """
-    return is_tablet(item) or rarity_of(item) in (
+    timelost = (base_type(item) or "").startswith("Time-Lost ")
+    return is_tablet(item) or timelost or rarity_of(item) in (
         Rarity.NORMAL, Rarity.MAGIC, Rarity.UNIQUE)
 
 
@@ -259,9 +262,10 @@ def _build(
     # Belt, a Mail Belt and a Wide Belt at 1 exalted, none of them the item in
     # hand. Pinned, the same search matched 4,896 Heavy Belts from 14.
     #
-    # A RARE is deliberately left out, a tablet aside. It is bought on the mods it rolled, and
-    # its base is already bounded by the requirements, which are searched as a
-    # cap — that is what separates a Bandit Mace from every one-hander.
+    # A RARE is deliberately left out, a tablet or a Time-Lost jewel aside. It
+    # is bought on the mods it rolled, and its base is already bounded by the
+    # requirements, which are searched as a cap: that is what separates a
+    # Bandit Mace from every one-hander.
     if _bought_as_base(item):
         base = base_type(item)
         if base:

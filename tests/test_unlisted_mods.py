@@ -141,9 +141,32 @@ def test_map_and_monster_wordings_are_not_gear_mods():
     assert query["query"]["stats"][0]["filters"] == [], "totals only"
 
 
+def jewel(*mods, base="Time-Lost Ruby"):
+    return itemtext.parse(f"Item Class: Jewels\nRarity: Rare\nWoe Wish\n{base}\n--------\n"
+                          "Item Level: 80\n--------\n" + "\n".join(
+                              f'{{ Prefix Modifier "x" (Tier: 1) }}\n{mod}' for mod in mods))
+
+
 def asked(item, relax=0):
     query = build_query(item, category_for(item), INDEX, NOTABLES, relax=relax)["query"]
     return query.get("type"), {f["id"] for group in query["stats"] for f in group["filters"]}
+
+
+def test_a_time_lost_jewel_is_searched_on_what_it_grants_in_its_radius():
+    """None of its mods had an id, so each was priced as any jewel: 1 exalted."""
+    base, ids = asked(jewel(
+        "Small Passive Skills in Radius also grant 3(2-3)% increased Armour",
+        "Notable Passive Skills in Radius also grant 9(6-10)% increased Critical Damage Bonus",
+        "Notable Passive Skills in Radius also grant Minions have 9(6-10)% increased"
+        " Critical Hit Chance"))
+    assert ids == {"explicit.stat_3858398337", "explicit.stat_2359002191",
+                   "explicit.stat_3628935286"}
+    assert base == "Time-Lost Ruby"
+
+
+def test_an_ordinary_jewel_is_searched_without_its_base():
+    base, ids = asked(jewel("12(8-12)% increased Attack Damage", base="Ruby"))
+    assert base is None and ids
 
 
 def test_a_mod_for_no_buyer_does_not_break_a_defence_amulet():
