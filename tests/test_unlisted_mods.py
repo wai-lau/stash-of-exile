@@ -139,3 +139,15 @@ def test_map_and_monster_wordings_are_not_gear_mods():
         (Path(__file__).parent / "fixtures" / "items" / "GhostExpedition.txt").read_text())
     query = build_query(stone, category_for(stone), INDEX, NOTABLES)
     assert query["query"]["stats"][0]["filters"] == [], "totals only"
+
+
+def asked(item, relax=0):
+    query = build_query(item, category_for(item), INDEX, NOTABLES, relax=relax)["query"]
+    return query.get("type"), {f["id"] for group in query["stats"] for f in group["filters"]}
+
+
+def test_a_mod_for_no_buyer_does_not_break_a_defence_amulet():
+    """A trap amulet that rolled armour and energy shield crashed the search."""
+    item = itemtext.parse(GLYPH_BEADS.replace(
+        '16(15-18)% increased Rarity of Items found', '+2 to Level of all Trap Skills'))
+    assert asked(item)[1]

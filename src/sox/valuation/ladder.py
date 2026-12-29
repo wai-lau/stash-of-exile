@@ -360,7 +360,8 @@ def rank(item: dict, category: str, index: dict[str, ModEntry],
     # that buyer, and "as es" over a minion-first query named the wrong one.
     if group in DEFENCE_FAMILY and chosen_entries \
             and survival_class(chosen_entries[0], group) == 0:
-        group = coherence_keys(chosen_entries[0])[0]
+        # A mod of no buyer's names none: "+2 to Level of all Trap Skills".
+        group = (*coherence_keys(chosen_entries[0]), "")[0]
     if notable_items:
         group = "notable"
     elif flag_items and not group and rarity_of(item) is Rarity.UNIQUE:
