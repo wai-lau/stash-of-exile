@@ -91,16 +91,19 @@ def mod_rows(item: dict) -> list[tuple[dict, list[str]]]:
         stat = stats.get(normalize_mod(text))
         if stat is None:
             continue
-        value = _wanted(item, text) if "#" in stat["text"] else {}
+        value = _wanted(text) if "#" in stat["text"] else {}
         filters = [{"id": stat_id, "value": value} for stat_id in stat["ids"]]
         rows.append((filters[0] if len(filters) == 1 else {
             "type": "count", "value": {"min": 1}, "filters": filters}, [stat["text"]]))
     return rows
 
 
-def _wanted(item: dict, text: str) -> dict:
-    """At least the floor of the roll's own range, as on gear: a point lower at
-    the same tier is the same good. The site files "20% reduced" as -20."""
-    span = (item.get("modRanges") or {}).get(text)
-    least = min(roll(text), span[1]) if span else roll(text)
-    return {"max": -least} if LESS.search(text) else {"min": least}
+def _wanted(text: str) -> dict:
+    """At least the roll in hand, not the floor of its range as on gear.
+
+    A tablet's mod comes in one tier, so that floor is any roll of the mod: a
+    Breach with 46% more Hiveblood (30-60) was held against 227 others from 19
+    ex, where 15 at its own rolls ask about 170. The site files "20% reduced"
+    as -20.
+    """
+    return {"max": -roll(text)} if LESS.search(text) else {"min": roll(text)}

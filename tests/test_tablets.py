@@ -136,16 +136,16 @@ def lines(item, relax=0):
 
 def test_the_mod_that_moves_the_ask_most_is_given_up_last(rolled):
     assert lines(rolled()) == [
-        "#% increased Pack Size in Map ≥ 5", "Map contains an additional Shrine",
-        "Map has #% increased Magic Monsters ≥ 30", "#% increased Gold found in Map ≥ 31",
-        "Favours cost #% reduced Tribute ≥ 20",
+        "#% increased Pack Size in Map ≥ 9", "Map contains an additional Shrine",
+        "Map has #% increased Magic Monsters ≥ 40", "#% increased Gold found in Map ≥ 31",
+        "Favours cost #% reduced Tribute ≥ 25",
         "#% increased Rarity of Items found in Map ≥ 12"]
-    assert lines(rolled(), RELAX_STEPS.index(1)) == ["#% increased Pack Size in Map ≥ 5"]
+    assert lines(rolled(), RELAX_STEPS.index(1)) == ["#% increased Pack Size in Map ≥ 9"]
     assert lines(rolled(), RELAX_STEPS.index(0)) == []
 
 
 def test_the_order_is_the_bases_own(rolled):
-    assert lines(rolled("Breach Tablet"))[0] == "Map has #% increased Magic Monsters ≥ 30"
+    assert lines(rolled("Breach Tablet"))[0] == "Map has #% increased Magic Monsters ≥ 40"
 
 
 def test_a_mod_without_a_number_is_asked_for_under_any_of_its_ids(rolled):
@@ -162,7 +162,7 @@ def test_two_of_them_are_the_same_mod_at_a_higher_roll(rolled):
 def test_less_of_a_cost_is_asked_for_as_the_site_files_it(rolled):
     """"20% reduced Tribute" is -20 of an increase, and more of it is lower."""
     filters = query(rolled())["stats"][0]["filters"]
-    assert {"id": "explicit.g", "value": {"max": -20}} in filters
+    assert {"id": "explicit.g", "value": {"max": -25}} in filters
 
 
 def test_only_a_mod_the_site_does_not_know_is_unsearched(rolled):
@@ -171,7 +171,7 @@ def test_only_a_mod_the_site_does_not_know_is_unsearched(rolled):
 
 
 def test_a_unique_tablet_is_still_its_flag(rolled):
-    assert "#% increased Pack Size in Map ≥ 5" not in lines(rolled(rarity="Unique"))
+    assert "#% increased Pack Size in Map ≥ 9" not in lines(rolled(rarity="Unique"))
 
 
 def test_the_shipped_table_names_a_stat_for_every_measured_mod():

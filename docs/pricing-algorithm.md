@@ -724,6 +724,12 @@ gives every tablet one answer. Temple is the weakest. "20% reduced" is
 filed as -20 on the site, so there the filter is a maximum. A mod too rare to
 have been measured is given up first.
 
+A mod is asked for at the roll in hand. Gear asks for the floor of the roll's
+range, since a point less at the same tier is the same good, but a tablet mod
+has one tier and that floor is any roll of it. Priced both ways on 16 rares
+(2026-12-28), the cheapest match was typically 0.43 of the ask at the floor and
+0.76 at the own roll, and missed by a factor of 1.9 against 1.6.
+
 ### A craft base is floored at its item level
 
 **sharp edge.** On a normal or magic item `ilvl` takes a min and
