@@ -12,6 +12,7 @@ from sox.valuation.mods import (
     DEFENCE_FAMILY,
     coherence_keys,
     dominant_archetype,
+    match_less,
     match_mod,
     matched,
     select_synergistic,
@@ -107,7 +108,7 @@ def _searchable(item: dict, index: dict[str, ModEntry], notables: dict[str, str]
         if stat_id is not None:
             scored.append((FLAG_WEIGHT, text, _Flag(stat_id)))
             continue
-        entry = match_mod(text, index)
+        entry = match_mod(text, index) or match_less(text, index)
         if entry is None:
             continue  # never guess a stat id
         # A COPY per occurrence, because the allowlist hands back one shared
@@ -170,7 +171,8 @@ def _mod_row(item: dict, category: str, entry: ModEntry, text: str) -> Row | Non
         span = (item.get("modRanges") or {}).get(text)
         if span and minimum is not None:
             minimum = span[1]
-    value = {} if minimum is None else {"min": round(minimum, 2)}
+    value = {} if minimum is None else {"max": -round(minimum, 2)} if entry.less \
+        else {"min": round(minimum, 2)}
     # One mod, several ids the listing might carry it under — Spirit is
     # local on a sceptre and global on an amulet — so it is asked for as
     # "at least one of these". It is still ONE mod and takes one place in

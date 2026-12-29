@@ -137,6 +137,16 @@ def test_a_number_the_wording_fixes_is_no_roll():
     assert asked(ring(line, modRanges={line: (90, 80, 95)}), late) == [("explicit.late", 80)]
 
 
+def test_less_of_a_cost_is_asked_for_as_a_minus_and_a_drawback_is_not():
+    """The site files "9% reduced" as -9 of an increase."""
+    prices = mod("#% increased Merchant Prices", ids=["explicit.prices"])
+    line = "9% reduced Merchant Prices"
+    stats = query(ring(line, modRanges={line: (9, 8, 10)}), prices)["stats"]
+    assert stats[0]["filters"] == [{"id": "explicit.prices", "value": {"max": -8}}]
+    speed = mod("#% increased Attack Speed", ids=["explicit.speed"])
+    assert asked(ring("9% reduced Attack Speed"), speed) == []
+
+
 def test_a_mod_known_under_two_ids_is_asked_for_under_either():
     spirit = mod("# to Spirit", ids=["explicit.a", "explicit.b"])
     stats = query(ring("+30 to Spirit"), spirit)["stats"]

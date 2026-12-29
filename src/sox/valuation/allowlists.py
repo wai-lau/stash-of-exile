@@ -27,6 +27,7 @@ class ModEntry:
     subject: str = "self"
     minion_subtype: str | None = None
     ambiguous: bool = False
+    less: bool = False      # reads "reduced", and is filed as minus an increase
 
 
 @dataclass(frozen=True)
