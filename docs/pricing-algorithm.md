@@ -741,6 +741,17 @@ The base is asked for as well. It changes nothing while several mods are, and
 keeps other colours out once one is left. An ordinary rare jewel needs no base:
 nine of nine had the same cheapest price with it and without.
 
+### Relics and trial keys
+
+A relic's mods are a table of their own on the trade site, so "Movement Speed"
+on a relic is another stat than on boots. They are asked for by those ids, at
+the floor of the roll's range like gear, together with the base. Five relics
+priced live on 2026-12-28 had all read as 1 exalted; an Honour Resistance and
+maximum Honour one asked at 5,595 meets nine others like it, half of them at
+2,984 or more.
+
+A Djinn Barya or an Inscribed Ultimatum is asked for at its area level or above.
+
 ### A craft base is floored at its item level
 
 **sharp edge.** On a normal or magic item `ilvl` takes a min and
