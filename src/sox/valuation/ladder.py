@@ -25,6 +25,7 @@ from sox.valuation.stat_filters import (
     flag_stat_id,
     redoable_instills,
     regroup,
+    rolled_values,
     searchable_mods,
     stat_ids_for,
 )
@@ -122,8 +123,8 @@ def _searchable(item: dict, index: dict[str, ModEntry], notables: dict[str, str]
 
 def _mod_row(item: dict, category: str, entry: ModEntry, text: str) -> Row | None:
     """One mod as a stat filter, or None when no id can ask for it."""
-    values = parse_values(text)
-    minimum = round(filter_value(entry.text, values), 2) if values else 0.0
+    # None when the mod has no roll: a listing carries "Immune to Chill" or not.
+    minimum = filter_value(entry.text, parse_values(text))
     # A roll one point under ours is the same good at the same tier, so
     # the floor of the roll's own range is the honest minimum — exactly
     # as implicits already search. Gale Nail, live: five minimums at the
@@ -140,8 +141,9 @@ def _mod_row(item: dict, category: str, entry: ModEntry, text: str) -> Row | Non
     # mod rolls from 0, so its floors asked for any copy at all — 112
     # listings at 1 ex, the roll that escalated it never in the query.
     span = (item.get("modRanges") or {}).get(text)
-    if span and len(values) == 1 and rarity_of(item) is not Rarity.UNIQUE:
-        minimum = min(minimum, round(span[1], 2))
+    if span and rarity_of(item) is not Rarity.UNIQUE and minimum is not None \
+            and len(rolled_values(entry.text, parse_values(text))) == 1:
+        minimum = min(minimum, span[1])
     ids = stat_ids_for(entry, category)
     # A Corruption Enhancement reads like an explicit mod but is filed under
     # the enchant group; searching it as explicit returned 0 listings where
@@ -163,10 +165,9 @@ def _mod_row(item: dict, category: str, entry: ModEntry, text: str) -> Row | Non
         # difference nobody is paying for, so the floor of the range is
         # the honest minimum.
         span = (item.get("modRanges") or {}).get(text)
-        if span:
-            minimum = round(span[1], 2)
-    # "Immune to Chill" has no roll: the listing carries it or it does not.
-    value = {"min": minimum} if values else {}
+        if span and minimum is not None:
+            minimum = span[1]
+    value = {} if minimum is None else {"min": round(minimum, 2)}
     # One mod, several ids the listing might carry it under — Spirit is
     # local on a sceptre and global on an amulet — so it is asked for as
     # "at least one of these". It is still ONE mod and takes one place in

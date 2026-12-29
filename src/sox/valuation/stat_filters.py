@@ -45,14 +45,30 @@ def stat_ids_for(entry: ModEntry, category: str) -> tuple[str, ...]:
 # numbers, verified live: min=121 returns 29 results, min=152 (the average)
 # returns 8. Passing the low roll asks for items at least as good as the
 # BOTTOM of the range, which is not the same question.
-ADDED_RANGE = re.compile(r"^Adds # to #", re.I)
+# True of every "# to #": thorns, and what a sceptre's allies deal. "1 to 26
+# added Attack Lightning Damage" went out as 1, which any copy passes.
+RANGE_WORDS = re.compile(r"# to #")
+_SLOT = re.compile(r"#|\d+(?:\.\d+)?")
 
 
-def filter_value(entry_text: str, values: list[float]) -> float:
-    """The number the trade API compares this mod against."""
-    if ADDED_RANGE.match(entry_text) and len(values) >= 2:
+def rolled_values(entry_text: str, values: list[float]) -> list[float]:
+    """The numbers of a mod that are rolls, without the ones its wording fixes.
+
+    "Every 10 seconds, gain a random Shrine buff" holds no roll: asked for at
+    10 or more, it matched 0 of the 9,851 weapons that carry it.
+    """
+    slots = _SLOT.findall(entry_text)
+    if len(slots) != len(values):
+        return values
+    return [value for slot, value in zip(slots, values) if slot == "#"]
+
+
+def filter_value(entry_text: str, values: list[float]) -> float | None:
+    """The number the trade API compares this mod against, None for no roll."""
+    values = rolled_values(entry_text, values)
+    if RANGE_WORDS.search(entry_text) and len(values) >= 2:
         return (values[0] + values[1]) / 2
-    return values[0]
+    return values[0] if values else None
 
 
 def redoable_instills(item: dict) -> set[str]:

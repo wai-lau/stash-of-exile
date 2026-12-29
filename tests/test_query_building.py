@@ -118,10 +118,23 @@ def test_a_local_mod_is_asked_for_by_its_local_id_only_where_it_is_local():
     assert stat_ids_for(mod("# to X", ids=["explicit.x"]), "weapon.bow") == ("explicit.x",)
 
 
-def test_only_added_damage_is_compared_by_its_average():
+def test_a_low_to_high_is_compared_by_its_average():
+    """Sceptres and thorns too: "1 to 26" is filed as 13.5, and was asked as 1."""
+    assert filter_value("Allies in your Presence deal # to # added Damage", [1, 26]) == 13.5
+    assert filter_value("# to # Physical Thorns damage", [45, 75]) == 60
     assert filter_value("Adds # to # Fire Damage", [10, 20]) == 15
     assert filter_value("#% chance to gain # Rage", [10, 20]) == 10
     assert filter_value("Adds # to # Fire Damage", [10]) == 10
+
+
+def test_a_number_the_wording_fixes_is_no_roll():
+    """At 10 or more, "Every 10 seconds" matched none of 9,851 listings."""
+    shrine = mod("Every 10 seconds, gain a Shrine buff", ids=["explicit.shrine"])
+    assert asked(ring("Every 10 seconds, gain a Shrine buff"), shrine) == [
+        ("explicit.shrine", None)]
+    late = mod("Every 4 seconds, Recover # Life", ids=["explicit.late"])
+    line = "Every 4 seconds, Recover 90 Life"
+    assert asked(ring(line, modRanges={line: (90, 80, 95)}), late) == [("explicit.late", 80)]
 
 
 def test_a_mod_known_under_two_ids_is_asked_for_under_either():
