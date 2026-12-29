@@ -268,7 +268,7 @@ corruption and a fractured, crafted, desecrated or tier 1 mod have
 figures of their own.
 The product is the `mods` row, and it costs no search.
 
-The tables are fitted on about 15,900 rares listed in the first days of
+The tables are fitted on about 16,200 rares listed in the first days of
 1.0, all mods of a slot at once, so a mod is not paid for the company it
 keeps. Each check leaves out every item of the sellers it is judged on.
 
@@ -299,9 +299,9 @@ Of two items on the same base at the same price, the mods also name the
 one that leaves first 65% of the time. The row prints the range half of
 such items fall in, names the mods that move the price most, and lists
 the mods it has no figure for as `not counted`. Nobody lists a rare claw,
-flail or axe, and rare traps have not been measured, so those show the
-market row alone. So does an unidentified rare: its mods are not known, and
-none of the listings behind the table was unidentified.
+flail or axe, so those have no table and show the market row alone. So does an
+unidentified rare: its mods are not known, and none of the listings behind the
+table was unidentified.
 
 The running total in `sox watch` counts a rare at this price, found in
 the market or not, and everything else at its price row.

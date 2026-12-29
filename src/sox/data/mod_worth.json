@@ -1360,6 +1360,51 @@
     "tier 1": 0.273548
    }
   },
+  "weapon.trap": {
+   "items": 350,
+   "miss": 3.6,
+   "most": 249695,
+   "base": 0.893,
+   "mods": {
+    "# to accuracy rating": [-0.1095, -0.127, 122.0],
+    "# to dexterity": [-0.3563, -0.0323, 26.0],
+    "# to intelligence": [-0.1419, -0.1413, 25.0],
+    "# to level of all attack skills": [0.0441, 0.0441, 3.0],
+    "# to level of all trap skills": [0.0247, 0.9662, 4.0],
+    "# to trap limit": [-0.1608, 0.1686, 1.0],
+    "#% increased attack speed": [0.0233, -0.0355, 15.0],
+    "#% increased cooldown recovery rate for throwing traps": [-0.056, 0.3333, 25.5],
+    "#% increased critical hit chance": [-0.0907, 0.3717, 41.0],
+    "#% increased critical hit chance with ambushing skills": [0.4908, 0.3784, 34.0],
+    "#% increased elemental damage with attacks": [-0.1855, 0.0862, 104.5],
+    "#% increased light radius": [0.0083, 0.1562, 15.0],
+    "#% increased physical damage": [0.1512, 0.8314, 107.0],
+    "#% reduced attribute requirements": [-0.1041, -0.3665, 30.0],
+    "#% surpassing chance to extract an additional impale": [0.3474, 0.4315, 34.0],
+    "#% to critical damage bonus": [-0.2408, 0.1083, 18.0],
+    "adds # to # cold damage": [-0.0982, -0.0474, 44.5],
+    "adds # to # fire damage": [0.2181, 0.0556, 70.5],
+    "adds # to # lightning damage": [0.0963, -0.0812, 61.5],
+    "adds # to # physical damage": [-0.1892, 0.2655, 35.0],
+    "gain # life per enemy killed": [-0.164, -0.1781, 48.0],
+    "gain # mana per enemy killed": [0.0356, -0.0168, 22.0],
+    "grants # life per enemy hit": [-0.231, -0.2457, 5.0],
+    "leeches #% of physical damage as life": [-0.2626, -0.1732, 8.5],
+    "leeches #% of physical damage as mana": [-0.0277, -0.3093, 7.73]
+   },
+   "rest": {
+    "ar": 0.0,
+    "corrupted": 1.046128,
+    "crafted": 0.628672,
+    "desecrated": 0.202667,
+    "dps": 0.003388,
+    "es": 0.0,
+    "ev": 0.0,
+    "fractured": 0.397143,
+    "ilvl": 0.020606,
+    "tier 1": 0.318354
+   }
+  },
   "weapon.twomace": {
    "items": 349,
    "miss": 3.33,
