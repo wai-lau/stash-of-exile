@@ -147,9 +147,16 @@ def test_each_source_of_a_mod_is_asked_for_in_its_own_table():
         "with no implicit id there is nothing to ask"
 
 
+def test_a_mod_without_a_number_is_asked_for_by_its_id_alone():
+    """Boots Immune to Chill were priced as boots without it, from 17 where
+    the ones that have it ask 255."""
+    haste, reach = mod("#% increased Haste", ids=["explicit.stat_1"]), mod("Has Reach")
+    assert asked(ring("9% increased Haste", "Has Reach"), haste, reach) == [
+        ("explicit.stat_1", 9), ("explicit.has_reach", None)]
+
+
 def test_a_line_the_table_cannot_place_is_left_out():
-    flagless = mod("Has Reach")
-    assert asked(ring("Has Reach", "Allocates Nowhere"), flagless) == []
+    assert asked(ring("Has Reach", "Allocates Nowhere")) == []
     assert asked(ring("Allocates Somewhere"), notables={"Somewhere": "explicit.n"}) \
         == [("explicit.n", None)]
 

@@ -241,8 +241,8 @@ def unsearched_rows(item: dict, index, notables,
     """Item mods the priced rung's query does not rest on, and why.
 
     "widened away" — rung 0 searched it and the rung that priced dropped it.
-    "unsearchable" — no filter exists for it: not in the allowlist, or
-    value-less with no flag id, so no rung could ever ask for it.
+    "unsearchable" — no filter exists for it: the trade table has no such
+    wording, so no rung could ever ask for it.
     "re-instillable" — an uncorrupted amulet's instill, which the buyer can
     redo, so no rung asks for it on purpose (see redoable_instills).
     """

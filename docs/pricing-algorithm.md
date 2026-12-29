@@ -653,9 +653,9 @@ item's own mods so it holds at every rung. An item that serves no single
 buyer shows the query alone. `unsearched`, bright red in the
 terminal, is the rest of the item — the mods the price does NOT account
 for: `(widened away)` means rung 0 asked for it and the rung that priced
-had dropped it, `(unsearchable)` means no filter exists for it at all — a
-value-less mod with no flag id, or a wording GGG's own table lacks; a mod
-the allowlist merely never weighted is still searched. `(re-instillable)`
+had dropped it, `(unsearchable)` means no filter exists for it at all: GGG's own
+table lacks the wording. A mod the allowlist merely never weighted is still
+searched, and one without a number (`Immune to Chill`) by its id alone. `(re-instillable)`
 marks an uncorrupted amulet's instill, which the buyer can redo. A
 waystone or a gem has no such rows: it is searched by its totals, or by
 its name. The market prices are lit amber (bold here), and the market row

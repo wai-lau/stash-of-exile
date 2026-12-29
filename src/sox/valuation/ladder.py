@@ -100,7 +100,7 @@ def _searchable(item: dict, index: dict[str, ModEntry], notables: dict[str, str]
             continue
         # A flag is checked before the allowlist because the allowlist has
         # nothing to say about it: there is no roll to weigh, so it never
-        # earned an entry, and the value-less test below would drop it anyway.
+        # earned an entry of any weight.
         stat_id = flag_stat_id(item, text)
         if stat_id is not None:
             scored.append((FLAG_WEIGHT, text, _Flag(stat_id)))
@@ -108,8 +108,6 @@ def _searchable(item: dict, index: dict[str, ModEntry], notables: dict[str, str]
         entry = match_mod(text, index)
         if entry is None:
             continue  # never guess a stat id
-        if not parse_values(text):
-            continue
         # A COPY per occurrence, because the allowlist hands back one shared
         # entry per wording and an item can carry that wording twice: an Iron
         # Ring's implicit and its Flaring prefix are both "Adds # to #
@@ -125,7 +123,7 @@ def _searchable(item: dict, index: dict[str, ModEntry], notables: dict[str, str]
 def _mod_row(item: dict, category: str, entry: ModEntry, text: str) -> Row | None:
     """One mod as a stat filter, or None when no id can ask for it."""
     values = parse_values(text)
-    minimum = round(filter_value(entry.text, values), 2)
+    minimum = round(filter_value(entry.text, values), 2) if values else 0.0
     # A roll one point under ours is the same good at the same tier, so
     # the floor of the roll's own range is the honest minimum — exactly
     # as implicits already search. Gale Nail, live: five minimums at the
@@ -167,6 +165,8 @@ def _mod_row(item: dict, category: str, entry: ModEntry, text: str) -> Row | Non
         span = (item.get("modRanges") or {}).get(text)
         if span:
             minimum = round(span[1], 2)
+    # "Immune to Chill" has no roll: the listing carries it or it does not.
+    value = {"min": minimum} if values else {}
     # One mod, several ids the listing might carry it under — Spirit is
     # local on a sceptre and global on an amulet — so it is asked for as
     # "at least one of these". It is still ONE mod and takes one place in
@@ -177,10 +177,10 @@ def _mod_row(item: dict, category: str, entry: ModEntry, text: str) -> Row | Non
             "type": "count",
             "value": {"min": 1},
             "filters": [
-                {"id": stat_id, "value": {"min": minimum}} for stat_id in ids
+                {"id": stat_id, "value": value} for stat_id in ids
             ],
         }, [entry.text])
-    return ({"id": ids[0], "value": {"min": minimum}}, [entry.text])
+    return ({"id": ids[0], "value": value}, [entry.text])
 
 
 def rank(item: dict, category: str, index: dict[str, ModEntry],
