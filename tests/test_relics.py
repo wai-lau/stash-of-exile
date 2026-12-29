@@ -34,6 +34,15 @@ def test_a_relic_is_searched_on_its_own_mods():
     assert "#% to Honour Resistance ≥ 36" in explain_query(item, INDEX, {})
 
 
+def test_a_prosperos_coin_is_searched_as_the_accessory_the_site_files_it_under():
+    item, query = search(
+        "Item Class: Coins\nRarity: Magic\nProspero's Coin - Sanguine Tides\n--------\n"
+        "Item Level: 68\n--------\n64(50-80)% increased amount of Life Leeched\n--------\n"
+        "Corrupted\n")
+    assert category_for(item) == "accessory" and query["type"] == "Prospero's Coin"
+    assert query["stats"][0]["filters"]
+
+
 def test_a_relics_stat_is_asked_of_nothing_else():
     boots = RELIC.replace("Relics", "Boots").replace("Urn Relic", "Rawhide Boots")
     _item, query = search(boots)

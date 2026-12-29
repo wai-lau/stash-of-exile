@@ -751,6 +751,8 @@ maximum Honour one asked at 5,595 meets nine others like it, half of them at
 2,984 or more.
 
 A Djinn Barya or an Inscribed Ultimatum is asked for at its area level or above.
+A Prospero's Coin is searched by its base and mods among accessories, the only
+category the site files it under.
 
 ### A craft base is floored at its item level
 

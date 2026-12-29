@@ -74,6 +74,8 @@ BASE_NAME_CATEGORIES = (
     ("relic", "sanctum.relic"),
     ("charm", "flask.charm"),
     ("jewel", "jewel"),
+    # The site has no narrower category for a coin, and its base is asked for.
+    ("prospero's coin", "accessory"),
 )
 
 
