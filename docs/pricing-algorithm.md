@@ -712,8 +712,17 @@ Before that, every rare tablet was held against all rare tablets together,
 whose cheapest ten ask 17. A used one is only held against used ones with at
 least as many uses: the full ones fill the site's 10,000 results and hide the
 cheaper used ones. A unique has its own number of uses and gets the floor alone.
-Most tablet mods have no filter yet and are listed as unsearched, so a well
-rolled tablet reads as a plain one.
+
+The mods change the map, not the player, so no build says which of them a buyer
+wants. What each one moves the ask by is fitted per base instead, on 3,128
+listed full tablets spread evenly over the price range (`tablet_mods.json`),
+and widening gives up the least of them first. Rerolling favours more than once
+makes a rare Ritual: all 36 in the sample asked 7 divine or more, where a plain
+one asks 85 ex. Checked on the same sample, the cheapest tablets that keep
+those mods line up with the ask at 0.3 to 0.6, by base, where the base alone
+gives every tablet one answer. Temple is the weakest. "20% reduced" is
+filed as -20 on the site, so there the filter is a maximum. A mod too rare to
+have been measured is given up first.
 
 ### A craft base is floored at its item level
 

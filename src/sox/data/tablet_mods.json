@@ -1,0 +1,953 @@
+{
+ "league": "Conquerors of Wraeclast",
+ "measured": "2026-12-28",
+ "bases": {
+  "Abyss Tablet": {
+   "items": 315,
+   "mods": {
+    "# additional rare monsters are spawned from abysses in map": [-0.782, 0.975, 3.0],
+    "#% increased chance for abyssal monsters in map to have abyssal modifiers": [0.003, -0.244, 27.0],
+    "#% increased chance for desecrated currency from abysses in map": [-0.347, -0.116, 24.0],
+    "#% increased experience gain in map": [-0.469, 0.723, 15.0],
+    "#% increased gold found in map": [0.079, -0.017, 31.0],
+    "#% increased pack size in map": [0.061, 0.482, 6.0],
+    "#% increased quantity of waystones found in map": [-0.398, -0.524, 36.0],
+    "#% increased rarity of items found in map": [0.302, 0.401, 10.0],
+    "abyss pits in map are twice as likely to have rewards": [-0.125, -0.125, 1.0],
+    "abyssal monsters have #% increased effectiveness for each closed pit, up to #%": [-0.169, 0.392, 11.0],
+    "abysses in map have #% increased chance to lead to an abyssal depths": [0.294, 0.486, 15.0],
+    "abysses in map spawn #% increased monsters": [-0.904, 0.335, 25.0],
+    "map contains # additional azmeri spirit": [0.297, 0.297, 1.0],
+    "map contains # additional rare chests": [0.173, 0.309, 3.0],
+    "map contains an additional abyss": [-0.365, -0.365, 1.0],
+    "map contains an additional essence": [0.255, 0.255, 1.0],
+    "map contains an additional shrine": [0.069, 0.069, 1.0],
+    "map contains an additional strongbox": [0.091, 0.091, 1.0],
+    "map contains an additional summoning circle": [0.316, 0.316, 1.0],
+    "map has # additional random modifier": [1.035, 1.035, 1.0],
+    "map has #% chance to contain four additional abysses": [0.164, 0.208, 31.5],
+    "map has #% increased chance to contain a summoning circle": [0.658, -1.465, 86.0],
+    "map has #% increased chance to contain azmeri spirits": [-0.025, 0.003, 84.5],
+    "map has #% increased chance to contain essences": [0.791, -0.731, 89.0],
+    "map has #% increased chance to contain rogue exiles": [-0.141, 0.284, 92.0],
+    "map has #% increased chance to contain shrines": [0.326, -1.258, 88.0],
+    "map has #% increased chance to contain strongboxes": [-0.507, 0.217, 84.0],
+    "map has #% increased magic monsters": [0.217, 0.223, 36.0],
+    "map has #% increased monster rarity": [0.813, 0.128, 17.0],
+    "map has #% increased number of rare monsters": [0.708, 0.382, 32.0],
+    "map is inhabited by # additional rogue exile": [0.895, 0.895, 1.0],
+    "monsters have #% increased effectiveness": [0.417, 0.86, 13.0]
+   }
+  },
+  "Breach Tablet": {
+   "items": 403,
+   "mods": {
+    "#% increased effectiveness of rare breach monsters in map": [-0.145, 0.429, 13.0],
+    "#% increased experience gain in map": [-0.056, 0.295, 15.0],
+    "#% increased gold found in map": [-0.294, 0.191, 29.0],
+    "#% increased pack size in map": [0.01, -0.654, 6.0],
+    "#% increased quantity of hiveblood found in map": [0.004, 0.876, 46.0],
+    "#% increased quantity of waystones found in map": [0.025, -0.251, 36.5],
+    "#% increased quantity of wombgifts found in map": [-0.111, 0.935, 46.0],
+    "#% increased rarity of items found in map": [0.139, -0.442, 10.0],
+    "breaches in map have #% increased pack size": [0.108, -0.364, 11.5],
+    "map contains # additional azmeri spirit": [0.265, 0.265, 1.0],
+    "map contains # additional rare chests": [-0.271, -0.306, 2.0],
+    "map contains an additional essence": [-0.381, -0.381, 1.0],
+    "map contains an additional shrine": [-0.287, -0.287, 1.0],
+    "map contains an additional strongbox": [0.128, 0.128, 1.0],
+    "map contains an additional summoning circle": [-0.185, -0.185, 1.0],
+    "map has # additional random modifier": [0.877, 0.877, 1.0],
+    "map has #% increased chance to contain a summoning circle": [-0.862, -0.283, 89.5],
+    "map has #% increased chance to contain azmeri spirits": [1.169, -0.068, 86.0],
+    "map has #% increased chance to contain essences": [-0.492, 0.026, 87.0],
+    "map has #% increased chance to contain rogue exiles": [-0.189, 0.193, 86.0],
+    "map has #% increased chance to contain shrines": [-0.112, -0.043, 89.0],
+    "map has #% increased chance to contain strongboxes": [-0.497, -0.389, 88.0],
+    "map has #% increased magic monsters": [-0.279, -0.072, 36.0],
+    "map has #% increased monster rarity": [-0.442, -0.256, 18.0],
+    "map has #% increased number of rare monsters": [0.043, -0.25, 30.0],
+    "monsters have #% increased effectiveness": [0.135, 0.445, 13.0],
+    "unique monsters have # additional rare modifier": [-0.293, -0.293, 1.0],
+    "unstable breaches in map have #% increased chance to contain vruun, marshal of xesht": [0.004, -0.275, 34.0],
+    "unstable breaches in map spawn # additional rare monsters when stabilised": [0.432, 1.563, 2.0],
+    "wombgifts have #% chance to drop one level higher in map": [-0.4, 0.409, 21.0]
+   }
+  },
+  "Delirium Tablet": {
+   "items": 380,
+   "mods": {
+    "#% increased experience gain in map": [-0.048, -0.027, 15.0],
+    "#% increased gold found in map": [-0.222, -0.203, 31.0],
+    "#% increased pack size in map": [-0.045, -0.025, 6.0],
+    "#% increased quantity of waystones found in map": [-0.131, -0.132, 35.0],
+    "#% increased rarity of items found in map": [-0.031, -0.01, 10.0],
+    "#% increased stack size of simulacrum splinters found in map": [0.163, 0.221, 20.0],
+    "delirium encounters in map are #% more likely to spawn unique bosses": [0.277, 0.338, 23.5],
+    "delirium fog in map applies #% increased deliriousness to players": [-0.15, -0.028, 21.0],
+    "delirium fog in map dissipates #% slower": [-0.108, -0.083, 24.0],
+    "delirium fog in map lasts # additional seconds before dissipating": [-0.344, -0.306, 10.0],
+    "delirium fog in map spawns #% increased fracturing mirrors": [0.29, 0.341, 22.0],
+    "delirium fog in map spawns #% increased mirror shards": [0.456, 0.432, 19.0],
+    "delirium monsters in map have #% increased pack size": [-0.214, -0.14, 22.0],
+    "map contains # additional azmeri spirit": [-0.135, -0.135, 1.0],
+    "map contains # additional rare chests": [-0.049, 0.018, 3.0],
+    "map contains an additional essence": [-0.154, -0.154, 1.0],
+    "map contains an additional shrine": [-0.34, -0.34, 1.0],
+    "map contains an additional strongbox": [-0.141, -0.141, 1.0],
+    "map contains an additional summoning circle": [0.028, 0.028, 1.0],
+    "map has # additional random modifier": [0.776, 0.776, 1.0],
+    "map has #% increased chance to contain a summoning circle": [-0.339, -0.379, 92.0],
+    "map has #% increased chance to contain azmeri spirits": [-0.152, -0.199, 80.0],
+    "map has #% increased chance to contain essences": [-0.234, -0.228, 89.0],
+    "map has #% increased chance to contain rogue exiles": [-0.197, -0.192, 87.0],
+    "map has #% increased chance to contain shrines": [-0.325, -0.38, 83.0],
+    "map has #% increased chance to contain strongboxes": [-0.249, -0.274, 89.0],
+    "map has #% increased magic monsters": [-0.272, -0.26, 35.0],
+    "map has #% increased monster rarity": [0.177, 0.201, 17.0],
+    "map has #% increased number of rare monsters": [0.162, 0.117, 30.0],
+    "map is inhabited by # additional rogue exile": [0.094, 0.094, 1.0],
+    "monsters have #% increased effectiveness": [0.19, 0.218, 13.0],
+    "slaying rare monsters in map pauses the delirium mirror timer for # seconds": [-0.186, -0.214, 4.0],
+    "unique monsters have # additional rare modifier": [0.122, 0.122, 1.0]
+   }
+  },
+  "Expedition Tablet": {
+   "items": 420,
+   "mods": {
+    "#% increased expedition explosive area of effect in map": [0.099, -0.007, 8.0],
+    "#% increased expedition monster rarity in map": [0.041, 0.034, 21.0],
+    "#% increased experience gain in map": [0.002, 0.046, 15.0],
+    "#% increased gold found in map": [-0.203, -0.042, 31.0],
+    "#% increased pack size in map": [-0.039, -0.099, 6.0],
+    "#% increased quantity of expedition logbooks dropped by runic monsters in map": [-0.282, -0.116, 21.0],
+    "#% increased quantity of waystones found in map": [-0.269, -0.129, 35.0],
+    "#% increased rarity of items found in map": [0.091, 0.107, 10.0],
+    "expeditions contain # additional boss encased in ice in map": [-0.123, -0.123, 1.0],
+    "expeditions contain # additional verisium sentries in map": [-0.359, -0.251, 2.0],
+    "expeditions contain # buried strongbox in map": [-0.237, -0.13, 1.0],
+    "expeditions contain # vaal relic in map": [-0.271, -0.015, 1.0],
+    "expeditions have #% surpassing chance to contain an additional verisium remnant": [1.323, 1.196, 35.0],
+    "expeditions have #% surpassing chance to duplicate runic monsters in map": [0.139, 0.169, 34.0],
+    "map contains # additional azmeri spirit": [0.106, 0.106, 1.0],
+    "map contains # additional rare chests": [-0.081, 0.211, 2.0],
+    "map contains #% increased number of runic monster markers": [-0.002, 0.037, 21.0],
+    "map contains an additional essence": [-0.248, -0.248, 1.0],
+    "map contains an additional shrine": [0.048, 0.048, 1.0],
+    "map contains an additional strongbox": [0.463, 0.463, 1.0],
+    "map contains an additional summoning circle": [0.22, 0.22, 1.0],
+    "map has # additional random modifier": [0.886, 0.886, 1.0],
+    "map has #% increased chance to contain a summoning circle": [-0.217, -0.162, 80.5],
+    "map has #% increased chance to contain azmeri spirits": [0.102, -0.158, 80.0],
+    "map has #% increased chance to contain essences": [-0.17, -0.16, 91.5],
+    "map has #% increased chance to contain rogue exiles": [-0.465, -0.382, 84.5],
+    "map has #% increased chance to contain shrines": [-0.049, 0.05, 84.5],
+    "map has #% increased chance to contain strongboxes": [-0.135, 0.037, 86.0],
+    "map has #% increased magic monsters": [0.064, 0.061, 34.0],
+    "map has #% increased monster rarity": [0.276, 0.262, 18.0],
+    "map has #% increased number of rare monsters": [0.325, 0.432, 31.0],
+    "map is inhabited by # additional rogue exile": [-0.053, -0.053, 1.0],
+    "monsters from verisium remnants drop #% increased verisium": [-0.19, -0.121, 20.0],
+    "monsters have #% increased effectiveness": [0.107, 0.247, 12.0],
+    "the first # unearthed runic monsters will be rare monsters in map": [-0.477, -0.063, 1.5],
+    "verisium remnants have #% chance to add an additional runic modifier in map": [0.306, 0.126, 31.0]
+   }
+  },
+  "Irradiated Tablet": {
+   "items": 399,
+   "mods": {
+    "#% increased experience gain in map": [0.065, 0.072, 15.0],
+    "#% increased gold found in map": [-0.226, -0.127, 30.0],
+    "#% increased pack size in map": [-0.037, -0.055, 6.0],
+    "#% increased quantity of waystones found in map": [0.085, 0.214, 36.0],
+    "#% increased rarity of items found in map": [0.047, 0.115, 10.0],
+    "map contains # additional azmeri spirit": [-0.349, -0.349, 1.0],
+    "map contains # additional rare chests": [-0.175, -0.077, 2.0],
+    "map contains an additional essence": [-0.32, -0.32, 1.0],
+    "map contains an additional shrine": [-0.065, -0.065, 1.0],
+    "map contains an additional strongbox": [-0.377, -0.377, 1.0],
+    "map contains an additional summoning circle": [0.212, 0.212, 1.0],
+    "map has # additional random modifier": [0.956, 0.956, 1.0],
+    "map has #% increased chance to contain a summoning circle": [-0.056, -0.092, 89.0],
+    "map has #% increased chance to contain azmeri spirits": [-0.154, -0.162, 86.5],
+    "map has #% increased chance to contain essences": [-0.174, -0.333, 82.5],
+    "map has #% increased chance to contain rogue exiles": [-0.197, 0.066, 81.5],
+    "map has #% increased chance to contain shrines": [-0.037, 0.097, 86.5],
+    "map has #% increased chance to contain strongboxes": [-0.214, -0.171, 82.0],
+    "map has #% increased magic monsters": [-0.191, -0.124, 35.0],
+    "map has #% increased monster rarity": [0.019, 0.009, 18.0],
+    "map has #% increased number of rare monsters": [0.328, 0.289, 30.0],
+    "map is inhabited by # additional rogue exile": [0.238, 0.238, 1.0],
+    "monsters have #% increased effectiveness": [0.317, 0.444, 13.0],
+    "unique monsters have # additional rare modifier": [0.244, 0.244, 1.0]
+   }
+  },
+  "Overseer Tablet": {
+   "items": 417,
+   "mods": {
+    "#% increased experience gain in map": [-0.106, 0.133, 15.0],
+    "#% increased gold found in map": [-0.159, 0.161, 30.0],
+    "#% increased pack size in map": [-0.005, 0.164, 6.0],
+    "#% increased quantity of items dropped by map bosses": [0.187, 0.229, 16.0],
+    "#% increased quantity of waystones dropped by map bosses": [-0.321, 0.576, 23.5],
+    "#% increased quantity of waystones found in map": [-0.073, 0.103, 35.0],
+    "#% increased rarity of items dropped by map bosses": [0.216, 0.215, 49.5],
+    "#% increased rarity of items found in map": [-0.139, 0.092, 10.0],
+    "map bosses grant #% increased experience": [-0.332, 0.355, 59.0],
+    "map contains # additional azmeri spirit": [0.697, 0.697, 1.0],
+    "map contains # additional azmeri spirits": [1.154, 2.006, 2.0],
+    "map contains # additional rare chests": [-0.013, -0.034, 2.0],
+    "map contains an additional essence": [-0.625, -0.045, 1.0],
+    "map contains an additional shrine": [-0.222, 0.257, 1.0],
+    "map contains an additional strongbox": [-0.217, 1.221, 1.0],
+    "map contains an additional summoning circle": [-0.029, -0.029, 1.0],
+    "map has # additional random modifier": [0.639, 0.639, 1.0],
+    "map has #% increased chance to contain a summoning circle": [0.043, -0.225, 80.0],
+    "map has #% increased chance to contain azmeri spirits": [-0.256, 0.302, 84.0],
+    "map has #% increased chance to contain essences": [0.659, -0.353, 87.0],
+    "map has #% increased chance to contain rogue exiles": [-0.449, -0.791, 89.5],
+    "map has #% increased chance to contain shrines": [-0.264, -0.14, 84.0],
+    "map has #% increased chance to contain strongboxes": [0.053, 0.341, 85.0],
+    "map has #% increased magic monsters": [-0.015, -0.198, 36.0],
+    "map has #% increased monster rarity": [0.11, 0.192, 18.0],
+    "map has #% increased number of rare monsters": [0.256, 0.51, 30.0],
+    "map is inhabited by # additional rogue exile": [0.091, 0.091, 1.0],
+    "monsters have #% increased effectiveness": [0.229, 0.491, 12.0],
+    "unique monsters have # additional rare modifier": [0.582, 0.582, 1.0]
+   }
+  },
+  "Ritual Tablet": {
+   "items": 376,
+   "mods": {
+    "#% increased experience gain in map": [0.117, 0.137, 14.0],
+    "#% increased gold found in map": [-0.074, 0.079, 30.0],
+    "#% increased pack size in map": [0.431, -0.144, 6.0],
+    "#% increased quantity of waystones found in map": [-0.403, -0.365, 36.0],
+    "#% increased rarity of items found in map": [-0.2, 0.226, 10.0],
+    "deferring favours at ritual altars in map costs #% reduced tribute": [0.123, 0.119, 25.0],
+    "favours deferred at ritual altars in map reappear #% sooner": [-0.582, -0.054, 33.0],
+    "favours rerolled at ritual altars in map have #% chance to cost no tribute": [-0.012, -0.289, 4.654999999999999],
+    "map contains # additional azmeri spirit": [0.327, 0.327, 1.0],
+    "map contains # additional rare chests": [0.067, 0.142, 3.0],
+    "map contains an additional essence": [0.05, 0.05, 1.0],
+    "map contains an additional shrine": [-0.017, -0.017, 1.0],
+    "map contains an additional strongbox": [-0.636, -0.636, 1.0],
+    "map contains an additional summoning circle": [0.281, 0.281, 1.0],
+    "map has # additional random modifier": [-0.09, -0.09, 1.0],
+    "map has #% increased chance to contain a summoning circle": [-0.387, -0.275, 82.0],
+    "map has #% increased chance to contain azmeri spirits": [-0.432, -0.366, 81.0],
+    "map has #% increased chance to contain essences": [-0.656, -0.249, 85.0],
+    "map has #% increased chance to contain rogue exiles": [0.161, 0.11, 86.5],
+    "map has #% increased chance to contain shrines": [-0.61, -0.05, 85.0],
+    "map has #% increased chance to contain strongboxes": [-0.022, -0.362, 88.5],
+    "map has #% increased magic monsters": [-0.18, 0.17, 35.0],
+    "map has #% increased monster rarity": [-0.108, 0.405, 18.0],
+    "map has #% increased number of rare monsters": [0.141, 0.393, 31.0],
+    "map is inhabited by # additional rogue exile": [-0.033, -0.033, 1.0],
+    "monsters have #% increased effectiveness": [0.048, -0.012, 13.0],
+    "monsters sacrificed at ritual altars in map grant #% increased tribute": [-0.099, 0.129, 25.0],
+    "rerolling favours at ritual altars in map costs #% reduced tribute": [0.008, 0.183, 26.0],
+    "revived monsters from ritual altars in map have #% increased chance to be magic": [-0.428, -0.165, 49.0],
+    "revived monsters from ritual altars in map have #% increased chance to be rare": [-0.136, -0.12, 32.0],
+    "ritual altars in map allow rerolling favours # additional times": [1.935, 1.358, 3.0],
+    "ritual favours in map have #% increased chance to be omens": [0.612, 0.682, 56.0],
+    "unique monsters have # additional rare modifier": [0.149, 0.149, 1.0]
+   }
+  },
+  "Temple Tablet": {
+   "items": 418,
+   "mods": {
+    "# extra pack of monsters around vaal beacons in map": [0.106, 0.106, 1.0],
+    "#% chance for an extra packs of monsters around vaal beacons in map": [-0.276, -0.184, 47.0],
+    "#% chance to add a vaal beacon unique monster to the map": [-0.119, -0.081, 16.0],
+    "#% chance to gain an additional crystal from vaal beacons in map": [0.621, 0.68, 9.0],
+    "#% increased chance vaal beacon chests are rare in map": [-0.095, -0.175, 41.0],
+    "#% increased chance vaal beacons summon additional monsters in map": [-0.119, 0.045, 39.0],
+    "#% increased experience gain in map": [0.078, 0.116, 14.0],
+    "#% increased gold found in map": [-0.005, 0.009, 29.0],
+    "#% increased pack size for monsters around vaal beacons in map": [-0.081, 0.086, 20.0],
+    "#% increased pack size in map": [-0.051, 0.062, 6.0],
+    "#% increased quantity of waystones found in map": [-0.074, -0.025, 35.0],
+    "#% increased rarity of items found in map": [0.119, 0.162, 10.0],
+    "map contains # additional azmeri spirit": [-0.135, -0.135, 1.0],
+    "map contains # additional rare chests": [-0.132, -0.096, 2.5],
+    "map contains an additional essence": [0.133, 0.133, 1.0],
+    "map contains an additional shrine": [-0.166, -0.166, 1.0],
+    "map contains an additional strongbox": [-0.155, -0.155, 1.0],
+    "map contains an additional summoning circle": [-0.095, -0.095, 1.0],
+    "map has # additional random modifier": [0.27, 0.27, 1.0],
+    "map has #% increased chance to contain a summoning circle": [-0.071, -0.085, 87.0],
+    "map has #% increased chance to contain azmeri spirits": [-0.162, -0.12, 91.0],
+    "map has #% increased chance to contain essences": [0.173, 0.128, 87.5],
+    "map has #% increased chance to contain rogue exiles": [-0.305, -0.218, 80.0],
+    "map has #% increased chance to contain shrines": [-0.037, -0.056, 85.0],
+    "map has #% increased chance to contain strongboxes": [0.083, 0.061, 86.0],
+    "map has #% increased magic monsters": [-0.149, -0.099, 35.0],
+    "map has #% increased monster rarity": [-0.0, 0.036, 18.0],
+    "map has #% increased number of rare monsters": [0.034, 0.099, 31.0],
+    "map is inhabited by # additional rogue exile": [-0.168, -0.168, 1.0],
+    "monsters have #% increased effectiveness": [-0.011, 0.001, 13.0],
+    "unique monsters have # additional rare modifier": [-0.011, -0.011, 1.0]
+   }
+  }
+ },
+ "stats": {
+  "# additional rare monsters are spawned from abysses in map": {
+   "mod": "# additional rare monsters are spawned from abysses in map",
+   "text": "# additional Rare Monsters are spawned from Abysses in Map",
+   "ids": [
+    "explicit.stat_243380454"
+   ]
+  },
+  "# extra pack of monsters around vaal beacons in map": {
+   "mod": "# extra pack of monsters around vaal beacons in map",
+   "text": "# extra pack of Monsters around Vaal Beacons in Map",
+   "ids": [
+    "explicit.stat_3294218801"
+   ]
+  },
+  "#% chance for an extra packs of monsters around vaal beacons in map": {
+   "mod": "#% chance for an extra packs of monsters around vaal beacons in map",
+   "text": "#% chance for an extra packs of Monsters around Vaal Beacons in Map",
+   "ids": [
+    "explicit.stat_1359775981"
+   ]
+  },
+  "#% chance to add a vaal beacon unique monster to the map": {
+   "mod": "#% chance to add a vaal beacon unique monster to the map",
+   "text": "#% chance to add a Vaal Beacon Unique Monster to the Map",
+   "ids": [
+    "explicit.stat_3937291366"
+   ]
+  },
+  "#% chance to gain an additional crystal from vaal beacons in map": {
+   "mod": "#% chance to gain an additional crystal from vaal beacons in map",
+   "text": "#% chance to gain an additional Crystal from Vaal Beacons in Map",
+   "ids": [
+    "explicit.stat_1940774881"
+   ]
+  },
+  "#% increased chance for abyssal monsters in map to have abyssal modifiers": {
+   "mod": "#% increased chance for abyssal monsters in map to have abyssal modifiers",
+   "text": "#% increased chance for Abyssal monsters in Map to have Abyssal Modifiers",
+   "ids": [
+    "explicit.stat_2789248444"
+   ]
+  },
+  "#% increased chance for desecrated currency from abysses in map": {
+   "mod": "#% increased chance for desecrated currency from abysses in map",
+   "text": "#% increased chance for Desecrated Currency from Abysses in Map",
+   "ids": [
+    "explicit.stat_1710200734"
+   ]
+  },
+  "#% increased chance vaal beacon chests are rare in map": {
+   "mod": "#% increased chance vaal beacon chests are rare in map",
+   "text": "#% increased chance Vaal Beacon Chests are Rare in Map",
+   "ids": [
+    "explicit.stat_2514439422"
+   ]
+  },
+  "#% increased chance vaal beacons summon additional monsters in map": {
+   "mod": "#% increased chance vaal beacons summon additional monsters in map",
+   "text": "#% increased chance Vaal Beacons summon additional Monsters in Map",
+   "ids": [
+    "explicit.stat_632698321"
+   ]
+  },
+  "#% increased effectiveness of rare breach monsters in map": {
+   "mod": "#% increased effectiveness of rare breach monsters in map",
+   "text": "#% increased Effectiveness of Rare Breach Monsters in Map",
+   "ids": [
+    "explicit.stat_2895378479"
+   ]
+  },
+  "#% increased expedition explosive area of effect in map": {
+   "mod": "#% increased expedition explosive area of effect in map",
+   "text": "#% increased Expedition Explosive Area of Effect in Map",
+   "ids": [
+    "explicit.stat_3039133122"
+   ]
+  },
+  "#% increased expedition monster rarity in map": {
+   "mod": "#% increased expedition monster rarity in map",
+   "text": "#% increased Expedition Monster Rarity in Map",
+   "ids": [
+    "explicit.stat_2905096233"
+   ]
+  },
+  "#% increased experience gain in map": {
+   "mod": "#% increased experience gain in map",
+   "text": "#% increased Experience gain in Map",
+   "ids": [
+    "explicit.stat_57434274"
+   ]
+  },
+  "#% increased gold found in map": {
+   "mod": "#% increased gold found in map",
+   "text": "#% increased Gold found in Map",
+   "ids": [
+    "explicit.stat_1276056105"
+   ]
+  },
+  "#% increased pack size for monsters around vaal beacons in map": {
+   "mod": "#% increased pack size for monsters around vaal beacons in map",
+   "text": "#% increased Pack Size for Monsters around Vaal Beacons in Map",
+   "ids": [
+    "explicit.stat_890040946"
+   ]
+  },
+  "#% increased pack size in map": {
+   "mod": "#% increased pack size in map",
+   "text": "#% increased Pack Size in Map",
+   "ids": [
+    "explicit.stat_2017682521"
+   ]
+  },
+  "#% increased quantity of expedition logbooks dropped by runic monsters in map": {
+   "mod": "#% increased quantity of expedition logbooks dropped by runic monsters in map",
+   "text": "#% increased Quantity of Expedition Logbooks dropped by Runic Monsters in Map",
+   "ids": [
+    "explicit.stat_1083387327"
+   ]
+  },
+  "#% increased quantity of hiveblood found in map": {
+   "mod": "#% increased quantity of hiveblood found in map",
+   "text": "#% increased Quantity of Hiveblood found in Map",
+   "ids": [
+    "explicit.stat_2778285247"
+   ]
+  },
+  "#% increased quantity of items dropped by map bosses": {
+   "mod": "#% increased quantity of items dropped by map bosses",
+   "text": "#% increased Quantity of Items dropped by Map Bosses",
+   "ids": [
+    "explicit.stat_3119172063"
+   ]
+  },
+  "#% increased quantity of waystones dropped by map bosses": {
+   "mod": "#% increased quantity of waystones dropped by map bosses",
+   "text": "#% increased Quantity of Waystones dropped by Map Bosses",
+   "ids": [
+    "explicit.stat_1457896329"
+   ]
+  },
+  "#% increased quantity of waystones found in map": {
+   "mod": "#% increased quantity of waystones found in map",
+   "text": "#% increased Quantity of Waystones found in Map",
+   "ids": [
+    "explicit.stat_2777224821"
+   ]
+  },
+  "#% increased quantity of wombgifts found in map": {
+   "mod": "#% increased quantity of wombgifts found in map",
+   "text": "#% increased Quantity of Wombgifts found in Map",
+   "ids": [
+    "explicit.stat_472809816"
+   ]
+  },
+  "#% increased rarity of items dropped by map bosses": {
+   "mod": "#% increased rarity of items dropped by map bosses",
+   "text": "#% increased Rarity of Items dropped by Map Bosses",
+   "ids": [
+    "explicit.stat_4255069232"
+   ]
+  },
+  "#% increased rarity of items found in map": {
+   "mod": "#% increased rarity of items found in map",
+   "text": "#% increased Rarity of Items found in Map",
+   "ids": [
+    "explicit.stat_2306002879"
+   ]
+  },
+  "#% increased stack size of simulacrum splinters found in map": {
+   "mod": "#% increased stack size of simulacrum splinters found in map",
+   "text": "#% increased Stack size of Simulacrum Splinters found in Map",
+   "ids": [
+    "explicit.stat_3836551197"
+   ]
+  },
+  "abyss pits in map are twice as likely to have rewards": {
+   "mod": "abyss pits in map are twice as likely to have rewards",
+   "text": "Abyss Pits in Map are twice as likely to have Rewards",
+   "ids": [
+    "explicit.stat_4256531808"
+   ]
+  },
+  "abyssal monsters have #% increased effectiveness for each closed pit, up to #%": {
+   "mod": "abyssal monsters have #% increased effectiveness for each closed pit, up to #%",
+   "text": "Abyssal Monsters have #% increased Effectiveness for each closed Pit, up to 100%",
+   "ids": [
+    "explicit.stat_664606484"
+   ]
+  },
+  "abysses in map have #% increased chance to lead to an abyssal depths": {
+   "mod": "abysses in map have #% increased chance to lead to an abyssal depths",
+   "text": "Abysses in Map have #% increased chance to lead to an Abyssal Depths",
+   "ids": [
+    "explicit.stat_2722831300"
+   ]
+  },
+  "abysses in map spawn #% increased monsters": {
+   "mod": "abysses in map spawn #% increased monsters",
+   "text": "Abysses in Map spawn #% increased Monsters",
+   "ids": [
+    "explicit.stat_944630113"
+   ]
+  },
+  "breaches in map have #% increased pack size": {
+   "mod": "breaches in map have #% increased pack size",
+   "text": "Breaches in Map have #% increased Pack Size",
+   "ids": [
+    "explicit.stat_1210760818"
+   ]
+  },
+  "deferring favours at ritual altars in map costs #% reduced tribute": {
+   "mod": "deferring favours at ritual altars in map costs #% reduced tribute",
+   "text": "Deferring Favours at Ritual Altars in Map costs #% reduced Tribute",
+   "ids": [
+    "explicit.stat_1345835998"
+   ]
+  },
+  "delirium encounters in map are #% more likely to spawn unique bosses": {
+   "mod": "delirium encounters in map are #% more likely to spawn unique bosses",
+   "text": "Delirium Encounters in Map are #% more likely to spawn Unique Bosses",
+   "ids": [
+    "explicit.stat_3962960008"
+   ]
+  },
+  "delirium fog in map applies #% increased deliriousness to players": {
+   "mod": "delirium fog in map applies #% increased deliriousness to players",
+   "text": "Delirium Fog in Map applies #% increased Deliriousness to Players",
+   "ids": [
+    "explicit.stat_1769611692"
+   ]
+  },
+  "delirium fog in map dissipates #% slower": {
+   "mod": "delirium fog in map dissipates #% slower",
+   "text": "Delirium Fog in Map dissipates #% slower",
+   "ids": [
+    "explicit.stat_3350944114"
+   ]
+  },
+  "delirium fog in map lasts # additional seconds before dissipating": {
+   "mod": "delirium fog in map lasts # additional seconds before dissipating",
+   "text": "Delirium Fog in Map lasts # additional seconds before dissipating",
+   "ids": [
+    "explicit.stat_3226351972"
+   ]
+  },
+  "delirium fog in map spawns #% increased fracturing mirrors": {
+   "mod": "delirium fog in map spawns #% increased fracturing mirrors",
+   "text": "Delirium Fog in Map spawns #% increased Fracturing Mirrors",
+   "ids": [
+    "explicit.stat_551040294"
+   ]
+  },
+  "delirium fog in map spawns #% increased mirror shards": {
+   "mod": "delirium fog in map spawns #% increased mirror shards",
+   "text": "Delirium Fog in Map spawns #% increased Mirror Shards",
+   "ids": [
+    "explicit.stat_900933517"
+   ]
+  },
+  "delirium monsters in map have #% increased pack size": {
+   "mod": "delirium monsters in map have #% increased pack size",
+   "text": "Delirium Monsters in Map have #% increased Pack Size",
+   "ids": [
+    "explicit.stat_3465791711"
+   ]
+  },
+  "expeditions contain # additional boss encased in ice in map": {
+   "mod": "expeditions contain # additional boss encased in ice in map",
+   "text": "Expeditions contain # Additional Boss encased in ice in Map",
+   "ids": [
+    "explicit.stat_1183698646"
+   ]
+  },
+  "expeditions contain # additional verisium sentries in map": {
+   "mod": "expeditions contain # additional verisium sentries in map",
+   "text": "Expeditions contain # Additional Verisium Sentries in Map",
+   "ids": [
+    "explicit.stat_1109460697"
+   ]
+  },
+  "expeditions contain # additional verisium sentry in map": {
+   "mod": "expeditions contain # additional verisium sentries in map",
+   "text": "Expeditions contain # Additional Verisium Sentry in Map",
+   "ids": [
+    "explicit.stat_1109460697"
+   ]
+  },
+  "expeditions contain # buried strongbox in map": {
+   "mod": "expeditions contain # buried strongbox in map",
+   "text": "Expeditions contain # buried Strongbox in Map",
+   "ids": [
+    "explicit.stat_181823691"
+   ]
+  },
+  "expeditions contain # buried strongboxes in map": {
+   "mod": "expeditions contain # buried strongbox in map",
+   "text": "Expeditions contain # buried Strongboxes in Map",
+   "ids": [
+    "explicit.stat_181823691"
+   ]
+  },
+  "expeditions contain # vaal relic in map": {
+   "mod": "expeditions contain # vaal relic in map",
+   "text": "Expeditions contain # Vaal Relic in Map",
+   "ids": [
+    "explicit.stat_2852112245"
+   ]
+  },
+  "expeditions contain # vaal relics in map": {
+   "mod": "expeditions contain # vaal relic in map",
+   "text": "Expeditions contain # Vaal Relics in Map",
+   "ids": [
+    "explicit.stat_2852112245"
+   ]
+  },
+  "expeditions have #% surpassing chance to contain an additional verisium remnant": {
+   "mod": "expeditions have #% surpassing chance to contain an additional verisium remnant",
+   "text": "Expeditions have +#% Surpassing chance to contain an additional Verisium Remnant",
+   "ids": [
+    "explicit.stat_3653794255"
+   ]
+  },
+  "expeditions have #% surpassing chance to duplicate runic monsters in map": {
+   "mod": "expeditions have #% surpassing chance to duplicate runic monsters in map",
+   "text": "Expeditions have +#% Surpassing chance to Duplicate Runic Monsters in Map",
+   "ids": [
+    "explicit.stat_779964546"
+   ]
+  },
+  "favours deferred at ritual altars in map reappear #% sooner": {
+   "mod": "favours deferred at ritual altars in map reappear #% sooner",
+   "text": "Favours Deferred at Ritual Altars in Map reappear #% sooner",
+   "ids": [
+    "explicit.stat_28208665"
+   ]
+  },
+  "favours rerolled at ritual altars in map have #% chance to cost no tribute": {
+   "mod": "favours rerolled at ritual altars in map have #% chance to cost no tribute",
+   "text": "Favours Rerolled at Ritual Altars in Map have #% chance to cost no Tribute",
+   "ids": [
+    "explicit.stat_937291386"
+   ]
+  },
+  "map bosses grant #% increased experience": {
+   "mod": "map bosses grant #% increased experience",
+   "text": "Map Bosses grant #% increased Experience",
+   "ids": [
+    "explicit.stat_3860150265"
+   ]
+  },
+  "map contains # additional azmeri spirit": {
+   "mod": "map contains # additional azmeri spirit",
+   "text": "Map contains # additional Azmeri Spirit",
+   "ids": [
+    "explicit.stat_358129101"
+   ]
+  },
+  "map contains # additional azmeri spirits": {
+   "mod": "map contains # additional azmeri spirits",
+   "text": "Map contains # additional Azmeri Spirits",
+   "ids": [
+    "explicit.stat_775597083"
+   ]
+  },
+  "map contains # additional essences": {
+   "mod": "map contains an additional essence",
+   "text": "Map contains # additional Essences",
+   "ids": [
+    "explicit.stat_2162684861",
+    "explicit.stat_395808938"
+   ]
+  },
+  "map contains # additional rare chests": {
+   "mod": "map contains # additional rare chests",
+   "text": "Map contains # additional Rare Chests",
+   "ids": [
+    "explicit.stat_231864447"
+   ]
+  },
+  "map contains # additional shrines": {
+   "mod": "map contains an additional shrine",
+   "text": "Map contains # additional Shrines",
+   "ids": [
+    "explicit.stat_1468737867",
+    "explicit.stat_3042527515"
+   ]
+  },
+  "map contains # additional strongboxes": {
+   "mod": "map contains an additional strongbox",
+   "text": "Map contains # additional Strongboxes",
+   "ids": [
+    "explicit.stat_3040603554",
+    "explicit.stat_3240183538"
+   ]
+  },
+  "map contains #% increased number of runic monster markers": {
+   "mod": "map contains #% increased number of runic monster markers",
+   "text": "Map contains #% increased number of Runic Monster Markers",
+   "ids": [
+    "explicit.stat_1640965354"
+   ]
+  },
+  "map contains an additional abyss": {
+   "mod": "map contains an additional abyss",
+   "text": "Map contains an additional Abyss",
+   "ids": [
+    "explicit.stat_1070816711"
+   ]
+  },
+  "map contains an additional azmeri spirit": {
+   "mod": "map contains # additional azmeri spirits",
+   "text": "Map contains an additional Azmeri Spirit",
+   "ids": [
+    "explicit.stat_775597083"
+   ]
+  },
+  "map contains an additional essence": {
+   "mod": "map contains an additional essence",
+   "text": "Map contains an additional Essence",
+   "ids": [
+    "explicit.stat_2162684861",
+    "explicit.stat_395808938"
+   ]
+  },
+  "map contains an additional shrine": {
+   "mod": "map contains an additional shrine",
+   "text": "Map contains an additional Shrine",
+   "ids": [
+    "explicit.stat_1468737867",
+    "explicit.stat_3042527515"
+   ]
+  },
+  "map contains an additional strongbox": {
+   "mod": "map contains an additional strongbox",
+   "text": "Map contains an additional Strongbox",
+   "ids": [
+    "explicit.stat_3040603554",
+    "explicit.stat_3240183538"
+   ]
+  },
+  "map contains an additional summoning circle": {
+   "mod": "map contains an additional summoning circle",
+   "text": "Map contains an additional Summoning Circle",
+   "ids": [
+    "explicit.stat_2839545956"
+   ]
+  },
+  "map has # additional random modifier": {
+   "mod": "map has # additional random modifier",
+   "text": "Map has # additional random Modifier",
+   "ids": [
+    "explicit.stat_588512487"
+   ]
+  },
+  "map has #% chance to contain four additional abysses": {
+   "mod": "map has #% chance to contain four additional abysses",
+   "text": "Map has #% chance to contain four additional Abysses",
+   "ids": [
+    "explicit.stat_2890355696"
+   ]
+  },
+  "map has #% increased chance to contain a summoning circle": {
+   "mod": "map has #% increased chance to contain a summoning circle",
+   "text": "Map has #% increased chance to contain a Summoning Circle",
+   "ids": [
+    "explicit.stat_267210597"
+   ]
+  },
+  "map has #% increased chance to contain azmeri spirits": {
+   "mod": "map has #% increased chance to contain azmeri spirits",
+   "text": "Map has #% increased chance to contain Azmeri Spirits",
+   "ids": [
+    "explicit.stat_3815617979"
+   ]
+  },
+  "map has #% increased chance to contain essences": {
+   "mod": "map has #% increased chance to contain essences",
+   "text": "Map has #% increased chance to contain Essences",
+   "ids": [
+    "explicit.stat_1825943485"
+   ]
+  },
+  "map has #% increased chance to contain rogue exiles": {
+   "mod": "map has #% increased chance to contain rogue exiles",
+   "text": "Map has #% increased chance to contain Rogue Exiles",
+   "ids": [
+    "explicit.stat_1352729973"
+   ]
+  },
+  "map has #% increased chance to contain shrines": {
+   "mod": "map has #% increased chance to contain shrines",
+   "text": "Map has #% increased chance to contain Shrines",
+   "ids": [
+    "explicit.stat_689816330"
+   ]
+  },
+  "map has #% increased chance to contain strongboxes": {
+   "mod": "map has #% increased chance to contain strongboxes",
+   "text": "Map has #% increased chance to contain Strongboxes",
+   "ids": [
+    "explicit.stat_4279535856"
+   ]
+  },
+  "map has #% increased magic monsters": {
+   "mod": "map has #% increased magic monsters",
+   "text": "Map has #% increased Magic Monsters",
+   "ids": [
+    "explicit.stat_3873704640"
+   ]
+  },
+  "map has #% increased monster rarity": {
+   "mod": "map has #% increased monster rarity",
+   "text": "Map has #% increased Monster Rarity",
+   "ids": [
+    "explicit.stat_4142653832"
+   ]
+  },
+  "map has #% increased number of rare monsters": {
+   "mod": "map has #% increased number of rare monsters",
+   "text": "Map has #% increased number of Rare Monsters",
+   "ids": [
+    "explicit.stat_3793155082"
+   ]
+  },
+  "map is inhabited by # additional rogue exile": {
+   "mod": "map is inhabited by # additional rogue exile",
+   "text": "Map is inhabited by # additional Rogue Exile",
+   "ids": [
+    "explicit.stat_3550168289"
+   ]
+  },
+  "monsters from verisium remnants drop #% increased verisium": {
+   "mod": "monsters from verisium remnants drop #% increased verisium",
+   "text": "Monsters from Verisium Remnants drop #% increased Verisium",
+   "ids": [
+    "explicit.stat_3520418269"
+   ]
+  },
+  "monsters have #% increased effectiveness": {
+   "mod": "monsters have #% increased effectiveness",
+   "text": "Monsters have #% increased Effectiveness",
+   "ids": [
+    "explicit.stat_2065500219"
+   ]
+  },
+  "monsters sacrificed at ritual altars in map grant #% increased tribute": {
+   "mod": "monsters sacrificed at ritual altars in map grant #% increased tribute",
+   "text": "Monsters Sacrificed at Ritual Altars in Map grant #% increased Tribute",
+   "ids": [
+    "explicit.stat_159726667"
+   ]
+  },
+  "rerolling favours at ritual altars in map costs #% reduced tribute": {
+   "mod": "rerolling favours at ritual altars in map costs #% reduced tribute",
+   "text": "Rerolling Favours at Ritual Altars in Map costs #% reduced Tribute",
+   "ids": [
+    "explicit.stat_2282052746"
+   ]
+  },
+  "revived monsters from ritual altars in map have #% increased chance to be magic": {
+   "mod": "revived monsters from ritual altars in map have #% increased chance to be magic",
+   "text": "Revived Monsters from Ritual Altars in Map have #% increased chance to be Magic",
+   "ids": [
+    "explicit.stat_1031644647"
+   ]
+  },
+  "revived monsters from ritual altars in map have #% increased chance to be rare": {
+   "mod": "revived monsters from ritual altars in map have #% increased chance to be rare",
+   "text": "Revived Monsters from Ritual Altars in Map have #% increased chance to be Rare",
+   "ids": [
+    "explicit.stat_3979184174"
+   ]
+  },
+  "ritual altars in map allow rerolling favours # additional times": {
+   "mod": "ritual altars in map allow rerolling favours # additional times",
+   "text": "Ritual Altars in Map allow rerolling Favours # additional times",
+   "ids": [
+    "explicit.stat_120737942"
+   ]
+  },
+  "ritual altars in map allow rerolling favours an additional time": {
+   "mod": "ritual altars in map allow rerolling favours # additional times",
+   "text": "Ritual Altars in Map allow rerolling Favours an additional time",
+   "ids": [
+    "explicit.stat_120737942"
+   ]
+  },
+  "ritual favours in map have #% increased chance to be omens": {
+   "mod": "ritual favours in map have #% increased chance to be omens",
+   "text": "Ritual Favours in Map have #% increased chance to be Omens",
+   "ids": [
+    "explicit.stat_4219853180"
+   ]
+  },
+  "slaying rare monsters in map pauses the delirium mirror timer for # seconds": {
+   "mod": "slaying rare monsters in map pauses the delirium mirror timer for # seconds",
+   "text": "Slaying Rare Monsters in Map pauses the Delirium Mirror Timer for # seconds",
+   "ids": [
+    "explicit.stat_2323782229"
+   ]
+  },
+  "the first # unearthed runic monsters will be rare monsters in map": {
+   "mod": "the first # unearthed runic monsters will be rare monsters in map",
+   "text": "The first # unearthed Runic Monsters will be Rare Monsters in Map",
+   "ids": [
+    "explicit.stat_3963944561"
+   ]
+  },
+  "the first unearthed runic monster will be a rare monster in map": {
+   "mod": "the first # unearthed runic monsters will be rare monsters in map",
+   "text": "The first unearthed Runic Monster will be a Rare Monster in Map",
+   "ids": [
+    "explicit.stat_3963944561"
+   ]
+  },
+  "unique monsters have # additional rare modifier": {
+   "mod": "unique monsters have # additional rare modifier",
+   "text": "Unique Monsters have # additional Rare Modifier",
+   "ids": [
+    "explicit.stat_3371085671"
+   ]
+  },
+  "unstable breaches in map have #% increased chance to contain vruun, marshal of xesht": {
+   "mod": "unstable breaches in map have #% increased chance to contain vruun, marshal of xesht",
+   "text": "Unstable Breaches in Map have #% increased chance to contain Vruun, Marshal of Xesht",
+   "ids": [
+    "explicit.stat_2433436306"
+   ]
+  },
+  "unstable breaches in map spawn # additional rare monsters when stabilised": {
+   "mod": "unstable breaches in map spawn # additional rare monsters when stabilised",
+   "text": "Unstable Breaches in Map spawn # additional Rare Monsters when Stabilised",
+   "ids": [
+    "explicit.stat_3762913035"
+   ]
+  },
+  "unstable breaches in map spawn an additional rare monster when stabilised": {
+   "mod": "unstable breaches in map spawn # additional rare monsters when stabilised",
+   "text": "Unstable Breaches in Map spawn an additional Rare Monster when Stabilised",
+   "ids": [
+    "explicit.stat_3762913035"
+   ]
+  },
+  "verisium remnants have #% chance to add an additional runic modifier in map": {
+   "mod": "verisium remnants have #% chance to add an additional runic modifier in map",
+   "text": "Verisium Remnants have +#% chance to add an additional Runic Modifier in Map",
+   "ids": [
+    "explicit.stat_3871299443"
+   ]
+  },
+  "wombgifts have #% chance to drop one level higher in map": {
+   "mod": "wombgifts have #% chance to drop one level higher in map",
+   "text": "Wombgifts have #% chance to drop one Level higher in Map",
+   "ids": [
+    "explicit.stat_2889272422"
+   ]
+  }
+ }
+}

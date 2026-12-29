@@ -283,7 +283,7 @@ def _query_line(f: dict, labels: list[str]) -> str:
     if "type" in f:
         # An or-group is one mod asked for under several ids; the ids share
         # one minimum and the wording is what the reader needs.
-        return f"{labels[0]} ≥ {fmt(f['filters'][0]['value']['min'])}"
+        return _query_line(f["filters"][0], labels)
     fid = f.get("id", "")
     minimum = (f.get("value") or {}).get("min")
     # Only a SUM is a total. Movement speed searches under a pseudo id too,
@@ -291,6 +291,9 @@ def _query_line(f: dict, labels: list[str]) -> str:
     if fid.startswith("pseudo.pseudo_total_"):
         name = fid.removeprefix("pseudo.pseudo_total_").replace("_", " ")
         return f"total {name} ≥ {fmt(minimum)}"
+    if minimum is None and "max" in f.get("value", {}):
+        # "20% reduced" is filed as -20, and at most that is at least as good.
+        return f"{labels[0]} ≥ {fmt(-f['value']['max'])}"
     if minimum is None:
         # A notable or a flag: the id alone is the whole filter.
         return labels[0]

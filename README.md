@@ -147,6 +147,7 @@ because a single cheapest listing is as often a dump as a price. The rungs the l
 | `item_bases.toml` | Every base name, for pinning what a normal, magic or unique item IS |
 | `base_allowlist.toml` | ilvl tiers, equipment slots, named crafting bases |
 | `unique_allowlist.toml` | Build-relevant uniques with escalation thresholds |
+| `tablet_mods.json` | What each tablet mod moves the ask by on each base, and its stat ids |
 | `mod_worth.json` | What each mod is worth on each slot, and how asking more slows a sale |
 
 Regenerate after a patch:
@@ -168,6 +169,9 @@ python3 scripts/resolve_bases.py items.json > src/sox/data/item_bases.toml
 uv run --with numpy python scripts/fit_mod_worth.py listings.jsonl \
     --league "Conquerors of Wraeclast" --divine 325.7 --measured 2026-12-25
 ```
+
+`tablet_mods.json` comes from listed tablets the same way, with
+`scripts/fit_tablet_mods.py`.
 
 The generators fail loudly rather than dropping an entry they cannot resolve,
 and reuse previously resolved ids so a reworded mod cannot silently vanish.

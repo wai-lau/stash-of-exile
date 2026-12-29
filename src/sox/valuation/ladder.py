@@ -28,6 +28,7 @@ from sox.valuation.stat_filters import (
     searchable_mods,
     stat_ids_for,
 )
+from sox.valuation.tablets import is_tablet, mod_rows
 
 # One stat filter, and the wordings the report shows it as.
 Row = tuple[dict, list[str]]
@@ -202,6 +203,11 @@ def rank(item: dict, category: str, index: dict[str, ModEntry],
          nobody who would buy it; it outlived a 36% chaos-res total, and
          the rung that priced the ring searched a buyer who does not exist.
     """
+    # A tablet's mods are for no build; what each moves is measured. A unique
+    # one is its flag, like any other unique.
+    if is_tablet(item) and rarity_of(item) is not Rarity.UNIQUE:
+        return Ladder(mod_rows(item), False, "")
+
     # A mod already covered by an equipment filter must not also be a stat
     # filter: the item's total includes it, so constraining both asks for it
     # twice. Spirit is the case that matters — local on a sceptre, where the

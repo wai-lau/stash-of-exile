@@ -85,3 +85,100 @@ def test_a_tablet_without_the_line_is_searched_as_before():
     item = tablet(10)
     del item["usesLeft"]
     assert uses(item) == []
+
+
+# --- which mods a search keeps -------------------------------------------
+
+def _stat(mod, text, *ids):
+    return {"mod": mod, "text": text, "ids": list(ids)}
+
+
+MAGIC, PACK = "map has #% increased magic monsters", "#% increased pack size in map"
+SHRINES, GOLD = "map contains # additional shrines", "#% increased gold found in map"
+SHRINE, TRIBUTE = "map contains an additional shrine", "favours cost #% reduced tribute"
+RARITY = "#% increased rarity of items found in map"
+TABLE = {
+    "bases": {
+        "Abyss Tablet": {"items": 300, "mods": {
+            MAGIC: [0.1, 0.2, 35], PACK: [0.2, 0.5, 7], SHRINES: [0.1, 0.3, 1],
+            GOLD: [-0.3, 0.0, 30], TRIBUTE: [-0.4, 0.0, 25]}},
+        "Breach Tablet": {"items": 300, "mods": {MAGIC: [2.0, 0.2, 35]}}},
+    "stats": {
+        MAGIC: _stat(MAGIC, "Map has #% increased Magic Monsters", "explicit.a"),
+        PACK: _stat(PACK, "#% increased Pack Size in Map", "explicit.b"),
+        SHRINE: _stat(SHRINES, "Map contains an additional Shrine", "explicit.c", "explicit.d"),
+        SHRINES: _stat(SHRINES, "Map contains # additional Shrines", "explicit.c", "explicit.d"),
+        GOLD: _stat(GOLD, "#% increased Gold found in Map", "explicit.e"),
+        RARITY: _stat(RARITY, "#% increased Rarity of Items found in Map", "explicit.f"),
+        TRIBUTE: _stat(TRIBUTE, "Favours cost #% reduced Tribute", "explicit.g")}}
+ROLLED = ("Map has 40(30-40)% increased Magic Monsters", "9(5-9)% increased Pack Size in Map",
+          "Map contains an additional Shrine", "31% increased Gold found in Map",
+          "Favours cost 25(20-30)% reduced Tribute",
+          "12% increased Rarity of Items found in Map", "Nobody has seen this 5% mod")
+
+
+@pytest.fixture
+def rolled(monkeypatch):
+    monkeypatch.setattr("sox.valuation.tablets.load_tablet_mods", lambda: TABLE)
+
+    def build(base="Abyss Tablet", rarity="Rare", mods=ROLLED):
+        item = tablet(10, rarity, base)
+        parsed = itemtext.parse("X\n--------\n" + "\n".join(
+            f'{{ Prefix Modifier "x" (Tier: 1) }}\n{text}' for text in mods))
+        item.update({name: parsed[name] for name in ("explicitMods", "modRanges", "modTiers")})
+        return item
+    return build
+
+
+def lines(item, relax=0):
+    return explain_query(item, MODS, {}, relax=relax)[2:]
+
+
+def test_the_mod_that_moves_the_ask_most_is_given_up_last(rolled):
+    assert lines(rolled()) == [
+        "#% increased Pack Size in Map ≥ 5", "Map contains an additional Shrine",
+        "Map has #% increased Magic Monsters ≥ 30", "#% increased Gold found in Map ≥ 31",
+        "Favours cost #% reduced Tribute ≥ 20",
+        "#% increased Rarity of Items found in Map ≥ 12"]
+    assert lines(rolled(), RELAX_STEPS.index(1)) == ["#% increased Pack Size in Map ≥ 5"]
+    assert lines(rolled(), RELAX_STEPS.index(0)) == []
+
+
+def test_the_order_is_the_bases_own(rolled):
+    assert lines(rolled("Breach Tablet"))[0] == "Map has #% increased Magic Monsters ≥ 30"
+
+
+def test_a_mod_without_a_number_is_asked_for_under_any_of_its_ids(rolled):
+    groups = [g for g in query(rolled())["stats"] if g["type"] == "count"]
+    assert groups == [{"type": "count", "value": {"min": 1}, "filters": [
+        {"id": "explicit.c", "value": {}}, {"id": "explicit.d", "value": {}}]}]
+
+
+def test_two_of_them_are_the_same_mod_at_a_higher_roll(rolled):
+    item = rolled(mods=(ROLLED[0], "Map contains 2 additional Shrines"))
+    assert lines(item)[0] == "Map contains # additional Shrines ≥ 2"
+
+
+def test_less_of_a_cost_is_asked_for_as_the_site_files_it(rolled):
+    """"20% reduced Tribute" is -20 of an increase, and more of it is lower."""
+    filters = query(rolled())["stats"][0]["filters"]
+    assert {"id": "explicit.g", "value": {"max": -20}} in filters
+
+
+def test_only_a_mod_the_site_does_not_know_is_unsearched(rolled):
+    assert candidates.unsearched_rows(rolled(), MODS, {}) == [
+        ("Nobody has seen this 5% mod", "unsearchable")]
+
+
+def test_a_unique_tablet_is_still_its_flag(rolled):
+    assert "#% increased Pack Size in Map ≥ 5" not in lines(rolled(rarity="Unique"))
+
+
+def test_the_shipped_table_names_a_stat_for_every_measured_mod():
+    from sox.valuation.tablets import load_tablet_mods
+
+    table = load_tablet_mods()
+    assert len(table["bases"]) == 8
+    named = {stat["mod"] for stat in table["stats"].values()}
+    for base in table["bases"].values():
+        assert base["items"] >= 300 and set(base["mods"]) <= named
