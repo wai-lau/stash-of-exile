@@ -25,6 +25,7 @@ from sox.valuation.mods import normalize_mod
 from sox.valuation.categories import category_for
 from sox.valuation.damage import rune_free_dps
 from sox.valuation.defences import DEFENCE_PROPERTIES, rune_free_defence
+from sox.valuation.properties import any_quality, socket_count
 from sox.valuation.rolls import parse_values
 
 # A roll counts up to this many times the slot's typical one. Past it the fit
@@ -33,7 +34,10 @@ ROLL_CAP = 3.0
 
 # What the item is worth beyond its mods' own worth, each counted per mod.
 EXTRAS = {"fractured": "a fractured mod", "desecrated": "a desecrated mod",
-          "crafted": "a crafted mod", "tier 1": "tier 1 mods", "corrupted": "corrupted"}
+          "crafted": "a crafted mod", "tier 1": "tier 1 mods", "corrupted": "corrupted",
+          "quality": "quality", "quality past 20": "quality",
+          "1+ sockets": "rune sockets", "2+ sockets": "rune sockets",
+          "3+ sockets": "rune sockets", "runes": "socketed runes"}
 
 
 @dataclass(frozen=True)
@@ -61,6 +65,7 @@ def features(item: dict) -> tuple[dict[str, float], dict[str, float]]:
         values = parse_values(text)
         key = normalize_mod(text)
         mods[key] = mods.get(key, 0.0) + (sum(values) / len(values) if values else 1.0)
+    quality, sockets = any_quality(item), socket_count(item)
     rest = {
         "fractured": float(len(item.get("fracturedMods") or [])),
         "desecrated": float(len(item.get("desecratedMods") or [])),
@@ -69,6 +74,12 @@ def features(item: dict) -> tuple[dict[str, float], dict[str, float]]:
         "tier 1": 0.0 if category_for(item) == "jewel" else float(
             sum(tier == 1 for tier in (item.get("modTiers") or {}).values())),
         "corrupted": float(bool(item.get("corrupted"))),
+        "quality": min(quality, 20) / 20,
+        "quality past 20": max(quality - 20, 0) / 10,
+        # Each socket has a figure of its own: a third is worth far more than
+        # a second, which most bases of two hands or a body armour can have.
+        **{f"{n}+ sockets": float(sockets >= n) for n in (1, 2, 3)},
+        "runes": float(bool(item.get("runeMods"))),
         "ilvl": float(item.get("ilvl") or 0),
         "dps": rune_free_dps(item) or 0.0,
     }
@@ -112,11 +123,13 @@ def estimate(item: dict, table: dict | None = None,
         part = have + per_roll * min(roll / typical, ROLL_CAP)
         log_price += part
         rows.append((text, math.exp(part)))
+    extras: dict[str, float] = {}
     for name, value in rest.items():
         part = slot["rest"].get(name, 0.0) * value
         log_price += part
-        if name in EXTRAS and value:
-            rows.append((EXTRAS[name], math.exp(part)))
+        if name in EXTRAS and value and name in slot["rest"]:
+            extras[EXTRAS[name]] = extras.get(EXTRAS[name], 0.0) + part
+    rows += [(label, math.exp(part)) for label, part in extras.items()]
     # A rare with nothing to it still asks something, so under the floor the
     # mods move the price by only a part of what they say.
     floor, part_below = table.get("floor") or (-math.inf, 1.0)

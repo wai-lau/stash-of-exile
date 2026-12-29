@@ -265,7 +265,9 @@ differently on a helmet and on a ring, so every slot has its own table,
 `src/sox/data/mod_worth.json`: what having the mod multiplies the price
 by, and how much more a bigger roll adds. Defences, DPS, item level, a
 corruption and a fractured, crafted, desecrated or tier 1 mod have
-figures of their own.
+figures of their own. So do quality, rune sockets and having runes in them,
+as far as at least 15 of the slot's listings have them. Those say what such
+items ask, not what adding quality to one would earn.
 The product is the `mods` row, and it costs no search.
 
 The tables are fitted on about 16,200 rares listed in the first days of
@@ -296,7 +298,7 @@ band. Until 2026-12-26 it also counted 8,400 that had been picked at a few
 set prices, which put junk 11x off and the dearest items 16x.
 
 Of two items on the same base at the same price, the mods also name the
-one that leaves first 65% of the time. The row prints the range half of
+one that leaves first 66% of the time. The row prints the range half of
 such items fall in, names the mods that move the price most, and lists
 the mods it has no figure for as `not counted`. Nobody lists a rare claw,
 flail or axe, so those have no table and show the market row alone. So does an
@@ -325,9 +327,9 @@ what was watched.
 
 | Gone within (even odds) | Ask, against the low | 90% range | Ask, against the mods | 90% range |
 |---|---|---|---|---|
-| 3 days | 2.0x | 1.6x to 2.7x | 0.59x | 0.35x to 0.91x |
-| 7 days | 4.3x | 3.1x to 6.4x | 2.0x | 1.5x to 2.6x |
-| 14 days | 8.0x | 5.1x to 14x | 5.4x | 4.2x to 6.7x |
+| 3 days | 2.0x | 1.6x to 2.7x | 0.59x | 0.36x to 0.84x |
+| 7 days | 4.3x | 3.1x to 6.4x | 1.9x | 1.5x to 2.5x |
+| 14 days | 8.0x | 5.1x to 14x | 5.2x | 4.0x to 6.3x |
 
 The ranges are wide, so the row gives round figures and says how far off the
 week's price may be. No ask goes past 8 times the low or 16 times the mods'

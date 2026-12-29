@@ -40,6 +40,9 @@ from sox.valuation.worth import ROLL_CAP, features
 # check was no better on average, and jewels had figures for 18 of their
 # mods instead of 139, with a typical miss of 4.8x instead of 4.4x.
 MIN_SEEN = 5           # listings a mod needs on a slot before it gets a figure
+# The base's own numbers and the extras are few, and a wrong one is on many
+# items: two spears with a third socket once made it cost four fifths.
+MIN_SHOWN = 15
 MIN_ITEMS = 150        # listings a slot needs before it gets a table
 STRENGTHS = (10.0, 30.0, 100.0, 300.0, 1000.0)
 FOLDS = 5
@@ -115,7 +118,8 @@ def fit_slot(job):
     keys = sorted(key for key, count in seen.items() if count >= MIN_SEEN)
     typical = {key: float(np.median([m[key] for _r, m, _x in items if key in m])) or 1.0
                for key in keys}
-    names = sorted({name for _r, _m, rest in items for name in rest})
+    shown = Counter(name for _r, _m, rest in items for name, value in rest.items() if value)
+    names = sorted(name for name, count in shown.items() if count >= MIN_SHOWN)
     X = matrix(items, keys, typical, names)
     y = np.log([row["ex"] for row, _m, _x in items])
     sellers = np.unique([row["seller"] for row, _m, _x in items], return_inverse=True)[1]

@@ -8,6 +8,7 @@ every defence and physical damage as if the item had 20% quality.
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 
 # The trade filters do not compare the number an item shows. Every defence in
 # a listing's `extended` block — the field ar/es/ev actually read — is
@@ -25,9 +26,21 @@ QUALITY_BASELINE = 20
 
 
 def quality_percent(item: dict) -> int:
-    """The item's quality, from the clipboard or from a listing payload."""
+    """The item's quality, from the clipboard or from a listing payload.
+
+    Not a ring's "Quality (Mana Modifiers)", which raises none of its totals.
+    """
+    return _quality(item, lambda name: name == "Quality")
+
+
+def any_quality(item: dict) -> int:
+    """The same with a ring's or an amulet's quality counted too."""
+    return _quality(item, lambda name: name.startswith("Quality"))
+
+
+def _quality(item: dict, wanted: Callable[[str], bool]) -> int:
     for prop in item.get("properties") or []:
-        if clean_markup(prop.get("name", "")) != "Quality":
+        if not wanted(clean_markup(prop.get("name", ""))):
             continue
         values = prop.get("values") or []
         if values and values[0]:

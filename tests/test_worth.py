@@ -7,6 +7,7 @@ import pytest
 
 from sox import itemtext
 from sox.valuation.categories import category_for
+from sox.valuation.properties import quality_percent
 from sox.valuation.worth import (
     ROLL_CAP,
     ask_for,
@@ -51,6 +52,35 @@ def test_a_mod_the_slot_never_measured_is_named_not_guessed():
     worth = estimate(ring(life(50), "{ Suffix Modifier }\n10% increased Test Speed"), TABLE)
     assert worth.price_ex == pytest.approx(20.0)
     assert worth.unmeasured == ("10% increased Test Speed",)
+
+
+def test_quality_sockets_and_runes_are_part_of_the_price():
+    item = itemtext.parse(
+        "Item Class: Boots\nRarity: Rare\nDoom Tread\nRawhide Boots\n--------\n"
+        "Quality: +28% (augmented)\n--------\nSockets: S S\n--------\nItem Level: 80\n"
+        "--------\n12% increased Armour (rune)\n--------\n" + life(50))
+    rest = features(item)[1]
+    assert (rest["quality"], rest["quality past 20"]) == (1.0, pytest.approx(0.8))
+    assert [rest[f"{n}+ sockets"] for n in (1, 2, 3)] == [1.0, 1.0, 0.0]
+    assert rest["runes"] == 1.0
+    slot = {**TABLE["slots"]["accessory.ring"],
+            "rest": {"quality": math.log(1.5), "quality past 20": math.log(2.0) / 0.8,
+                     "2+ sockets": math.log(1.2), "3+ sockets": math.log(9.0)}}
+    worth = estimate(item, {**TABLE, "slots": {"armour.boots": slot}})
+    assert worth.price_ex == pytest.approx(20 * 1.5 * 2 * 1.2)
+    # One line each, and none for what the slot has no figure for.
+    assert dict(worth.rows) == {"+50 to maximum Life": pytest.approx(2.0),
+                                "quality": pytest.approx(3.0),
+                                "rune sockets": pytest.approx(1.2)}
+
+
+def test_a_rings_quality_counts_though_it_raises_no_total():
+    item = itemtext.parse(
+        "Item Class: Rings\nRarity: Rare\nDoom Loop\nGold Ring\n--------\n"
+        "Quality (Mana Modifiers): +20% (augmented)\n--------\nItem Level: 80\n--------\n"
+        + life(50))
+    assert features(item)[1]["quality"] == 1.0
+    assert quality_percent(item) == 0
 
 
 def test_a_fractured_mod_counts_as_the_mod_and_as_fractured():
@@ -125,7 +155,7 @@ def test_the_shipped_curves_ask_more_than_the_cheapest_listing():
     assert asks == [pytest.approx(204, abs=2), pytest.approx(433, abs=3),
                     pytest.approx(800, abs=1)]
     assert [ask_for(days, 100.0, "mods") for days in (3, 7, 14)] == [
-        pytest.approx(59, abs=2), pytest.approx(198, abs=3), pytest.approx(536, abs=5)]
+        pytest.approx(59, abs=2), pytest.approx(194, abs=3), pytest.approx(515, abs=5)]
     for source in ("low", "mods"):
         low, high = week_range(100.0, source)
         assert low < ask_for(7, 100.0, source) < high
