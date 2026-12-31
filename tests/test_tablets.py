@@ -120,6 +120,8 @@ ROLLED = ("Map has 40(30-40)% increased Magic Monsters", "9(5-9)% increased Pack
 @pytest.fixture
 def rolled(monkeypatch):
     monkeypatch.setattr("sox.valuation.tablets.load_tablet_mods", lambda: TABLE)
+    # No tablet rolls the seven mods this one has, so the site's limit is off.
+    monkeypatch.setattr("sox.valuation.query.COMPLEXITY_LIMIT", 99)
 
     def build(base="Abyss Tablet", rarity="Rare", mods=ROLLED):
         item = tablet(10, rarity, base)

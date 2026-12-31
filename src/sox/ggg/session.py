@@ -37,6 +37,10 @@ class RateLimited(GGGError):
     pass
 
 
+class TooComplex(GGGError):
+    """The search asks for more filters than the site takes without a login."""
+
+
 class SearchDown(RateLimited):
     """The bucket is in a lockout longer than SEARCH_DOWN_AFTER: the call was
     refused rather than slept, and `seconds` says how long is left."""
@@ -121,6 +125,8 @@ class GGGSession:
                 "403 from GGG/Cloudflare. The trade API needs no login, so this is "
                 "usually rate limiting or a blocked User-Agent rather than auth."
             )
+        if response.status_code == 400 and "too complex" in response.text:
+            raise TooComplex("the trade site refused the search: too many filters")
         if response.status_code >= 400:
             raise GGGError(f"HTTP {response.status_code} from {response.url}: "
                            f"{response.text[:300]}")

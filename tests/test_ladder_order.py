@@ -164,7 +164,7 @@ def test_unrelated_mods_drop_before_generic_value():
     assert len(ids) == 3
 
 
-def test_every_rung_of_the_ladder_widens_the_query():
+def test_every_rung_of_the_ladder_widens_the_query(monkeypatch):
     """An or-group kept outside the cap could not be widened away.
 
     Rungs 1 and 2 built the identical query, so a search was spent replaying
@@ -172,8 +172,10 @@ def test_every_rung_of_the_ladder_widens_the_query():
 
     The whole-item rung is exempt: on an item carrying no more stats than the
     next rung's cap it IS that rung, and the pricer skips the repeat rather
-    than paying for it.
+    than paying for it. So is what the site's limit does: it takes one mod off
+    this chest's second rung, which leaves the third.
     """
+    monkeypatch.setattr("sox.valuation.query.COMPLEXITY_LIMIT", 99)
     item = load("SpiritLifeChest")
     seen = [query_hash(build_query(item, category_for(item), MODS, NOTABLES,
                                    relax=step))

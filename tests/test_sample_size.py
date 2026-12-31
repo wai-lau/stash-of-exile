@@ -129,6 +129,8 @@ def test_result_records_which_rung_priced_it(tmp_path):
 
     On an item whose trimming rungs are each a different query — ITEM's are
     the same one four times over, so they are searched once between them.
+    The chest's first two are one search too: the site's limit leaves room for
+    three of its four mods.
     """
     chest = itemtext.parse((FIXTURES / "SpiritLifeChest.txt").read_text())
     trade = ScriptedTrade([
@@ -137,8 +139,8 @@ def test_result_records_which_rung_priced_it(tmp_path):
         (12, [5.0, 6.0, 7.0]),
     ])
     result = price(trade, tmp_path, item=chest)
-    assert result.relax_used == 3
-    assert result.tag == "relaxed:3"
+    assert result.relax_used == 4
+    assert result.tag == "relaxed:4"
 
 
 def test_a_rung_that_repeats_the_query_is_not_searched_again(tmp_path):

@@ -421,7 +421,7 @@ books above are the opposite case, with nothing at `securable`.
 | Item level | `min` | **Only on a normal or magic base**, where the level is the good itself — and as a floor, since a higher level rolls everything a lower one can. Pinned exactly, a Bloodstone Amulet with Spirit and +1 minion skills found nothing at four rungs while every ilvl-40 copy was at least as good. A rare is bought on its mods and a unique on its roll, so neither carries the filter at all. |
 | Quality | `min` | On a gem at any value. On everything else **only above 20%**, which is what a whetstone can reach. |
 | Gem level | `min` | A gem is one good at one level, and the level is what separates the copies — a higher-level copy is at least as good. The gem is searched by its name line: the base allowlist carries no gem, and without the name the query is every support gem in the game. |
-| Requirements (str, dex, int) | `max` | A requirement is a cost. An item demanding less is easier to equip and *is* a comparable. **Never the level**: it follows the mods rather than the base — a Bloodstone Amulet with Spirit and +1 minion skills searched at "level ≤ 36" found nothing at four rungs — and a level the buyer is past is not a cost anyone pays. |
+| Requirements (str, dex, int) | `max` | A cost: an item demanding less is a comparable. Never the level, nor on a named unique. |
 | Defences (ar, ev, es, ward, block, spirit) | `min` | The displayed total, runes removed, at the mods' floor rolls. A unique keeps its actual rolls. |
 | DPS | `min` | Total only, **runes removed**, the same as the defences. Not pdps/edps: splitting it pins the damage source. |
 | Granted skill | `min` | At its own level. Exempt from the widening ladder. |
@@ -441,7 +441,12 @@ the same way, and without a quality floor the extra (what an "Exceptional"
 prefix marks) would be priced at nothing. Ward, block and spirit are
 compared as shown.
 
-A unique keeps its rolls because they are all that separates two copies.
+A unique keeps its rolls because they are all that separates two copies. All
+copies need the same attributes, so it sends no requirements.
+
+The required level follows the mods, not the base, and a level the buyer is
+past costs nothing. A Bloodstone Amulet with Spirit and +1 minion skills
+searched at "level ≤ 36" found nothing at four rungs.
 
 #### Unidentified items
 
@@ -509,6 +514,27 @@ is asked for twice. Stat ids are group-scoped: `implicit.`, `enchant.`
 and `explicit.` are different tables for the same numeric stat, and
 asking the wrong one silently matches nothing.
 
+#### The site's limit on one search
+
+Since 2026-12-30 the trade site refuses a search it finds too complex, and
+more is allowed only with a login. Measured that day, a search may cost 15:
+
+| Part of the search | Cost |
+|---|---|
+| Each filter or stat | 1 |
+| Each group of filters, such as requirements or equipment | 1 more |
+| A count group ("at least one of these stats") | 2 more |
+| A name, a base, a price limit | 1 each |
+
+What the item is comes first, and its mods share what is left. When they do
+not all fit, the weakest is left out and listed as `over the filter limit`.
+That cost 2% of 900 rares a mod or two in the first rung, and at least four
+mods were left. Later rungs all fit.
+
+A mod the site files under several ids is asked for by one id where the
+slot's listings carry only that one: Spirit on a chest, for example. Asked by
+both it would cost 4.
+
 ### 06 — Widen until the sample means something
 
 **Minimums are never lowered** below the roll's own tier. Searching under
@@ -550,12 +576,15 @@ resistance to rung 3: 42 listings at 5 ex.
 
 | Rung | Stats kept | What remains |
 |---|---|---|
-| 0 | all | The whole item, every searchable mod at your own roll. Tagged `exact` — the only rung that describes the item you are holding. On an item carrying four stats or fewer this IS rung 1, and the repeat is skipped rather than searched. |
+| 0 | all | The whole item at your own rolls, as far as the site's limit allows. Tagged `exact`. |
 | 1 | 4 | The weakest cohering mods fall away first. |
 | 2 | 3 | ⋮ |
 | 3 | 2 | ⋮ |
 | 4 | 1 | One stat left. |
 | 5 | 0 | Category, rarity, requirements and the equipment totals. Skipped on a rare whose mods have a price. |
+
+On an item with four stats or fewer the first two rungs are one search, and
+the repeat is skipped.
 
 The last rung finds a bare base, not your item. Over the 28 rares it
 priced, the real ask was typically 64 times off on weapons and over a

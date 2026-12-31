@@ -10,7 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass, fields
 
 from sox.cache import TTL, Cache
-from sox.ggg.session import SearchDown
+from sox.ggg.session import SearchDown, TooComplex
 from sox.valuation.allowlists import ModEntry
 from sox.valuation.defences import meets_without_runes
 from sox.valuation.query import RELAX_STEPS, build_query, query_hash
@@ -104,7 +104,7 @@ def _under_the_cap(query: dict, prices: list[float], trade,
             query_id, hashes, found = trade.search({**query, "query": {
                 **body, "filters": {**body["filters"], "trade_filters": {
                     "filters": {"price": {"max": low}}}}}})
-        except SearchDown:
+        except (SearchDown, TooComplex):
             break
         searches += 1
         listings = trade.fetch(query_id, hashes[:FETCH_LIMIT]) if hashes else []
@@ -146,6 +146,7 @@ def price_by_search(
     best_at: int | None = None     # best's index in walked, when it is thin
     walked: list[tuple[int, int, tuple[float, ...]]] = []
     seen: set[str] = set()
+    refused: TooComplex | None = None
     # An unidentified item's next rung gives up its tier, which is most of its
     # price: a few of the same tier say more than a hundred of any.
     enough = ("firm", "thin") if is_unidentified(item) else ("firm",)
@@ -196,8 +197,14 @@ def price_by_search(
             walked.append((result.stats or asked, result.matches, result.prices))
             continue
 
-        query_id, hashes, matches = trade.search(query)
         searches += 1
+        try:
+            query_id, hashes, matches = trade.search(query)
+        except TooComplex as exc:
+            # build_query keeps to the limit as measured. Should the site lower
+            # it again, the next rung asks for less.
+            refused = exc
+            continue
         if matches < min_results:
             cache.put("trade_price", key, {"empty": True}, ttl=TTL["trade_price"])
             walked.append((asked, matches, ()))
@@ -270,6 +277,8 @@ def price_by_search(
             best, best_at = result, len(walked)
         walked.append((asked, matches, result.prices))
 
+    if best is None and refused is not None and not walked:
+        raise refused       # no answer is not "nothing as good is listed"
     if best is None:
         return TradeResult(None, None, "unpriced:above-market", 0, searches,
                            rungs=tuple(walked))

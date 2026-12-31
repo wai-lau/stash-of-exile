@@ -241,13 +241,15 @@ def unsearched_rows(item: dict, index, notables,
     """Item mods the priced rung's query does not rest on, and why.
 
     "widened away" — rung 0 searched it and the rung that priced dropped it.
+    "over the filter limit" — a search holds only so many filters (see
+    COMPLEXITY_LIMIT), and stronger mods took them.
     "unsearchable" — no filter exists for it: the trade table has no such
     wording, so no rung could ever ask for it.
     "re-instillable" — an uncorrupted amulet's instill, which the buyer can
     redo, so no rung asks for it on purpose (see redoable_instills).
     """
     from sox.valuation.categories import category_for
-    from sox.valuation.query import searched_item_texts
+    from sox.valuation.query import ALL_STATS, searched_item_texts
     from sox.valuation.stat_filters import redoable_instills
 
     # A waystone's mods are difficulty, searched through the tooltip totals
@@ -260,6 +262,7 @@ def unsearched_rows(item: dict, index, notables,
     lit = set(searched_item_texts(item, index, notables, relax=relax))
     rung0 = (set(searched_item_texts(item, index, notables, relax=0))
              if relax else lit)
+    known = set(searched_item_texts(item, index, notables, limit=ALL_STATS))
     # A tablet's implicit says what its base does, and the base is searched.
     implicits = [] if category_for(item) == "map.tablet" else item.get("implicitMods")
     mods = (list(implicits or [])
@@ -270,6 +273,8 @@ def unsearched_rows(item: dict, index, notables,
     def why(text: str) -> str:
         if text in rung0:
             return "widened away"
+        if text in known:
+            return "over the filter limit"
         return "re-instillable" if text in redoable else "unsearchable"
 
     return [(text, why(text)) for text in mods if text not in lit]

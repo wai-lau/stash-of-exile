@@ -34,6 +34,20 @@ RELIC = "sanctum.relic"
 RELIC_MODS = (RELIC, "map.barya")
 
 
+# Wordings the site files under several ids, and the slots whose listings carry
+# only this one: over 11,959 listings, 2026-12-30, the others came up once.
+# Asked for by all its ids a mod costs three more of COMPLEXITY_LIMIT.
+SLOT_IDS = {
+    "explicit.stat_3981240776": ("accessory.", "armour.", "weapon.spear"),   # to Spirit
+    "explicit.stat_1416406066": ("armour.chest", "weapon.warstaff"),  # increased Spirit
+    "explicit.stat_1379411836": ("accessory.",),                      # to all Attributes
+    "explicit.stat_2897413282": ("armour.", "weapon."),
+    "explicit.stat_586295982": ("weapon.wand",),                      # more Spell Damage
+    "explicit.stat_3217704906": ("armour.focus", "armour.shield"),
+    "explicit.stat_1416292992": ("accessory.belt",),                  # Charm Slots
+}
+
+
 def stat_ids_for(entry: ModEntry, category: str) -> tuple[str, ...]:
     """The ids to search, choosing the local twin where the item provides it.
 
@@ -46,7 +60,12 @@ def stat_ids_for(entry: ModEntry, category: str) -> tuple[str, ...]:
         return entry.relic_ids
     if entry.local_ids and category.startswith(LOCAL_CATEGORY_PREFIXES):
         return entry.local_ids
-    return tuple(entry.ids)
+    ids = tuple(entry.ids)
+    if len(ids) > 1:
+        for stat_id in ids:
+            if category.startswith(SLOT_IDS.get(stat_id, ())):
+                return (stat_id,)
+    return ids
 
 
 # "Adds 121 to 183 Cold Damage" is filtered by the AVERAGE of the two

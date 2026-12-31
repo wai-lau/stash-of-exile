@@ -54,6 +54,41 @@ ALL_STATS = 99
 # the exact search is at worst one extra API call and at best the answer.
 RELAX_STEPS = (ALL_STATS, 4, 3, 2, 1, 0)
 
+# The most a search may ask for without a login, in `complexity`. The site began
+# to refuse more on 2026-12-30: "Query is too complex".
+COMPLEXITY_LIMIT = 15
+
+
+def _group_cost(group: dict) -> int:
+    """A count group costs two on top of its filters, an `and` nothing."""
+    return len(group["filters"]) + (2 if group.get("type", "and") != "and" else 0)
+
+
+def complexity(query: dict) -> int:
+    """What the site counts a search as, measured on 2026-12-30.
+
+    One for each filter, one more for each group of them, two more for a count
+    group, and one each for a name and a base. The price is counted without a
+    group of its own.
+    """
+    body = query["query"]
+    cost = sum(name in body for name in ("name", "type"))
+    for name, group in body["filters"].items():
+        cost += len(group["filters"]) + (name != "trade_filters")
+    return cost + sum(_group_cost(group) for group in body["stats"])
+
+
+def _affordable(rows: list, room: int) -> list:
+    """The strongest rows that fit in `room`: the weakest are given up first,
+    as in widening."""
+    kept = []
+    for row in rows:
+        room -= _group_cost(row[0]) if "type" in row[0] else 1
+        if room < 0:
+            break
+        kept.append(row)
+    return kept
+
 
 TRIAL_KEYS = ("map.barya", "map.ultimatum")
 
@@ -124,8 +159,11 @@ def _scope(item: dict, category: str) -> tuple[dict, dict, dict]:
     # is past is not a cost anyone pays.
     #
     # Nor on a GEM at all: its requirements follow its level, so a cap would
-    # only exclude the higher-level copies the level floor lets in.
-    requirements = {} if is_gem else {
+    # only exclude the higher-level copies the level floor lets in. Nor on a
+    # unique searched by its name: every copy has the same, and the cap would
+    # take the room of a mod (COMPLEXITY_LIMIT).
+    named = rarity is Rarity.UNIQUE and item.get("name")
+    requirements = {} if is_gem or named else {
         key: {"max": value}
         for key, value in (item.get("requirements") or {}).items()
         if key != "lvl"
@@ -191,6 +229,7 @@ def _build(
     status: str = "any",
     relax: int = 0,
     only: tuple[str, ...] | None = None,
+    limit: int | None = None,
 ) -> tuple[dict, str, list[str], list[str]]:
     """The query, the buyer group behind it, the stats it asks for, and its
     lines for the report.
@@ -232,21 +271,12 @@ def _build(
     # same kind of thing: drop the biome and a Mastered Domain tablet is one
     # of 26,357 the index also reports as worth 1 exalted.
     keep = max(max_stats, 1) if ladder.identity else max_stats
-    kept = ladder.rows[:keep]
-    and_filters = skill_filters + [f for f, _ in kept if "type" not in f]
-    or_groups = skill_groups + [f for f, _ in kept if "type" in f]
-    searched = [text for _, labels in kept for text in labels]
-    # The query as sent, one line per stat filter with the floor it asks at.
-    # The skill line already carries its level in its own wording.
-    shown = _pin(item) + granted_skill_text(item) + uses_text(item) + equipment_lines + [
-        _query_line(f, labels) for f, labels in kept]
-
     rarity = rarity_of(item)
     query: dict = {
         "query": {
             "status": {"option": status},
             "filters": {"type_filters": {"filters": type_filters}},
-            "stats": [{"type": "and", "filters": and_filters}, *or_groups],
+            "stats": [{"type": "and", "filters": skill_filters}, *skill_groups],
         },
         "sort": {"price": "asc"},
     }
@@ -287,6 +317,19 @@ def _build(
     # cheapest.
     if classify(item) is ItemClass.GEM and item.get("baseType"):
         query["query"]["type"] = item["baseType"]
+
+    # The mods come last: what the item IS must be asked for, so they share
+    # what is left of the site's limit.
+    room = (COMPLEXITY_LIMIT if limit is None else limit) - complexity(query)
+    kept = _affordable(ladder.rows[:keep], room)
+    stats = query["query"]["stats"]
+    stats[0]["filters"] += [f for f, _ in kept if "type" not in f]
+    stats += [f for f, _ in kept if "type" in f]
+    searched = [text for _, labels in kept for text in labels]
+    # The query as sent, one line per stat filter with the floor it asks at.
+    # The skill line already carries its level in its own wording.
+    shown = _pin(item) + granted_skill_text(item) + uses_text(item) + equipment_lines + [
+        _query_line(f, labels) for f, labels in kept]
     return query, ladder.buyer, searched, shown
 
 
@@ -352,6 +395,7 @@ def explain_selection(
     index: dict[str, ModEntry],
     notables: dict[str, str],
     relax: int = 0,
+    limit: int | None = None,
 ) -> tuple[str | None, list[str]]:
     """Which stats the query will search on, and the buyer group behind them.
 
@@ -366,18 +410,19 @@ def explain_selection(
     the price did not rest on.
     """
     _, group, searched, _ = _build(
-        item, category_for(item) or "", index, notables, relax=relax)
+        item, category_for(item) or "", index, notables, relax=relax, limit=limit)
     return (group or None), searched
 
 
-def searched_item_texts(item: dict, index, notables, relax: int = 0) -> list[str]:
+def searched_item_texts(item: dict, index, notables, relax: int = 0,
+                        limit: int | None = None) -> list[str]:
     """The item's OWN wording for the mods that went into the query.
 
     explain_selection returns the allowlist's canonical text ("# to
     Dexterity"); highlighting the breakdown needs the item's ("+31 to
     Dexterity").
     """
-    _, canonical = explain_selection(item, index, notables, relax=relax)
+    _, canonical = explain_selection(item, index, notables, relax=relax, limit=limit)
     wanted = {normalize_mod(text) for text in canonical}
     out = []
     for text in searchable_mods(item):
