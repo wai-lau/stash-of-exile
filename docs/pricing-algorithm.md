@@ -119,6 +119,10 @@ That last clause is the best roll, not the mean. A copy with one
 near-perfect build-defining roll beside poor filler averages out to
 mediocre, and the market does not price it that way.
 
+A range below zero is read by its sign, so the best "(-15--10)% reduced
+Attack Speed" is 10%. Where a buyer wants the reduction (charges used,
+effects "on you"), the best copy is the most reduced one.
+
 ### 03 — Price it in bulk, from both sides of the book
 
 Currency never reaches the item search, so nothing cross-checks the index

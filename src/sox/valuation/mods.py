@@ -12,6 +12,7 @@ import re
 from dataclasses import replace
 
 from sox.valuation.allowlists import ModEntry
+from sox.valuation.rolls import WANTED_LESS
 from sox.valuation.tagging import (
     NOT_PLAYER_GEAR,
     minion_subtype,
@@ -175,16 +176,14 @@ def match_mod(text: str, index: dict[str, ModEntry]) -> ModEntry | None:
     return index.get(normalize_mod(text))
 
 
-# What a buyer wants less of. "Reduced" of anything else is a drawback, and one
-# more floor on it would ask for copies at least as bad.
-_LESS = re.compile(r"% reduced (?=.*(charges per use|merchant prices| on you$|penalty))", re.I)
-
-
 def match_less(text: str, index: dict[str, ModEntry]) -> ModEntry | None:
-    """The entry of the increase that "9% reduced Merchant Prices" is a minus of."""
-    if not _LESS.search(text):
+    """The entry of the increase that "9% reduced Merchant Prices" is a minus of.
+
+    None for a drawback: one more floor on it would ask for copies as bad.
+    """
+    if not WANTED_LESS.search(text):
         return None
-    entry = match_mod(_LESS.sub("% increased ", text), index)
+    entry = match_mod(WANTED_LESS.sub("% increased ", text), index)
     return entry and replace(entry, text=re.sub("(?i)% increased ", "% reduced ", entry.text),
                              weight=0, less=True)
 

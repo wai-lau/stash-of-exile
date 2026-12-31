@@ -9,12 +9,38 @@ from __future__ import annotations
 
 import re
 
-RANGE = re.compile(r"\((\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)\)")
+RANGE = re.compile(r"\((-?\d+(?:\.\d+)?)-(-?\d+(?:\.\d+)?)\)")
 # Signed. "-30% to all Elemental Resistances" read as 30 is the opposite
 # claim about the item, and a search built on it asks for what no copy has.
 NUMBER = re.compile(r"(-?\d+(?:\.\d+)?)")
 
 MOD_KEYS = ("explicit_mods", "implicit_mods")
+
+# What a buyer wants less of. "Reduced" of anything else is a drawback.
+WANTED_LESS = re.compile(
+    r"% reduced (?=.*(charges (?:per use|used)|merchant prices| on you$|penalty))", re.I)
+_REDUCED = re.compile(r"% (?:reduced|less|slower)\b", re.I)
+
+
+def _percentile(text: str, value: float, lo: float, hi: float) -> float | None:
+    """How far up its range a roll sits, 1.0 being the copy a buyer wants.
+
+    A "reduced" mod is filed as minus an increase, and its range keeps that
+    sign: the index writes "(-15--10)% reduced Attack Speed" and the game
+    "13(15-10)% reduced Attack Speed", both for a roll of -13. The best copy
+    is the one nearest zero, unless the buyer wants the reduction.
+    """
+    turned = False
+    if _REDUCED.search(text):
+        if hi < lo:
+            value, lo, hi, turned = -value, -lo, -hi, True
+        elif lo < 0:
+            value, turned = -value, True
+    lo, hi = min(lo, hi), max(lo, hi)
+    if hi == lo:
+        return None
+    share = min(max((value - lo) / (hi - lo), 0.0), 1.0)
+    return 1.0 - share if turned and WANTED_LESS.search(text) else share
 
 
 def parse_ranges(mod_text: str) -> list[tuple[float, float]]:
@@ -44,10 +70,15 @@ _NUMBER_TOKEN = re.compile(r"-?\d+(?:\.\d+)?")
 
 
 def _shape(text: str) -> str:
-    """Mod text with every number and range collapsed, for template matching."""
+    """Mod text with every number and range collapsed, for template matching.
+
+    Sign and wording go too: a mod that rolls from -25 to 25 has one template
+    and reads "increased" on one copy, "reduced" on the next.
+    """
     text = _RANGE_TOKEN.sub("#", text)
-    text = _NUMBER_TOKEN.sub("#", text)
-    return re.sub(r"\s+", " ", text.casefold()).strip()
+    text = _NUMBER_TOKEN.sub("#", text).replace("+#", "#")
+    text = text.casefold().replace("#% reduced ", "#% increased ")
+    return re.sub(r"\s+", " ", text).strip()
 
 
 def roll_percentiles(item_mods: list[str], metadata: dict) -> list[float]:
@@ -81,10 +112,9 @@ def roll_percentiles(item_mods: list[str], metadata: dict) -> list[float]:
         values = parse_values(text)
         if not spans or not values:
             continue
-        lo, hi = spans.pop(0)
-        if hi <= lo:
-            continue
-        percentiles.append(min(max((values[0] - lo) / (hi - lo), 0.0), 1.0))
+        share = _percentile(text, values[0], *spans.pop(0))
+        if share is not None:
+            percentiles.append(share)
     return percentiles
 
 
@@ -102,11 +132,9 @@ def roll_percentiles_from_item(item: dict) -> list[float]:
     Exact where the index template is approximate: the ranges come from the
     same line as the roll, so nothing can misalign.
     """
-    out = []
-    for actual, lo, hi in (item.get("modRanges") or {}).values():
-        if hi > lo:
-            out.append(min(max((actual - lo) / (hi - lo), 0.0), 1.0))
-    return out
+    shares = (_percentile(text, *span)
+              for text, span in (item.get("modRanges") or {}).items())
+    return [share for share in shares if share is not None]
 
 
 def roll_score_from_item(item: dict) -> float | None:
@@ -115,12 +143,7 @@ def roll_score_from_item(item: dict) -> float | None:
     PoE2 inlines `actual(min-max)` when Advanced Item Descriptions is on, so
     a rare can be roll-scored without any index lookup at all.
     """
-    ranges = item.get("modRanges") or {}
-    percentiles = []
-    for actual, lo, hi in ranges.values():
-        if hi <= lo:
-            continue
-        percentiles.append(min(max((actual - lo) / (hi - lo), 0.0), 1.0))
+    percentiles = roll_percentiles_from_item(item)
     if not percentiles:
         return None
     return sum(percentiles) / len(percentiles)

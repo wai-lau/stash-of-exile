@@ -212,6 +212,27 @@ def test_a_roll_is_placed_in_its_range():
     assert roll_percentiles(["+30 to Strength"], template) == []
 
 
+@pytest.mark.parametrize("ranged, copied, own, share", [
+    # The index keeps the sign of the increase, the game prints it turned round.
+    ("(-15--10)% reduced Attack Speed", "13% reduced Attack Speed", (13, 15, 10), 0.4),
+    ("(-60--40)% reduced Duration of Bleeding on You",
+     "45% reduced Duration of Bleeding on You", (45, 60, 40), 0.25),
+    ("(-75--50)% reduced Charges per use", "75% reduced Charges per use", (75, 75, 50), 1.0),
+    ("(-20--10)% to Cold Resistance", "-12% to Cold Resistance", (-12, -20, -10), 0.8),
+    # Rolling through zero, one template covers both wordings and both signs.
+    ("+(-40-40)% to Fire Resistance", "-20% to Fire Resistance", (-20, -40, 40), 0.25),
+    ("(-25-25)% reduced Rarity of Items found", "15% increased Rarity of Items found",
+     (15, -25, 25), 0.8),
+    ("(-25-25)% reduced Rarity of Items found", "20% reduced Rarity of Items found",
+     (20, 25, -25), 0.1),
+    ("(20-30)% reduced Mana Cost of Skills", "28% reduced Mana Cost of Skills",
+     (28, 20, 30), 0.8),
+])
+def test_a_minus_range_is_read_by_its_sign(ranged, copied, own, share):
+    assert roll_percentiles([copied], {"explicit_mods": [ranged]}) == [pytest.approx(share)]
+    assert roll_percentiles_from_item({"modRanges": {copied: own}}) == [pytest.approx(share)]
+
+
 def test_the_mean_roll_needs_a_roll():
     template = {"explicit_mods": ["+(0-10) to maximum Life", "+(0-10) to Strength"]}
     assert roll_score(["+10 to maximum Life", "+5 to Strength"], template) == 0.75
