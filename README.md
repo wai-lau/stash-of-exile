@@ -141,9 +141,9 @@ because a single cheapest listing is as often a dump as a price. The rungs the l
 | File | Contents |
 |---|---|
 | `mod_allowlist.toml` | Weighted mods: weights, archetype tags, subjects. Every other mod in GGG's trade table is searched too, at no weight, from the live table |
-| `notables.toml` | Notable → stat id, for notable-granting jewels |
+| `notables.toml` | Notable → stat ids, for notable-granting jewels |
 | `skills.toml` | Granted skill → stat ids, for `Grants Skill: Level N X` |
-| `flag_mods.toml` | Value-less mod text → stat id, for mods with no roll to search at — and what tells the parser a numberless line is a mod, not flavour text |
+| `flag_mods.toml` | Value-less mod text → stat ids, for mods with no roll. Also how the parser tells such a mod from flavour text |
 | `item_bases.toml` | Every base name, for pinning what a normal, magic or unique item IS |
 | `base_allowlist.toml` | ilvl tiers, equipment slots, named crafting bases |
 | `unique_allowlist.toml` | Build-relevant uniques with escalation thresholds |
@@ -160,7 +160,11 @@ python3 scripts/resolve_skills.py stats.json > src/sox/data/skills.toml
 python3 scripts/resolve_flag_mods.py stats.json > src/sox/data/flag_mods.toml
 curl -A 'sox' https://www.pathofexile.com/api/trade2/data/items -o items.json
 python3 scripts/resolve_bases.py items.json > src/sox/data/item_bases.toml
+gzip -9nc stats.json > tests/fixtures/trade2_stats.json.gz
+gzip -9nc items.json > tests/fixtures/trade2_items.json.gz
 ```
+
+The tests compare the tables with these recorded lists, so refresh both.
 
 `mod_worth.json` is fitted from a file of listed rares, one JSON object a line
 (the script's header has the format):

@@ -16,7 +16,7 @@ from sox.valuation.pseudo import pseudo_totals
 from sox.valuation.query import build_query, query_hash
 from sox.valuation.stat_filters import (
     filter_value,
-    flag_stat_id,
+    flag_stat_ids,
     granted_skill_filter,
     stat_ids_for,
 )
@@ -185,8 +185,20 @@ def test_a_mod_without_a_number_is_asked_for_by_its_id_alone():
 
 def test_a_line_the_table_cannot_place_is_left_out():
     assert asked(ring("Has Reach", "Allocates Nowhere")) == []
-    assert asked(ring("Allocates Somewhere"), notables={"Somewhere": "explicit.n"}) \
+    assert asked(ring("Allocates Somewhere"), notables={"Somewhere": ("explicit.n",)}) \
         == [("explicit.n", None)]
+
+
+def test_two_mods_that_share_a_wording_are_both_asked_for():
+    """Two passives are called Devastation, and an item says only the name."""
+    one_of = {"type": "count", "value": {"min": 1}, "filters": [
+        {"id": "explicit.a", "value": {}}, {"id": "explicit.b", "value": {}}]}
+    twins = {"Somewhere": ("explicit.a", "explicit.b")}
+    assert one_of in query(ring("Allocates Somewhere"), notables=twins)["stats"]
+    text, ids = next((t, i) for t, i in load_flags()["explicit"].items()
+                     if len(i) > 1 and not t.startswith("Allocates "))
+    groups = query(ring(text, rarity="unique"))["stats"]
+    assert [f["id"] for g in groups if g["type"] == "count" for f in g["filters"]] == list(ids)
 
 
 # --- totals ----------------------------------------------------------------
@@ -332,9 +344,9 @@ def test_a_gem_is_asked_for_by_the_level_and_quality_it_has():
 def test_a_line_without_a_number_identifies_a_unique_and_never_a_rare():
     text, stat_id = next((t, i) for t, i in load_flags()["explicit"].items()
                          if not any(c.isdigit() for c in t))
-    assert flag_stat_id({"rarity": "unique"}, text) == stat_id
-    assert flag_stat_id({"rarity": "rare"}, text) is None
-    assert flag_stat_id({"rarity": "unique"}, "+5 to Strength") is None
+    assert flag_stat_ids({"rarity": "unique"}, text) == stat_id
+    assert flag_stat_ids({"rarity": "rare"}, text) is None
+    assert flag_stat_ids({"rarity": "unique"}, "+5 to Strength") is None
 
 
 def grants(line):

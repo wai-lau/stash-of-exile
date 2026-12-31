@@ -56,7 +56,7 @@ def test_notables_use_the_enchant_group():
     enchant one matches listed jewels.
     """
     assert NOTABLES, "notable table must not be empty"
-    assert all(v.startswith("enchant.stat_") for v in NOTABLES.values())
+    assert all(i.startswith("enchant.stat_") for ids in NOTABLES.values() for i in ids)
 
 
 def test_notable_query_uses_exact_ids_and_no_minimum():
@@ -156,7 +156,7 @@ def test_an_uncorrupted_amulets_instill_is_never_searched():
     assert not item["corrupted"]
     for step in range(len(RELAX_STEPS)):
         ids = _stat_ids(build_query(item, category_for(item), MODS, NOTABLES, relax=step))
-        assert NOTABLES["The Soul Meridian"] not in ids, f"rung {step}"
+        assert NOTABLES["The Soul Meridian"][0] not in ids, f"rung {step}"
     assert _stat_ids(build_query(item, category_for(item), MODS, NOTABLES)), \
         "the mods are the search"
 
@@ -177,9 +177,9 @@ def test_a_corrupted_amulets_instill_is_locked_in_and_searched():
     item = _corrupted("EnhancementAmulet")
     assert item["corrupted"]
     exact = _stat_ids(build_query(item, category_for(item), MODS, NOTABLES))
-    assert NOTABLES["The Soul Meridian"] in exact
+    assert NOTABLES["The Soul Meridian"][0] in exact
     deep = _stat_ids(build_query(item, category_for(item), MODS, NOTABLES, relax=3))
-    assert NOTABLES["The Soul Meridian"] not in deep
+    assert NOTABLES["The Soul Meridian"][0] not in deep
     assert deep, "the mods are what survive, not the anoint"
 
 
@@ -252,8 +252,8 @@ def test_a_notable_is_looked_up_without_the_games_tag():
 
     filters = build_query(item, category_for(item), MODS, NOTABLES)["query"]["stats"]
     ids = [f["id"] for g in filters for f in g["filters"]]
-    assert NOTABLES["The Soul Meridian"] in ids
-    assert NOTABLES["The Soul Meridian"].startswith("enchant.stat_")
+    assert NOTABLES["The Soul Meridian"][0] in ids
+    assert NOTABLES["The Soul Meridian"][0].startswith("enchant.stat_")
 
 
 def test_an_unset_rings_skill_slot_implicit_is_searched():

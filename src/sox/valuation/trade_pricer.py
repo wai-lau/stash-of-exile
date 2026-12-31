@@ -125,7 +125,7 @@ def price_by_search(
     item: dict,
     category: str,
     index: dict[str, ModEntry],
-    notables: dict[str, str],
+    notables: dict[str, tuple[str, ...]],
     trade,
     cache: Cache,
     rates: dict[str, float],

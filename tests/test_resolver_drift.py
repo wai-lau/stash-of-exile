@@ -12,6 +12,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "scripts" / "resolve_allowlist.py"
 LOCK = ROOT / "src" / "sox" / "data" / "mod_allowlist.toml"
@@ -110,6 +112,21 @@ def test_ambiguous_ids_are_all_kept():
     assert code == 0, err
     assert "ambiguous = true" in out
     assert "explicit.stat_3981240776" in out and "explicit.stat_2704225257" in out
+
+
+@pytest.mark.parametrize("script, table, listing", [
+    ("resolve_notables", "notables", "trade2_stats"),
+    ("resolve_flag_mods", "flag_mods", "trade2_stats"),
+    ("resolve_skills", "skills", "trade2_stats"),
+    ("resolve_bases", "item_bases", "trade2_items"),
+])
+def test_the_shipped_table_is_the_one_its_script_makes(tmp_path, script, table, listing):
+    """The tables and the recorded site lists are refreshed together."""
+    source = tmp_path / "listing.json"
+    source.write_text(json.dumps(read_gz(FIXTURES / f"{listing}.json.gz")))
+    made = subprocess.run([sys.executable, str(ROOT / "scripts" / f"{script}.py"), str(source)],
+                          capture_output=True, text=True, check=True).stdout
+    assert made == (ROOT / "src" / "sox" / "data" / f"{table}.toml").read_text()
 
 
 # --- base and unique resolvers -------------------------------------------

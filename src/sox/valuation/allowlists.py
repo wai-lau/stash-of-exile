@@ -94,20 +94,30 @@ def load_uniques() -> UniqueRules:
     )
 
 
-def load_notables() -> dict[str, str]:
-    """Notable name -> trade2 stat id. Prices Megalomaniac-class jewels."""
-    return dict(_read("notables.toml").get("notable", {}))
+def _id_table(entries: dict[str, str | list[str]]) -> dict[str, tuple[str, ...]]:
+    """Text -> every id filed under it. Two mods can share one wording."""
+    return {text: (ids,) if isinstance(ids, str) else tuple(ids)
+            for text, ids in entries.items()}
 
 
-def load_flags() -> dict[str, dict[str, str]]:
-    """Group -> {value-less mod text: trade2 stat id}.
+def load_notables() -> dict[str, tuple[str, ...]]:
+    """Notable name -> trade2 stat ids. Prices Megalomaniac-class jewels.
+
+    Two passives are called Devastation and two Strike True. The item says only
+    the name, and both have listings, so both are searched.
+    """
+    return _id_table(_read("notables.toml").get("notable", {}))
+
+
+def load_flags() -> dict[str, dict[str, tuple[str, ...]]]:
+    """Group -> {value-less mod text: trade2 stat ids}.
 
     A mod carrying no number has no minimum to search at, so the query
     builder dropped it and the item went to market described only by its
     category. On a Mastered Domain tablet the biome IS the item — Forest 55
     ex against Desert 1 ex — and this is what lets it be searched.
     """
-    return {group: dict(entries)
+    return {group: _id_table(entries)
             for group, entries in _read("flag_mods.toml").items()}
 
 

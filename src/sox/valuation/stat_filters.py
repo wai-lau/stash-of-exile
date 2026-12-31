@@ -156,12 +156,12 @@ def _skill_ids() -> dict[str, tuple[str, ...]]:
 
 @lru_cache(maxsize=1)
 def _flag_ids() -> dict[str, dict[str, str]]:
-    return {group: {normalize_mod(text): stat_id for text, stat_id in entries.items()}
+    return {group: {normalize_mod(text): ids for text, ids in entries.items()}
             for group, entries in load_flags().items()}
 
 
-def flag_stat_id(item: dict, text: str) -> str | None:
-    """The stat id for a mod that carries no number, or None.
+def flag_stat_ids(item: dict, text: str) -> tuple[str, ...] | None:
+    """The stat ids for a mod that carries no number, or None.
 
     A flag has no roll to compare, so the ordinary path — match the
     allowlist, read the minimum off the item — has nothing to work with and

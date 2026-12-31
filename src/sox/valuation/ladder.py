@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass, replace
 
 from sox.valuation.allowlists import ModEntry
@@ -24,7 +25,7 @@ from sox.valuation.rolls import parse_values
 from sox.valuation.stat_filters import (
     RELIC_MODS,
     filter_value,
-    flag_stat_id,
+    flag_stat_ids,
     redoable_instills,
     regroup,
     rolled_values,
@@ -38,21 +39,21 @@ Row = tuple[dict, list[str]]
 
 
 class _Notable:
-    """A notable allocation, which has an exact id and no numeric minimum."""
+    """A notable allocation, which has exact ids and no numeric minimum."""
 
-    __slots__ = ("stat_id",)
+    __slots__ = ("ids",)
 
-    def __init__(self, stat_id: str) -> None:
-        self.stat_id = stat_id
+    def __init__(self, ids: tuple[str, ...]) -> None:
+        self.ids = ids
 
 
 class _Flag:
-    """A unique's value-less mod: an exact id, and no minimum to ask for."""
+    """A unique's value-less mod: exact ids, and no minimum to ask for."""
 
-    __slots__ = ("stat_id",)
+    __slots__ = ("ids",)
 
-    def __init__(self, stat_id: str) -> None:
-        self.stat_id = stat_id
+    def __init__(self, ids: tuple[str, ...]) -> None:
+        self.ids = ids
 
 
 @dataclass(frozen=True)
@@ -73,7 +74,7 @@ NOTABLE_WEIGHT = 99
 FLAG_WEIGHT = 99
 
 
-def _searchable(item: dict, index: dict[str, ModEntry], notables: dict[str, str],
+def _searchable(item: dict, index: dict[str, ModEntry], notables: dict[str, tuple[str, ...]],
                 covered: set[str]) -> list[tuple[int, str, object]]:
     """(weight, the item's wording, what to search) per mod nothing covers yet."""
     scored: list[tuple[int, str, object]] = []
@@ -96,17 +97,17 @@ def _searchable(item: dict, index: dict[str, ModEntry], notables: dict[str, str]
             # Meridian — Unscalable Value", and the tag is not part of the
             # notable's name. Left on, the lookup missed and the item's most
             # valuable line was neither scored nor searched.
-            stat_id = notables.get(
+            ids = notables.get(
                 strip_annotation(text[len("Allocates "):]).strip())
-            if stat_id:
-                scored.append((NOTABLE_WEIGHT, text, _Notable(stat_id)))
+            if ids:
+                scored.append((NOTABLE_WEIGHT, text, _Notable(ids)))
             continue
         # A flag is checked before the allowlist because the allowlist has
         # nothing to say about it: there is no roll to weigh, so it never
         # earned an entry of any weight.
-        stat_id = flag_stat_id(item, text)
-        if stat_id is not None:
-            scored.append((FLAG_WEIGHT, text, _Flag(stat_id)))
+        ids = flag_stat_ids(item, text)
+        if ids is not None:
+            scored.append((FLAG_WEIGHT, text, _Flag(ids)))
             continue
         entry = match_mod(text, index) or match_less(text, index)
         if entry is None:
@@ -127,6 +128,14 @@ def _floor(span: tuple[float, float, float]) -> float:
     """The worst roll of a range. "14(15-10)% reduced Charges used" prints its
     range from the best end, as a minus of the increase it is filed under."""
     return min(span[1:])
+
+
+def _any_of(ids: Sequence[str], value: dict, text: str) -> Row:
+    """One mod as a filter, or as "at least one of these" when it has more ids."""
+    filters = [{"id": stat_id, "value": value} for stat_id in ids]
+    if len(filters) == 1:
+        return filters[0], [text]
+    return {"type": "count", "value": {"min": 1}, "filters": filters}, [text]
 
 
 def _mod_row(item: dict, category: str, entry: ModEntry, text: str) -> Row | None:
@@ -184,19 +193,11 @@ def _mod_row(item: dict, category: str, entry: ModEntry, text: str) -> Row | Non
     # "at least one of these". It is still ONE mod and takes one place in
     # the ladder: kept outside it, an or-group could not be widened away
     # and rungs 0 and 1 built the identical query.
-    if len(ids) > 1:
-        return ({
-            "type": "count",
-            "value": {"min": 1},
-            "filters": [
-                {"id": stat_id, "value": value} for stat_id in ids
-            ],
-        }, [entry.text])
-    return ({"id": ids[0], "value": value}, [entry.text])
+    return _any_of(ids, value, entry.text)
 
 
 def rank(item: dict, category: str, index: dict[str, ModEntry],
-         notables: dict[str, str], max_stats: int) -> Ladder:
+         notables: dict[str, tuple[str, ...]], max_stats: int) -> Ladder:
     """The item's stat filters in the order they survive widening.
 
     The order everything survives widening, front kept longest:
@@ -278,13 +279,13 @@ def rank(item: dict, category: str, index: dict[str, ModEntry],
     anointed_notables = [(w, t, e) for w, t, e in notable_items
                          if t in enchant_texts]
 
-    ranked += [({"id": e.stat_id, "value": {}}, [text])
+    ranked += [_any_of(e.ids, {}, text)
                for _, text, e in rolled_notables]
 
     # No minimum, because there is no number to put one on. The id alone is
     # the whole filter: the listing either counts as a Forest Map or it does
     # not.
-    ranked += [({"id": e.stat_id, "value": {}}, [text])
+    ranked += [_any_of(e.ids, {}, text)
                for _, text, e in flag_items]
 
     # On-archetype totals lead the mods they cohere with. With NO cluster
@@ -339,7 +340,7 @@ def rank(item: dict, category: str, index: dict[str, ModEntry],
             cohering_rank.insert(at, (weight, False, True))
 
     ranked += cohering_rows
-    ranked += [({"id": e.stat_id, "value": {}}, [text])
+    ranked += [_any_of(e.ids, {}, text)
                for _, text, e in anointed_notables]
 
     # A total is generic value when any mod feeding it carries the defence

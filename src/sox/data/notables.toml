@@ -231,7 +231,7 @@
 "Despoliation" = "enchant.stat_2954116742|40926"
 "Deterioration" = "enchant.stat_2954116742|14343"
 "Devastating Devices" = "enchant.stat_2954116742|37688"
-"Devastation" = "enchant.stat_2954116742|1155"
+"Devastation" = ["enchant.stat_2954116742|1155", "enchant.stat_2954116742|48006"]
 "Dimensional Weakspot" = "enchant.stat_2954116742|2344"
 "Direct Approach" = "enchant.stat_2954116742|24483"
 "Disciplined Training" = "enchant.stat_2954116742|44573"
@@ -475,6 +475,7 @@
 "Incendiary" = "enchant.stat_2954116742|62310"
 "Inescapable Cold" = "enchant.stat_2954116742|47270"
 "Infernal Limit" = "enchant.stat_2954116742|61354"
+"Infinite Incantation" = "enchant.stat_2954116742|64037"
 "Infused Edge" = "enchant.stat_2954116742|36085"
 "Infused Flesh" = "enchant.stat_2954116742|57110"
 "Infused Limits" = "enchant.stat_2954116742|38965"
@@ -822,7 +823,7 @@
 "Stormwalker" = "enchant.stat_2954116742|13515"
 "Straight Shot" = "enchant.stat_2954116742|45777"
 "Strike Fast" = "enchant.stat_2954116742|63086"
-"Strike True" = "enchant.stat_2954116742|19183"
+"Strike True" = ["enchant.stat_2954116742|19183", "enchant.stat_2954116742|45177"]
 "Stripped Defences" = "enchant.stat_2954116742|33922"
 "Strong Brew" = "enchant.stat_2954116742|29274"
 "Strong Chin" = "enchant.stat_2954116742|10998"

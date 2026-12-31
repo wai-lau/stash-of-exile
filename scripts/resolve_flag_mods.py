@@ -19,8 +19,8 @@ by price and the cheapest one — a Desert at 1 exalted — set the price of a
 
 Value-less mods are the easy half of the stats table to resolve. There is no
 roll to placeholder, so the item's wording and the table's text are the same
-string, and an exact match is not a guess. A text that appears twice in one
-group IS a guess, so it is dropped.
+string, and an exact match is not a guess. A text with two ids in one group
+keeps both, and the search asks for at least one of them.
 
 Usage:
     curl -A '<ua>' https://www.pathofexile.com/api/trade2/data/stats -o stats.json
@@ -37,8 +37,8 @@ import sys
 GROUPS = ("explicit", "implicit")
 
 
-def flags(payload: dict, group_id: str) -> dict[str, str]:
-    """Text -> stat id for every entry in `group_id` with no placeholder."""
+def flags(payload: dict, group_id: str) -> dict[str, list[str]]:
+    """Text -> stat ids for every entry in `group_id` with no placeholder."""
     by_text: dict[str, list[str]] = collections.defaultdict(list)
     for group in payload["result"]:
         if group.get("id") != group_id:
@@ -50,8 +50,8 @@ def flags(payload: dict, group_id: str) -> dict[str, str]:
             by_text[" ".join(text.split())].append(stat_id)
 
     # Two ids under one wording cannot be told apart from the item's text, and
-    # sending the wrong one silently searches for something else.
-    return {text: ids[0] for text, ids in sorted(by_text.items()) if len(ids) == 1}
+    # sending the wrong one alone silently searches for something else.
+    return {text: sorted(set(ids)) for text, ids in sorted(by_text.items())}
 
 
 def main(path: str) -> int:
@@ -69,8 +69,9 @@ def main(path: str) -> int:
         resolved = flags(payload, group_id)
         print()
         print(f"[{group_id}]")
-        for text, stat_id in resolved.items():
-            print(f'"{text}" = "{stat_id}"')
+        for text, ids in resolved.items():
+            # json writes a string or a list of them the way TOML does.
+            print(f'"{text}" = {json.dumps(ids if len(ids) > 1 else ids[0])}')
         print(f"# {len(resolved)} entries", file=sys.stderr)
     return 0
 

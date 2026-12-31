@@ -225,7 +225,7 @@ def _build(
     item: dict,
     category: str,
     index: dict[str, ModEntry],
-    notables: dict[str, str],
+    notables: dict[str, tuple[str, ...]],
     status: str = "any",
     relax: int = 0,
     only: tuple[str, ...] | None = None,
@@ -362,7 +362,7 @@ def build_query(
     item: dict,
     category: str,
     index: dict[str, ModEntry],
-    notables: dict[str, str],
+    notables: dict[str, tuple[str, ...]],
     status: str = "any",
     relax: int = 0,
     only: tuple[str, ...] | None = None,
@@ -373,7 +373,7 @@ def build_query(
 def explain_query(
     item: dict,
     index: dict[str, ModEntry],
-    notables: dict[str, str],
+    notables: dict[str, tuple[str, ...]],
     relax: int = 0,
 ) -> list[str]:
     """The stat filters a rung sends, each with the floor it asks at.
@@ -393,7 +393,7 @@ def query_hash(query: dict) -> str:
 def explain_selection(
     item: dict,
     index: dict[str, ModEntry],
-    notables: dict[str, str],
+    notables: dict[str, tuple[str, ...]],
     relax: int = 0,
     limit: int | None = None,
 ) -> tuple[str | None, list[str]]:

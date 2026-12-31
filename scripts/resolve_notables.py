@@ -48,7 +48,9 @@ def main():
             # notable, and has no per-notable id.
             if "|" not in entry["id"]:
                 continue
-            notables[text[len(PREFIX):]] = entry["id"]
+            # Two passives can share a name: both ids have listings, and the
+            # item says only the name.
+            notables.setdefault(text[len(PREFIX):], set()).add(entry["id"])
 
     out = [
         "# Notable -> trade2 stat id.",
@@ -62,7 +64,9 @@ def main():
     ]
     for name in sorted(notables):
         escaped = name.replace('"', '\\"')
-        out.append(f'"{escaped}" = "{notables[name]}"')
+        ids = sorted(notables[name])
+        # json writes a string or a list of them the way TOML does.
+        out.append(f'"{escaped}" = {json.dumps(ids if len(ids) > 1 else ids[0])}')
 
     print("\n".join(out))
     print(f"# {len(notables)} notables resolved", file=sys.stderr)

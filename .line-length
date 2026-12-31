@@ -1,1 +1,2 @@
 skip=tests/fixtures/items/*
+skip=src/sox/data/flag_mods.toml
