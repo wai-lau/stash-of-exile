@@ -20,7 +20,7 @@ def load(name):
 
 
 def test_a_waystone_is_priced_off_its_tiers_bulk_book_without_a_search(tmp_path):
-    """A plain waystone is never searched. Its search caps at 10,000 matches —
+    """A plain waystone is never searched. Its search caps at 100,000 matches —
     a commodity, and the exchange carries that commodity by tier: Waystone
     (Tier 15) held 6,957 online units — so the search only ever spent a
     call to learn what the book already said. What separates one stone from
@@ -257,7 +257,7 @@ def test_a_sixteen_with_nothing_as_good_listed_falls_to_its_tier_not_the_book(tm
 
 
 def test_a_sixteens_floor_is_the_cheapest_listed_not_the_capped_samples(tmp_path):
-    """Past 10,000 matches the site cuts the list before it sorts it. Live,
+    """Past the cap the site cuts the list before it sorts it. Live,
     every Tier 16 "from 73 ex" while 7,700 of them asked 40 or less, from 29.
     So the floor is asked again under each low until the answer fits."""
     import types
@@ -279,7 +279,7 @@ def test_a_sixteens_floor_is_the_cheapest_listed_not_the_capped_samples(tmp_path
             top = (filters.get("trade_filters", {}).get("filters", {})
                    .get("price", {}).get("max"))
             self.ceilings.append(top)
-            low, count = {None: (73.0, 10000), 73.0: (44.0, 10000)}.get(top, (29.0, 4))
+            low, count = {None: (73.0, 100_000), 73.0: (44.0, 100_000)}.get(top, (29.0, 4))
             self.low = low
             return "q2", [f"h{i}" for i in range(min(count, 10))], count
 

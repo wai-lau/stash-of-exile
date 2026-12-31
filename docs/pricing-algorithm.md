@@ -247,16 +247,17 @@ index, and a rare on a measured slot to its mods.
 | `bid 301 · ask 420` | Both sides exist. The spread is the honest width of the answer. |
 | `ask only — nobody is bidding for these` | The book has offers but no bids. |
 | `the game's own exchange — 84,602 ex of it traded in the last snapshot` | The price rests on completed in-game trades, not listings — the one measurement bait cannot touch. |
-| `the item search capped at 10,000 and reads a sample — this is the bulk book instead` | The search matched 10,000 or more. |
+| `the item search capped at 100,000 and reads a sample — this is the bulk book instead` | The search matched 100,000 or more. |
 
-Past 10,000 matches the trade engine sorts only a kept sample. Measured
-live, tier 15 and up floored at 3 ex while its own subsets floored at 1 ex
-and at 1 transmute. A capped search has therefore described a commodity,
-and its bulk book answers instead. With no book, or on a Tier 16 waystone,
-the search's answer is kept, marked `every search past the cap reads a
-sample`. A Tier 16's floor goes further: it is asked again for nothing dearer
-than the low just found, until the answer fits. Without that, sixteens read
-from 73 ex on a day when 7,700 of them asked 40 or less.
+Past 100,000 matches the trade engine sorts only a kept sample. Measured
+when the cap was still 10,000, before 2026-12-30, tier 15 and up floored at
+3 ex while its own subsets floored at 1 ex and at 1 transmute. A capped
+search has therefore described a commodity, and its bulk book answers
+instead. With no book, or on a Tier 16 waystone, the search's answer is
+kept, marked `every search past the cap reads a sample`. A Tier 16's floor
+goes further: it is asked again for nothing dearer than the low just found,
+until the answer fits. Without that, sixteens read from 73 ex on a day when
+7,700 of them asked 40 or less.
 
 ### 04 — Price the mods
 
@@ -341,7 +342,7 @@ worth: past that the listings followed say nothing more.
   42 asking near the mods' worth, where the low expected 6 and the mods 15.
   The row then names the mods' price for a week too, and says to try it
   first. A price can come down later; a sale cannot be undone.
-- **Capped searches.** Past 10,000 matches the low comes from a sample. Of 26
+- **Capped searches.** Past the site's cap the low comes from a sample. Of 26
   such items 9 left where 4 were expected, so there the row reads a little
   too cheap.
 - **Sold or taken down** looks the same from outside, so the real odds are a
@@ -741,7 +742,7 @@ Measured on 2026-12-28, the ten cheapest of each, in exalted:
 
 Before that, every rare tablet was held against all rare tablets together,
 whose cheapest ten ask 17. A used one is only held against used ones with at
-least as many uses: the full ones fill the site's 10,000 results and hide the
+least as many uses: the full ones filled the site's 10,000 results and hid the
 cheaper used ones. A unique has its own number of uses and gets the floor alone.
 
 The mods change the map, not the player, so no build says which of them a buyer

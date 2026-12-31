@@ -75,7 +75,7 @@ def test_a_capped_search_with_no_book_keeps_the_sample_and_its_note(tmp_path):
 
     class CappedRung:
         def search(self, query):
-            return "q1", [f"h{i}" for i in range(100)], 10_000
+            return "q1", [f"h{i}" for i in range(100)], 100_000
 
         def fetch(self, query_id, hashes):
             return [Listing(amount=1.0, currency="exalted", account="a")
@@ -93,7 +93,7 @@ def test_a_capped_search_with_no_book_keeps_the_sample_and_its_note(tmp_path):
         exchange=EmptyExchange(),
     )
     assert priced.source == "trade"
-    assert priced.matches == 10_000
+    assert priced.matches == 100_000
 
 
 def test_with_the_search_down_gear_is_priced_without_it(tmp_path):

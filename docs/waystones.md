@@ -113,8 +113,9 @@ pinned, uncorrupted unless said. In exalted, of the cheapest ten to twenty.
 | T16 monster rarity 60+ | 3,180 | 88 · 88 · 101 |
 | T16 monster rarity 80+ and pack size 20+ | 0 | |
 
-**A search with 10,000 matches has no low.** The site cuts the list at
-10,000 before it sorts it, so the cheapest ten are the cheapest of a sample.
+**A search at the site's cap has no low.** The site cuts the list at 100,000
+(10,000 when this was measured) before it sorts it, so the cheapest ten are
+the cheapest of a sample.
 Every Tier 16 read "from 73 ex" that way while 7,700 of them asked 40 or
 less. A price ceiling brings the count under the cap and the real low back.
 
@@ -217,7 +218,7 @@ flowchart TD
 - **Any other stone is priced off its tier's bulk book** and not searched.
 - **A sixteen is searched whatever it scores.** When nothing at least as good
   is listed, its floor is the cheapest of its tier, asked again under each
-  low until the answer fits under 10,000.
+  low until the answer fits under the site's cap.
 
 The cliffs and the prices belong to one league. Run the script again after a
 patch or a new league and move them.

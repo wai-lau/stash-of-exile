@@ -19,10 +19,12 @@ from sox.valuation.unidentified import is_unidentified
 FETCH_LIMIT = 10   # the fetch endpoint takes at most 10 hashes per call
 FETCH_CEILING = 30  # at most three calls when rune-inflated listings thin it
 
-# The most matches a search reports. Past it the site cuts the list BEFORE it
-# sorts it, so the "cheapest" are the cheapest of a sample: every Tier 16
-# waystone read "from 73 ex" while 7,700 of them asked 40 or less.
-SEARCH_CAP = 10_000
+# The most matches a search reports: 100,000 on 2026-12-30, 10,000 before. At it
+# the site cuts the list BEFORE it sorts it, so the "cheapest" are the cheapest
+# of a sample: every Tier 16 waystone read "from 73 ex" while 7,700 of them
+# asked 40 or less. Under it, at 10,840, 61,413 and 77,014 matches, the low was
+# the true one.
+SEARCH_CAP = 100_000
 UNDER_CAP_TRIES = 3
 
 # A handful of listings is not a market. With three results the cheapest can

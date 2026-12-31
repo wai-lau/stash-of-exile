@@ -133,11 +133,11 @@ def test_a_fills_price_names_the_game_exchange():
 def test_a_capped_search_says_its_low_is_a_sample():
     """Measured live: tier 15+ alone floored at 3 ex while the strictly
     narrower tier 15+, rarity 24+ floored at 1 — impossible in one market.
-    Past 10,000 matches the trade engine truncates BEFORE sorting, so the
+    Past 100,000 matches the trade engine truncates BEFORE sorting, so the
     cheapest of a capped search is the floor of a sample."""
     priced = PricedItem(
         name="Forgotten Intent", item_class=ItemClass.ENDGAME, price_ex=3.0,
-        source="trade", tag="exact", listings=10, matches=10_000,
+        source="trade", tag="exact", listings=10, matches=100_000,
         median_ex=3.0, p25_ex=3.0,
     )
     assert "sample" in render(ITEM, priced, RATES)

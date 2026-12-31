@@ -353,7 +353,7 @@ def _price_lines(item: dict, priced: PricedItem, rates: dict[str, float]) -> lis
             out.append(f"             the game's own exchange — "
                          f"{priced.traded_ex:,.0f} ex of it traded in the "
                          "last snapshot")
-        # Rerouted here from a search that hit the 10,000 cap, where the sort
+        # Rerouted here from a search that hit the search cap, where the sort
         # reads only a kept sample. Said out loud, or the exchange row makes
         # the item look like it was never searchable at all.
         # A stone worth juicing whose search found nothing: what is listed
@@ -363,7 +363,7 @@ def _price_lines(item: dict, priced: PricedItem, rates: dict[str, float]) -> lis
             out.append("             no stone at least as good on the totals searched is listed")
             out.append("             the tier's book is the floor, yours is worth more")
         if priced.tag == "capped-search":
-            out.append("             the item search capped at 10,000 and reads "
+            out.append("             the item search capped at 100,000 and reads "
                          "a sample — this is the bulk book instead")
 
     else:

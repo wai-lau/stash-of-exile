@@ -195,7 +195,7 @@ def _waystone_by_tier(job: _Job) -> report.PricedItem | None:
     A waystone is searched to SELL: when it is worth running (RUN_LOOT up),
     so the report can say which pays more, and when one total sits at its
     market cliff, where the stone looks good, is not, and still sells. Any
-    other is the tier's commodity: its search caps at 10,000 matches and the
+    other is the tier's commodity: its search caps at 100,000 matches and the
     bulk book holds thousands.
     """
     if not job.is_waystone or not (

@@ -148,7 +148,7 @@ def test_an_ask_with_no_bid_is_said_only_of_a_book(more, one_sided):
 @pytest.mark.parametrize("more, said", [
     ({"quoted": "fills", "traded_ex": 38_000.0}, "38,000 ex of it traded"),
     ({"tag": "waystone-floor"}, "the tier's book is the floor"),
-    ({"tag": "capped-search"}, "the item search capped at 10,000"),
+    ({"tag": "capped-search"}, "the item search capped at 100,000"),
 ])
 def test_an_exchange_price_names_where_it_came_from(more, said):
     assert said in rows("exchange", **more)
