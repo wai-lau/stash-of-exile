@@ -8,9 +8,11 @@ import re
 
 import pytest
 
-from sox import report
-from sox.report import PricedItem, fmt_price, fmt_row, render
+from sox import price_text
+from sox.price_text import fmt_price, fmt_row
+from sox.report import PricedItem, render
 from sox.valuation.classify import ItemClass
+from sox.valuation.trade_pricer import SEARCH_CAP
 from sox.valuation.worth import Worth
 
 RATES = {"exalted": 1.0, "chaos": 33.0, "divine": 300.0}
@@ -36,8 +38,8 @@ def test_a_price_is_said_in_the_largest_unit_it_fills(ex, said):
 def test_without_a_divine_rate_everything_stays_in_exalted(rates):
     assert fmt_price(450.0, rates) == "450 ex"
     assert fmt_row([450.0, None], rates) == ["450 ex", "—"]
-    assert report._about(450.0, rates) == "450 ex"
-    assert report._roughly(450.0, rates) == "500 ex"
+    assert price_text.about(450.0, rates) == "450 ex"
+    assert price_text.roughly(450.0, rates) == "500 ex"
 
 
 @pytest.mark.parametrize("values, said", [
@@ -54,8 +56,8 @@ def test_a_row_takes_its_unit_from_its_first_price(values, said):
     (299.0, "300 ex", "300 ex"), (300.0, "1 div", "1 div"), (1234.0, "4.1 div", "4 div"),
 ])
 def test_an_estimate_is_rounded_after_its_unit_is_chosen(ex, about, roughly):
-    assert report._about(ex, RATES) == about
-    assert report._roughly(ex, RATES) == roughly
+    assert price_text.about(ex, RATES) == about
+    assert price_text.roughly(ex, RATES) == roughly
 
 
 @pytest.mark.parametrize("confidence, listings, said", [
@@ -92,7 +94,7 @@ def test_the_count_that_supports_the_price_is_the_one_found(listings, matches, s
     ({"from_cache": True}, "exact, cached"),
     ({"rune_inflated": 3}, "3 skipped — met your numbers only with their runes"),
     ({"relax_used": 1}, "found only after widening"),
-    ({"matches": report.SEARCH_CAP}, "every search past the cap reads a sample"),
+    ({"matches": SEARCH_CAP}, "every search past the cap reads a sample"),
     ({"skewed": True, "p25_ex": 60.0, "median_ex": 120.0}, "the low is 12x under the median"),
     ({"search_down": 90.0}, "search down, 2 min left — priced without it"),
     ({"exchange_down": 240.0}, "exchange down, 4 min left — priced without it"),
@@ -232,6 +234,6 @@ def test_both_sides_of_a_divine_book_wear_the_divine_colour():
             name="X", item_class=ItemClass.CURRENCY, price_ex=bid, source="exchange",
             tag=None, bid_ex=bid, ask_ex=ask), RATES)
         return next(line for line in text.splitlines() if "bid " in line)
-    assert lit(600.0, 900.0).count(report.MARKET_DIV) == 2
-    assert lit(6.0, 9.0).count(report.MARKET_DIV) == 0
-    assert lit(6.0, 9.0).count(report.MARKET) == 2
+    assert lit(600.0, 900.0).count(price_text.MARKET_DIV) == 2
+    assert lit(6.0, 9.0).count(price_text.MARKET_DIV) == 0
+    assert lit(6.0, 9.0).count(price_text.MARKET) == 2

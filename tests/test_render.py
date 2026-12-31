@@ -156,7 +156,7 @@ def test_a_price_is_quoted_in_one_currency():
     """"1,600 ex (5.0 div)" made you convert in your head to compare against a
     market that quotes divine. In PoE2 chaos sits BETWEEN exalted and divine,
     so it is a real middle rung rather than a fraction."""
-    from sox.report import fmt_price
+    from sox.price_text import fmt_price
 
     assert fmt_price(0.5, RATES) == "0.5 ex"
     assert fmt_price(26.5, RATES) == "26.5 ex"
@@ -174,7 +174,7 @@ def test_a_market_row_is_quoted_in_one_unit():
     """"low 9 ex · 25th 32.23 ex · median 3.5 chaos" is ascending, but you
     have to know chaos is 33 ex to see it. The row exists to be compared
     across, so it gets one scale."""
-    from sox.report import fmt_row
+    from sox.price_text import fmt_row
 
     assert fmt_row([9.0, 32.23, 117.0], RATES) == ["9 ex", "32.23 ex", "117 ex"]
     assert fmt_row([1600.0, 2240.0, 4480.0], RATES) == [
@@ -192,7 +192,7 @@ def test_a_divine_market_row_wears_the_colour_inside_out():
     catching. Inverting the row it already uses beats introducing a second
     colour that then has to be learned.
     """
-    from sox import report
+    from sox import price_text, report
 
     rates = {"exalted": 1.0, "divine": 358.0}
     div = report.render({"typeLine": "Mace"}, PricedItem(
@@ -201,14 +201,14 @@ def test_a_divine_market_row_wears_the_colour_inside_out():
     ex = report.render({"typeLine": "Mace"}, PricedItem(
         name="Mace", item_class=ItemClass.GEAR, price_ex=12.0, source="trade",
         tag="exact", listings=10, median_ex=20.0), rates)
-    assert report.MARKET_DIV in div and "2 div" in div
-    assert report.MARKET_DIV not in ex and report.MARKET in ex
+    assert price_text.MARKET_DIV in div and "2 div" in div
+    assert price_text.MARKET_DIV not in ex and price_text.MARKET in ex
 
 
 def test_only_the_amounts_are_lit():
     """"low", "25th" and "median" are labels. A row lit end to end makes them
     compete with the numbers they name."""
-    from sox import report
+    from sox import price_text, report
 
     row = next(line for line in report.render({"typeLine": "Mace"}, PricedItem(
         name="Mace", item_class=ItemClass.GEAR, price_ex=12.0, source="trade",
@@ -216,10 +216,10 @@ def test_only_the_amounts_are_lit():
     ), {"exalted": 1.0, "divine": 358.0}).splitlines() if "market" in line)
 
     for label in ("low", "25th", "median", "·"):
-        assert f"{report.RESET}{label}" not in row, label
-    assert row.count(f"{report.MARKET}12 ex{report.RESET}") == 1
-    assert f"{report.MARKET}18 ex{report.RESET}" in row
-    assert f"{report.MARKET}20 ex{report.RESET}" in row
+        assert f"{price_text.RESET}{label}" not in row, label
+    assert row.count(f"{price_text.MARKET}12 ex{price_text.RESET}") == 1
+    assert f"{price_text.MARKET}18 ex{price_text.RESET}" in row
+    assert f"{price_text.MARKET}20 ex{price_text.RESET}" in row
     assert "  market     low " in row, "the labels carry no escape of their own"
 
 
@@ -287,7 +287,7 @@ def test_a_divine_exchange_price_wears_the_unit_not_a_note():
     """A price read off the divine book used to carry a "priced against
     divine" line. The unit already says it — "2.67 div" IS that fact — so the
     row is dressed like the market row instead: lit, and inverted on div."""
-    from sox import report
+    from sox import price_text
 
     priced = PricedItem(
         name="Khatal's Rejuvenation", item_class=ItemClass.GEM, price_ex=908.0,
@@ -296,7 +296,7 @@ def test_a_divine_exchange_price_wears_the_unit_not_a_note():
     )
     text = render(ITEM, priced, RATES)
     assert "priced against" not in text
-    assert f"{report.MARKET_DIV}2.67 div{report.RESET}" in text
+    assert f"{price_text.MARKET_DIV}2.67 div{price_text.RESET}" in text
 
 
 def test_an_index_price_is_lit_like_the_market_row():
@@ -304,22 +304,24 @@ def test_an_index_price_is_lit_like_the_market_row():
     Alloy off the index at 1.31 div sat plain beside it. The source is not
     the price: the index row dresses like the other two, lit, inverted
     on div."""
-    from sox import report
+    from sox import price_text
 
     divine = PricedItem(
         name="Protective Alloy", item_class=ItemClass.CURRENCY, price_ex=446.2,
         source="index", tag=None, quantity=11,
     )
-    assert f"  index      {report.MARKET_DIV}1.31 div{report.RESET}" in render(ITEM, divine, RATES)
+    row = f"  index      {price_text.MARKET_DIV}1.31 div{price_text.RESET}"
+    assert row in render(ITEM, divine, RATES)
     exalted = PricedItem(
         name="Protective Alloy", item_class=ItemClass.CURRENCY, price_ex=40.0,
         source="index", tag=None, quantity=11,
     )
-    assert f"  index      {report.MARKET}40 ex{report.RESET}" in render(ITEM, exalted, RATES)
+    row = f"  index      {price_text.MARKET}40 ex{price_text.RESET}"
+    assert row in render(ITEM, exalted, RATES)
 
 
 def test_an_exalted_exchange_price_is_lit_like_the_market_row():
-    from sox import report
+    from sox import price_text
 
     priced = PricedItem(
         name="Omen", item_class=ItemClass.GEM, price_ex=1.0, source="exchange",
@@ -327,8 +329,8 @@ def test_an_exalted_exchange_price_is_lit_like_the_market_row():
     )
     text = render(ITEM, priced, RATES)
     assert "against divine" not in text
-    assert f"{report.MARKET}1 ex{report.RESET}" in text
-    assert report.MARKET_DIV not in text
+    assert f"{price_text.MARKET}1 ex{price_text.RESET}" in text
+    assert price_text.MARKET_DIV not in text
 
 
 def test_the_query_renders_under_searched_as():
@@ -365,7 +367,7 @@ def test_the_query_renders_without_an_archetype_too():
 def test_sections_indent_two_spaces_searched_blue_unsearched_red():
     """Unsearched is what the price does NOT account for — the reason to
     doubt the number — so it is lit bright red, not dimmed into the margin."""
-    from sox.report import BLUE, UNSEARCHED
+    from sox.price_text import BLUE, UNSEARCHED
 
     priced = PricedItem(
         name="Doom Shield", item_class=ItemClass.GEAR, price_ex=12.5,
@@ -391,7 +393,8 @@ def test_the_title_wears_the_games_rarity_colour():
     so the search pin that names the rarity never printed and nothing on
     screen said a Ligurium Talisman was rare.
     """
-    from sox.report import RESET, title
+    from sox.price_text import RESET
+    from sox.report import title
 
     body = render({**ITEM, "rarity": "Rare"}, JUNK, RATES).splitlines()
     assert body[0] == f"\033[38;2;255;255;119mDoom Shield  [Tower Shield]{RESET}"
@@ -415,7 +418,7 @@ def test_the_watch_header_keeps_the_rarity_colour():
     """The feed's header used to be tinted by price. The rarity colour is the
     title now, so bold is all the header adds — and the timestamp before it."""
     from sox import watch
-    from sox.report import RESET
+    from sox.price_text import RESET
 
     body = render({**ITEM, "rarity": "Rare"}, JUNK, RATES)
     head = watch.entry(body).splitlines()[0]

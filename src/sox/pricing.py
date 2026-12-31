@@ -27,7 +27,7 @@ from sox.valuation.rolls import (
     roll_score,
     roll_score_from_item,
 )
-from sox.valuation.trade_pricer import price_by_search
+from sox.valuation.trade_pricer import SEARCH_CAP, price_by_search
 from sox.valuation.unidentified import RUNGS, is_unidentified
 from sox.valuation.waystones import (
     loot_score,
@@ -262,7 +262,7 @@ def _searched(job: _Job) -> report.PricedItem | None:
     # units against the sample's ten. Gear never has a book, so this
     # reroutes nothing else.
     # A sixteen keeps the sample: its book is bait.
-    if (result.matches >= report.SEARCH_CAP and job.exchange is not None
+    if (result.matches >= SEARCH_CAP and job.exchange is not None
             and item.get("baseType") and not job.sixteen):
         bulk = job.book(item["baseType"])
         if bulk is not None:

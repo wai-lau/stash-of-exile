@@ -161,7 +161,7 @@ def test_a_waystones_deadly_mods_are_called_out_one_per_row():
     """Red, one per row like the unsearched mods; the risky tier stays off
     the report — the loot score says nothing about whether the map can be
     run, and only the killers are worth a line."""
-    from sox.report import DIM, RESET, UNSEARCHED
+    from sox.price_text import DIM, RESET, UNSEARCHED
 
     item = {
         "itemClass": "Waystones", "rarity": "Rare", "baseType": "Waystone (Tier 15)",
@@ -183,7 +183,7 @@ def test_a_waystones_deadly_mods_are_called_out_one_per_row():
 
 
 def test_risky_mods_alone_are_a_count():
-    from sox.report import DIM, RESET
+    from sox.price_text import DIM, RESET
 
     item = {
         "itemClass": "Waystones", "rarity": "Rare", "baseType": "Waystone (Tier 15)",

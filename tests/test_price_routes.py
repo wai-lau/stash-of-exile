@@ -14,7 +14,7 @@ from sox import cli, itemtext, pricing, report
 from sox.ggg.session import SearchDown
 from sox.scout import IndexEntry
 from sox.valuation.exchange_pricer import BulkPrice
-from sox.valuation.trade_pricer import TradeResult
+from sox.valuation.trade_pricer import SEARCH_CAP, TradeResult
 
 FIXTURES = Path(__file__).parent / "fixtures" / "items"
 RATES = {"exalted": 1.0, "divine": 320.0}
@@ -22,7 +22,7 @@ BOOK = BulkPrice(7.0, 40, 900, 8.0, 6.0, "divine", 55.0)
 FOUND = TradeResult(12.0, 30.0, "exact", 10, 2, matches=40, p25_ex=15.0, relax_used=1,
                     from_cache=True, rune_inflated=3, skewed=True, confidence="thin")
 NOTHING = TradeResult(None, None, "unpriced:above-market", 0, 2)
-CAPPED = TradeResult(1.0, 1.0, "exact", 10, 1, matches=report.SEARCH_CAP)
+CAPPED = TradeResult(1.0, 1.0, "exact", 10, 1, matches=SEARCH_CAP)
 
 FIFTEEN, SIXTEEN, POOR = "JuicyMap", "RareMapFakeAllProps", "RareMap"
 BOOK_FIELDS = {"price_ex": 7.0, "source": "exchange", "offers": 40, "stock": 900,
@@ -227,11 +227,11 @@ def test_a_capped_search_gives_way_to_the_book_except_for_a_sixteen(price):
     assert read == []
     for more in ({"book": None}, {"exchange": False}):
         priced, _, _ = price(FIFTEEN, [CAPPED], **more)
-        has(priced, price_ex=1.0, source="trade", matches=report.SEARCH_CAP)
+        has(priced, price_ex=1.0, source="trade", matches=SEARCH_CAP)
 
 
 def test_one_match_under_the_cap_is_still_a_search(price):
-    under = TradeResult(1.0, 1.0, "exact", 10, 1, matches=report.SEARCH_CAP - 1)
+    under = TradeResult(1.0, 1.0, "exact", 10, 1, matches=SEARCH_CAP - 1)
     priced, _, read = price(FIFTEEN, [under], BOOK)
     has(priced, price_ex=1.0, source="trade")
     assert read == []

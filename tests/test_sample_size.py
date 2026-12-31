@@ -10,7 +10,7 @@ from pathlib import Path
 from sox import itemtext
 from sox.cache import Cache
 from sox.ggg.trade import Listing
-from sox.report import fmt_price
+from sox.price_text import fmt_price
 from sox.valuation.allowlists import load_mods, load_notables
 from sox.valuation.categories import category_for
 from sox.valuation.mods import build_index

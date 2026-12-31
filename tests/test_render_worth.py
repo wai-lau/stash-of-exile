@@ -94,11 +94,11 @@ def test_the_ask_follows_the_mods_when_no_listing_was_found(tag):
 def test_a_rough_ask_reads_as_a_round_figure():
     """The week's ask is known to within about half as much either way, so
     16.8 div would promise what nobody measured."""
-    from sox.report import _roughly
+    from sox.price_text import roughly
 
-    assert [_roughly(ex, {}) for ex in (0.42, 1, 1.3, 4.2, 9.3, 42, 168, 13_700)] == [
+    assert [roughly(ex, {}) for ex in (0.42, 1, 1.3, 4.2, 9.3, 42, 168, 13_700)] == [
         "0.4 ex", "1 ex", "1.5 ex", "4 ex", "10 ex", "40 ex", "150 ex", "15,000 ex"]
-    assert _roughly(16.8 * 340.6, RATES) == "15 div"
+    assert roughly(16.8 * 340.6, RATES) == "15 div"
 
 
 def test_the_session_total_counts_a_rare_at_its_mods_price():
