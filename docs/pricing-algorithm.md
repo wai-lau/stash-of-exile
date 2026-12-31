@@ -328,7 +328,9 @@ which ones would go far better than the mods did. It also beat the 25th
 percentile, even where the low was one seller dumping. The mods' own column
 rests on 8,058 listings, 505 of which left. None of the 536 was followed for
 more than 48 hours, so the week and two-week figures extend the curve past
-what was watched.
+what was watched. Tested on later days (2026-12-31): of 110 of them watched
+from day 2 to day 6, 20 left and the curve expected 20.6. For the mods'
+column, 351 of 3,036 left and it expected 368.
 
 | Gone within (even odds) | Ask, against the low | 90% range | Ask, against the mods | 90% range |
 |---|---|---|---|---|
