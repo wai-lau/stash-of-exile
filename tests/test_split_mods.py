@@ -94,6 +94,11 @@ def test_every_split_mod_of_the_sites_table_is_found_again():
             assert match_mod(text, MODS) is not None, text
 
 
+def test_no_split_mod_is_the_start_of_another():
+    mods = {tuple(lines) for lines in load_split_mods()}
+    assert not [m for m in mods for size in range(1, len(m)) if m[:size] in mods]
+
+
 def test_a_split_mod_is_searched_at_its_roll():
     assert stats_of(unique(*ADORNED)) == [
         {"id": "explicit.stat_461663422", "value": {"min": 112}}]

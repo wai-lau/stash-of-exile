@@ -16,13 +16,11 @@ from sox.valuation.mods import normalize_mod, strip_annotation
 
 @lru_cache(maxsize=1)
 def _by_first_line() -> dict[str, list[tuple[str, ...]]]:
-    """First line -> every mod that opens with it, the longest first."""
+    """First line -> every mod that opens with it. No mod is the start of another."""
     found: dict[str, list[tuple[str, ...]]] = {}
     for lines in load_split_mods():
         mod = tuple(normalize_mod(line) for line in lines)
         found.setdefault(mod[0], []).append(mod)
-    for mods in found.values():
-        mods.sort(key=len, reverse=True)
     return found
 
 
