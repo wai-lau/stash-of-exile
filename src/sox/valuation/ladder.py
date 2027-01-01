@@ -21,7 +21,7 @@ from sox.valuation.mods import (
     survival_class,
 )
 from sox.valuation.pseudo import ordered_pseudo_totals
-from sox.valuation.rolls import LOW_IS_BEST, SEED, parse_values
+from sox.valuation.rolls import CHARM_SLOTS, LOW_IS_BEST, SEED, parse_values
 from sox.valuation.stat_filters import (
     RELIC_MODS,
     filter_value,
@@ -157,7 +157,9 @@ def _mod_row(item: dict, category: str, entry: ModEntry, text: str) -> Row | Non
     # exactly as the defences already search. Erian's Cobble, live: every
     # mod rolls from 0, so its floors asked for any copy at all — 112
     # listings at 1 ex, the roll that escalated it never in the query.
-    span = (item.get("modRanges") or {}).get(text)
+    # NOT for charm slots: two asked 2.9 times what one did on the same belt
+    # (1.4 to 6.0 times, over 264 rares).
+    span = None if CHARM_SLOTS.search(text) else (item.get("modRanges") or {}).get(text)
     if span and rarity_of(item) is not Rarity.UNIQUE and minimum is not None \
             and len(rolled_values(entry.text, parse_values(text))) == 1:
         minimum = _worst((minimum, minimum, *span[1:]), text)
@@ -183,7 +185,6 @@ def _mod_row(item: dict, category: str, entry: ModEntry, text: str) -> Row | Non
         # of it. Filtering at ours would drop the same base over a
         # difference nobody is paying for, so the floor of the range is
         # the honest minimum.
-        span = (item.get("modRanges") or {}).get(text)
         if span and minimum is not None:
             minimum = _worst(span, text)
     if minimum is None or SEED.search(entry.text):

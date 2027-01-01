@@ -79,10 +79,25 @@ def normalize_mod(text: str) -> str:
     return _ANNOTATION.sub("", text)
 
 
+def countless(key: str) -> str:
+    """One key for a mod however many of the thing it gives.
+
+    The site has one wording, "Has # Charm Slot" or "Loads an additional bolt",
+    where the game prints "Has 2 Charm Slots" and "Loads 2 additional bolts".
+    """
+    return _PLURAL.sub("", _ONE_MORE.sub("# additional", key))
+
+
+_ONE_MORE = re.compile(r"\ban? additional\b")
+_PLURAL = re.compile(r"(?<=[a-z]{2})s\b")
+
+
 def build_index(entries: list[ModEntry]) -> dict[str, ModEntry]:
     """Normalized text -> entry. A dict, because the allowlist is 400+ mods
-    and a linear scan per item mod is needless work."""
-    return {normalize_mod(e.text): e for e in entries}
+    and a linear scan per item mod is needless work. Each is there under its
+    countless key too; no two of the site's wordings share one."""
+    index = {normalize_mod(e.text): e for e in entries}
+    return {countless(key): e for key, e in index.items()} | index
 
 
 # The trade table carries a stat twice where an item can provide it itself:
@@ -174,7 +189,8 @@ def _relic_mods(entries: list[dict], others: list[ModEntry]) -> list[ModEntry]:
 
 
 def match_mod(text: str, index: dict[str, ModEntry]) -> ModEntry | None:
-    return index.get(normalize_mod(text))
+    key = normalize_mod(text)
+    return index.get(key) or index.get(countless(key))
 
 
 def match_less(text: str, index: dict[str, ModEntry]) -> ModEntry | None:

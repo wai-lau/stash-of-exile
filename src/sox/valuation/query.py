@@ -20,7 +20,7 @@ from sox.valuation.categories import base_type, category_for
 from sox.valuation.classify import ItemClass, Rarity, classify, rarity_of
 from sox.valuation.equipment import defence_mod_texts, equipment_floors
 from sox.valuation.ladder import rank
-from sox.valuation.mods import normalize_mod
+from sox.valuation.mods import countless, normalize_mod
 from sox.valuation.properties import QUALITY_BASELINE, property_number, quality_percent
 from sox.valuation.rolls import REDUCED
 from sox.valuation.stat_filters import granted_skill_filter, granted_skill_text, searchable_mods
@@ -426,10 +426,10 @@ def searched_item_texts(item: dict, index, notables, relax: int = 0,
     Dexterity").
     """
     _, canonical = explain_selection(item, index, notables, relax=relax, limit=limit)
-    wanted = {normalize_mod(text) for text in canonical}
+    wanted = {countless(normalize_mod(text)) for text in canonical}
     out = []
     for text in searchable_mods(item):
-        if normalize_mod(text) in wanted:
+        if countless(normalize_mod(text)) in wanted:
             out.append(text)
     # Mods riding an equipment filter and the granted skill survive every
     # rung, so they are always lit. Appended here rather than in the caller:

@@ -16,8 +16,15 @@ import pytest
 
 from sox import itemtext
 from sox.valuation.allowlists import load_mods, load_notables
-from sox.valuation.candidates import item_mods
-from sox.valuation.mods import build_index, match_mod, score_mods, unlisted_mods
+from sox.valuation.candidates import item_mods, unsearched_rows
+from sox.valuation.mods import (
+    build_index,
+    countless,
+    match_mod,
+    normalize_mod,
+    score_mods,
+    unlisted_mods,
+)
 from sox.valuation.categories import category_for
 from sox.valuation.query import build_query, explain_query
 from sox.valuation.stat_filters import stat_ids_for
@@ -223,3 +230,29 @@ def test_a_mod_is_asked_for_under_the_id_its_slot_is_listed_with():
              if (entry := INDEX.get(text)) and not set(ids) & set(stat_ids_for(entry, category))
              and "pseudo.pseudo_increased_movement_speed" not in entry.ids]
     assert len(seen) > 20 and wrong == []
+
+
+def test_several_of_a_thing_match_the_sites_wording_for_one():
+    for text, listed in [("Has 2 Charm Slots", "Has # Charm Slot"),
+                         ("Loads 2 additional Bolts", "Loads an additional Bolt"),
+                         ("You can apply an additional Curse",
+                          "You can apply # additional Curses")]:
+        entry = match_mod(text, INDEX)
+        assert entry and entry.text.casefold() == listed.casefold()
+
+
+def test_no_two_of_the_sites_wordings_differ_only_in_how_many():
+    """Else one of them would be searched under the other's id."""
+    texts = {normalize_mod(entry.text) for entry in LISTED + UNLISTED}
+    assert len({countless(text) for text in texts}) == len(texts)
+
+
+@pytest.mark.parametrize("slots, floor", [("2(1-3) Charm Slots", 2), ("1(1-2) Charm Slot", 1)])
+def test_a_belt_is_held_against_belts_with_as_many_charm_slots(slots, floor):
+    belt = itemtext.parse(f"Item Class: Belts\nRarity: Rare\nDoom Cord\nHeavy Belt\n--------\n"
+                          f"Item Level: 80\n--------\n{{ Implicit Modifier }}\nHas {slots}\n"
+                          "--------\n+90 to maximum Life\n")
+    asked = [f for g in build_query(belt, "accessory.belt", INDEX, {})["query"]["stats"]
+             for f in g["filters"] if f["id"] == "implicit.stat_1416292992"]
+    assert asked == [{"id": "implicit.stat_1416292992", "value": {"min": floor}}]
+    assert unsearched_rows(belt, INDEX, {}) == []

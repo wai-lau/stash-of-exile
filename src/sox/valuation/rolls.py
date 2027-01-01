@@ -26,6 +26,8 @@ LOW_IS_BEST = re.compile(
     r"|increased (?:.* )?charges (?:per use|used)|costs .*increased tribute", re.I)
 # A timeless jewel's number picks which tree it makes: no copy has more of it.
 SEED = re.compile(r"songworthy deeds by the line of|souls in tribute to", re.I)
+# The one implicit asked for as rolled, and not from the bottom of its range.
+CHARM_SLOTS = re.compile(r"^Has \d Charm Slots?$")
 
 
 def _percentile(text: str, value: float, lo: float, hi: float) -> float | None:
