@@ -1,5 +1,7 @@
 """What a rare's mods add up to, slot by slot, without a search."""
 
+import gzip
+import json
 import math
 from pathlib import Path
 
@@ -7,6 +9,7 @@ import pytest
 
 from sox import itemtext
 from sox.valuation.categories import category_for
+from sox.valuation.mods import normalize_mod
 from sox.valuation.properties import quality_percent
 from sox.valuation.worth import (
     ROLL_CAP,
@@ -175,6 +178,19 @@ def test_the_shipped_tables_price_every_fixture_rare_they_cover():
         assert row["miss"] > 1.0 and row["items"] >= 150, slot
         # A roll is divided by it. A penalty on enemies is typically negative.
         assert all(typical != 0 for _, _, typical in row["mods"].values()), slot
+
+
+def test_no_figure_stands_for_half_a_mod():
+    """A mod printed over two lines is read as one. A table fitted while each
+    line was read by itself has two figures that no item can claim."""
+    path = Path(__file__).parent / "fixtures" / "trade2_stats.json.gz"
+    with gzip.open(path, "rt") as file:
+        texts = [e["text"] for g in json.load(file)["result"] for e in g["entries"]]
+    halves = {normalize_mod(line) for text in texts if "\n" in text for line in text.split("\n")}
+    halves -= {normalize_mod(text) for text in texts}
+    assert len(halves) > 50
+    assert [(slot, key) for slot, row in load_worth()["slots"].items()
+            for key in row["mods"] if key in halves] == []
 
 
 def test_a_jewels_only_tier_is_not_a_tier_1_roll():

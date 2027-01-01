@@ -9,7 +9,7 @@
    "week": [3.08, 6.44]
   },
   "mods": {
-   "rate": [-4.9871, -0.2364, -0.519],
+   "rate": [-4.9872, -0.2364, -0.519],
    "most": 16,
    "week": [1.48, 2.46]
   }
@@ -18,59 +18,59 @@
  "slots": {
   "accessory.amulet": {
    "items": 722,
-   "miss": 3.33,
+   "miss": 3.31,
    "most": 49551,
-   "base": -2.4833,
+   "base": -2.4732,
    "mods": {
-    "# life regeneration per second": [-0.7889, 0.1439, 12.1],
-    "# to accuracy rating": [-0.0913, -0.231, 148.0],
-    "# to all attributes": [0.078, 0.2656, 17.5],
-    "# to dexterity": [-0.2662, -0.2771, 21.0],
-    "# to intelligence": [-0.2775, -0.2, 24.0],
-    "# to level of all melee skills": [1.0782, 1.0492, 2.0],
-    "# to level of all minion skills": [0.0296, 0.6757, 2.0],
-    "# to level of all projectile skills": [0.8464, 0.9767, 2.0],
-    "# to level of all spell skills": [0.9124, 0.9215, 2.0],
-    "# to level of all trap skills": [-0.2095, 0.8524, 2.0],
-    "# to maximum energy shield": [-0.1388, 0.1479, 47.5],
-    "# to maximum life": [-0.2001, 0.6058, 106.0],
-    "# to maximum mana": [-0.3427, 0.2907, 86.0],
-    "# to spirit": [0.7967, 0.9762, 44.0],
-    "# to strength": [-0.2124, 0.0673, 25.0],
-    "#% increased armour": [0.0135, 0.5028, 33.0],
-    "#% increased armour from equipped body armour": [0.4682, 0.2418, 50.0],
-    "#% increased cast speed": [0.0179, 0.1289, 18.0],
-    "#% increased critical damage bonus": [-0.5724, 0.112, 21.5],
-    "#% increased critical hit chance": [-0.121, 0.4992, 21.5],
-    "#% increased energy shield from equipped body armour": [0.642, 0.2035, 44.0],
-    "#% increased evasion rating": [0.0639, 0.4609, 30.5],
-    "#% increased evasion rating from equipped body armour": [0.281, 0.0288, 47.0],
-    "#% increased global armour, evasion and energy shield": [0.2907, 0.1176, 24.0],
-    "#% increased mana regeneration rate": [-0.0578, -0.9616, 44.0],
-    "#% increased maximum energy shield": [-0.0628, 0.2935, 34.0],
-    "#% increased maximum life": [0.3735, 0.6612, 6.0],
-    "#% increased maximum mana": [-0.0789, 0.391, 6.0],
-    "#% increased rarity of items found": [-0.4978, 0.6725, 16.0],
-    "#% increased spell damage": [0.1383, 0.2263, 27.0],
-    "#% of damage taken recouped as life": [-0.4041, -0.5518, 18.0],
-    "#% of damage taken recouped as mana": [0.3281, -0.2932, 15.0],
-    "#% to all elemental resistances": [-0.2356, 0.6743, 12.0],
-    "#% to chaos resistance": [-0.1782, 0.2625, 17.0],
-    "#% to cold resistance": [-0.5943, 0.1884, 29.0],
-    "#% to fire resistance": [-0.085, 0.1069, 28.0],
-    "#% to lightning and chaos resistances": [1.1095, 0.6323, 13.5],
-    "#% to lightning resistance": [-0.5802, 0.2734, 27.0],
-    "#% to maximum quality": [0.6057, 0.6057, 20.0],
-    "grants skill: unleash": [-0.1033, -0.1033, 1.0]
+    "# life regeneration per second": [-0.7914, 0.1417, 12.1],
+    "# to accuracy rating": [-0.0915, -0.234, 148.0],
+    "# to all attributes": [0.0777, 0.2608, 17.5],
+    "# to dexterity": [-0.2678, -0.28, 21.0],
+    "# to intelligence": [-0.2775, -0.2031, 24.0],
+    "# to level of all melee skills": [1.0803, 1.0425, 2.0],
+    "# to level of all minion skills": [0.0308, 0.6725, 2.0],
+    "# to level of all projectile skills": [0.8488, 0.9678, 2.0],
+    "# to level of all spell skills": [0.9128, 0.916, 2.0],
+    "# to level of all trap skills": [-0.2082, 0.8496, 2.0],
+    "# to maximum energy shield": [-0.1384, 0.1473, 47.5],
+    "# to maximum life": [-0.1999, 0.6083, 106.0],
+    "# to maximum mana": [-0.3433, 0.2895, 86.0],
+    "# to spirit": [0.7959, 0.9727, 44.0],
+    "# to strength": [-0.2127, 0.0639, 25.0],
+    "#% increased armour": [0.0122, 0.5033, 33.0],
+    "#% increased armour from equipped body armour": [0.4619, 0.2443, 50.0],
+    "#% increased cast speed": [0.0152, 0.1258, 18.0],
+    "#% increased critical damage bonus": [-0.5705, 0.1082, 21.5],
+    "#% increased critical hit chance": [-0.1195, 0.4958, 21.5],
+    "#% increased energy shield from equipped body armour": [0.6381, 0.1979, 44.0],
+    "#% increased evasion rating": [0.0639, 0.4573, 30.5],
+    "#% increased evasion rating from equipped body armour": [0.2723, 0.0173, 47.0],
+    "#% increased global armour, evasion and energy shield": [0.3012, 0.1241, 24.0],
+    "#% increased mana regeneration rate": [-0.0589, -0.9633, 44.0],
+    "#% increased maximum energy shield": [-0.0626, 0.2964, 34.0],
+    "#% increased maximum life": [0.3726, 0.6562, 6.0],
+    "#% increased maximum mana": [-0.0791, 0.3865, 6.0],
+    "#% increased rarity of items found": [-0.496, 0.668, 16.0],
+    "#% increased spell damage": [0.1391, 0.2216, 27.0],
+    "#% of damage taken recouped as life": [-0.403, -0.5579, 18.0],
+    "#% of damage taken recouped as mana": [0.3274, -0.2937, 15.0],
+    "#% to all elemental resistances": [-0.2345, 0.6723, 12.0],
+    "#% to chaos resistance": [-0.1784, 0.2591, 17.0],
+    "#% to cold resistance": [-0.597, 0.1916, 29.0],
+    "#% to fire resistance": [-0.0845, 0.1065, 28.0],
+    "#% to lightning and chaos resistances": [1.1027, 0.6336, 13.5],
+    "#% to lightning resistance": [-0.5821, 0.2712, 27.0],
+    "#% to maximum quality": [0.5969, 0.5969, 20.0],
+    "grants skill: unleash": [-0.1129, -0.1129, 1.0]
    },
    "rest": {
-    "crafted": 0.765762,
-    "desecrated": 0.154375,
-    "fractured": 0.125569,
-    "ilvl": 0.074524,
-    "quality": 0.246604,
-    "quality past 20": 0.041856,
-    "tier 1": 0.317462
+    "crafted": 0.757673,
+    "desecrated": 0.152549,
+    "fractured": 0.137173,
+    "ilvl": 0.074421,
+    "quality": 0.247239,
+    "quality past 20": 0.038126,
+    "tier 1": 0.324383
    }
   },
   "accessory.belt": {
@@ -131,9 +131,9 @@
    },
    "rest": {
     "corrupted": 0.715454,
-    "crafted": 0.30782,
-    "desecrated": 0.329861,
-    "fractured": 0.353305,
+    "crafted": 0.307821,
+    "desecrated": 0.329862,
+    "fractured": 0.353306,
     "ilvl": 0.047874,
     "tier 1": 0.456938
    }
@@ -142,7 +142,7 @@
    "items": 744,
    "miss": 3.25,
    "most": 57746,
-   "base": -0.7461,
+   "base": -0.7462,
    "mods": {
     "# life regeneration per second": [-0.2575, -0.1622, 8.6],
     "# to accuracy rating": [-0.4057, 0.1392, 163.0],
@@ -156,7 +156,7 @@
     "#% increased attack speed": [-0.0771, 0.2818, 8.0],
     "#% increased cast speed": [-0.0836, -0.0208, 18.0],
     "#% increased chaos damage": [-0.4094, 0.5299, 29.0],
-    "#% increased cold damage": [-0.2076, 0.4897, 29.0],
+    "#% increased cold damage": [-0.2076, 0.4898, 29.0],
     "#% increased critical hit chance for spells": [-0.5648, 0.5429, 18.0],
     "#% increased critical spell damage bonus": [0.277, 0.5653, 17.5],
     "#% increased curse magnitudes": [1.2896, 0.4932, 9.0],
@@ -215,7 +215,7 @@
    "items": 618,
    "miss": 2.56,
    "most": 51582,
-   "base": -1.9414,
+   "base": -1.9415,
    "mods": {
     "# life regeneration per second": [-0.2679, -0.163, 14.35],
     "# to armour": [-0.3936, 0.1856, 78.0],
@@ -256,18 +256,18 @@
    },
    "rest": {
     "1+ sockets": 0.105887,
-    "2+ sockets": 1.103638,
+    "2+ sockets": 1.103639,
     "ar": 0.0006,
-    "corrupted": -0.267268,
-    "crafted": 0.467591,
+    "corrupted": -0.267269,
+    "crafted": 0.467592,
     "desecrated": 0.061892,
     "es": 0.000691,
     "ev": 0.001557,
     "fractured": 0.287304,
     "ilvl": 0.056005,
-    "quality": 0.675034,
+    "quality": 0.675035,
     "runes": 0.532004,
-    "tier 1": 0.256299
+    "tier 1": 0.2563
    }
   },
   "armour.buckler": {
@@ -296,16 +296,16 @@
     "gain deflection rating equal to #% of evasion rating": [-0.0203, 0.2268, 23.0]
    },
    "rest": {
-    "1+ sockets": 0.182914,
-    "2+ sockets": 0.566811,
-    "corrupted": -0.164472,
+    "1+ sockets": 0.182915,
+    "2+ sockets": 0.566812,
+    "corrupted": -0.164473,
     "desecrated": 0.498466,
     "ev": 0.000599,
     "fractured": 0.465572,
     "ilvl": 0.014234,
     "quality": 0.573079,
-    "runes": 0.444636,
-    "tier 1": 0.221027
+    "runes": 0.444637,
+    "tier 1": 0.221028
    }
   },
   "armour.chest": {
@@ -357,7 +357,7 @@
    "rest": {
     "1+ sockets": 0.10418,
     "2+ sockets": 0.027468,
-    "3+ sockets": 0.934142,
+    "3+ sockets": 0.934143,
     "ar": 0.0003,
     "corrupted": -0.153938,
     "crafted": 0.251182,
@@ -367,8 +367,8 @@
     "fractured": 0.182555,
     "ilvl": 0.105371,
     "quality": 0.510911,
-    "quality past 20": 0.734286,
-    "runes": 0.349373,
+    "quality past 20": 0.734287,
+    "runes": 0.349374,
     "tier 1": 0.187965
    }
   },
@@ -402,16 +402,16 @@
     "#% to maximum lightning resistance": [0.4152, 0.4603, 3.0]
    },
    "rest": {
-    "1+ sockets": 0.396234,
+    "1+ sockets": 0.396235,
     "2+ sockets": 0.818835,
     "ar": 0.00089,
     "corrupted": 0.210802,
-    "crafted": -0.175334,
+    "crafted": -0.175335,
     "desecrated": 0.102564,
     "es": 0.003447,
     "fractured": 0.38286,
     "ilvl": 0.019878,
-    "quality": 0.554503,
+    "quality": 0.554504,
     "runes": 0.261421,
     "tier 1": 0.271058
    }
@@ -420,53 +420,52 @@
    "items": 916,
    "miss": 2.65,
    "most": 144344,
-   "base": -3.4776,
+   "base": -3.4762,
    "mods": {
-    "# to intelligence": [0.0782, -0.0813, 29.0],
-    "# to level of all minion skills": [0.9992, 0.9992, 1.0],
+    "# to intelligence": [0.0789, -0.082, 29.0],
+    "# to level of all minion skills": [0.9991, 0.9991, 1.0],
     "# to level of all spell skills": [1.2132, 1.2132, 1.0],
-    "# to maximum energy shield": [-0.3976, 0.0325, 77.0],
-    "# to maximum mana": [-0.3436, 0.2425, 88.0],
+    "# to maximum energy shield": [-0.3975, 0.0327, 77.0],
+    "# to maximum mana": [-0.3434, 0.2424, 88.0],
     "# to maximum number of summoned totems which cast spells": [0.0775, 0.0775, 1.0],
-    "#% chance for spell skills to fire # additional projectiles": [0.559, 0.1564, 7.25],
-    "#% chance when collecting an elemental infusion to gain an": [0.1631, 1.0891, 21.0],
-    "#% faster curse activation": [-0.6559, 3.0807, 17.0],
-    "#% increased cast speed": [-0.2378, 0.5924, 24.0],
-    "#% increased cooldown recovery rate": [-0.7091, 0.4306, 24.0],
-    "#% increased critical hit chance for spells": [0.0336, 0.8363, 50.0],
-    "#% increased critical spell damage bonus": [-0.1322, 0.5397, 27.0],
-    "#% increased curse magnitudes": [-0.1259, 0.3831, 14.0],
-    "#% increased energy shield": [-0.4482, 0.2322, 88.0],
-    "#% increased energy shield recharge rate": [0.6021, -0.5362, 21.0],
-    "#% increased mana cost efficiency": [2.2718, -1.4544, 14.0],
-    "#% increased mana regeneration rate": [-0.6427, 0.4845, 55.0],
-    "#% more spell damage": [-0.2329, 1.0182, 18.0],
-    "#% reduced attribute requirements": [-0.6904, 0.0199, 30.0],
-    "#% to chaos resistance": [0.3325, 0.1126, 20.0],
-    "#% to cold and chaos resistances": [-0.4027, 0.4307, 17.0],
-    "#% to cold resistance": [0.133, 0.0861, 34.0],
-    "#% to fire and chaos resistances": [0.4532, -0.0529, 15.5],
-    "#% to fire resistance": [-0.4891, 0.8135, 34.0],
-    "#% to lightning and chaos resistances": [0.9167, -0.5791, 14.0],
-    "#% to lightning resistance": [-0.5336, 0.8044, 34.0],
-    "additional elemental infusion of the same type": [0.1631, 0.1631, 1.0],
-    "gain #% of elemental damage as extra cold damage": [-0.6995, 0.4525, 9.0],
-    "invocated spells deal #% more damage": [-0.0423, -0.2112, 22.0],
-    "spell skills have #% increased area of effect": [-2.1898, 1.1128, 14.5]
+    "#% chance for spell skills to fire # additional projectiles": [0.5582, 0.1563, 7.25],
+    "#% chance when collecting an elemental infusion to gain an additional elemental infusion of the same type": [0.6582, 1.4133, 21.0],
+    "#% faster curse activation": [-0.6572, 3.081, 17.0],
+    "#% increased cast speed": [-0.2381, 0.5923, 24.0],
+    "#% increased cooldown recovery rate": [-0.7093, 0.4299, 24.0],
+    "#% increased critical hit chance for spells": [0.0336, 0.8357, 50.0],
+    "#% increased critical spell damage bonus": [-0.1319, 0.539, 27.0],
+    "#% increased curse magnitudes": [-0.1271, 0.3838, 14.0],
+    "#% increased energy shield": [-0.4485, 0.2324, 88.0],
+    "#% increased energy shield recharge rate": [0.602, -0.5366, 21.0],
+    "#% increased mana cost efficiency": [2.2708, -1.4539, 14.0],
+    "#% increased mana regeneration rate": [-0.6427, 0.4838, 55.0],
+    "#% more spell damage": [-0.2326, 1.0179, 18.0],
+    "#% reduced attribute requirements": [-0.6906, 0.0195, 30.0],
+    "#% to chaos resistance": [0.3325, 0.1124, 20.0],
+    "#% to cold and chaos resistances": [-0.403, 0.4305, 17.0],
+    "#% to cold resistance": [0.133, 0.0855, 34.0],
+    "#% to fire and chaos resistances": [0.4523, -0.0531, 15.5],
+    "#% to fire resistance": [-0.4894, 0.8136, 34.0],
+    "#% to lightning and chaos resistances": [0.9159, -0.5797, 14.0],
+    "#% to lightning resistance": [-0.5337, 0.8041, 34.0],
+    "gain #% of elemental damage as extra cold damage": [-0.6992, 0.4519, 9.0],
+    "invocated spells deal #% more damage": [-0.0426, -0.2115, 22.0],
+    "spell skills have #% increased area of effect": [-2.1901, 1.1125, 14.5]
    },
    "rest": {
-    "1+ sockets": 0.324329,
-    "2+ sockets": 1.109215,
-    "corrupted": -0.300205,
-    "crafted": 0.184137,
-    "desecrated": 0.04768,
+    "1+ sockets": 0.324139,
+    "2+ sockets": 1.108967,
+    "corrupted": -0.300152,
+    "crafted": 0.184106,
+    "desecrated": 0.047847,
     "es": 0.006603,
-    "fractured": 0.441987,
-    "ilvl": 0.061123,
-    "quality": 0.753948,
-    "quality past 20": 1.010858,
-    "runes": -0.242657,
-    "tier 1": 0.466113
+    "fractured": 0.442067,
+    "ilvl": 0.06111,
+    "quality": 0.753651,
+    "quality past 20": 1.010673,
+    "runes": -0.242738,
+    "tier 1": 0.46648
    }
   },
   "armour.gloves": {
@@ -526,18 +525,18 @@
    },
    "rest": {
     "1+ sockets": 0.475869,
-    "2+ sockets": 1.090476,
+    "2+ sockets": 1.090477,
     "ar": -0.000372,
-    "corrupted": -0.20424,
+    "corrupted": -0.204241,
     "crafted": -0.068848,
     "desecrated": 0.019724,
     "es": 0.007125,
     "ev": -0.001223,
-    "fractured": 0.246784,
+    "fractured": 0.246785,
     "ilvl": 0.00147,
-    "quality": 0.425809,
+    "quality": 0.42581,
     "runes": -0.09716,
-    "tier 1": 0.210063
+    "tier 1": 0.210064
    }
   },
   "armour.helmet": {
@@ -583,18 +582,18 @@
     "skills generate # glory when you warcry": [-1.5467, 2.2759, 5.0]
    },
    "rest": {
-    "1+ sockets": 0.613777,
+    "1+ sockets": 0.613778,
     "2+ sockets": 1.14519,
     "ar": 0.002242,
     "corrupted": -0.070565,
-    "crafted": -0.211036,
+    "crafted": -0.211037,
     "desecrated": 0.039974,
     "es": 0.008916,
     "ev": 0.004968,
     "fractured": 0.03989,
     "ilvl": 0.071543,
     "quality": 0.532411,
-    "quality past 20": 0.896371,
+    "quality past 20": 0.896372,
     "runes": -0.075634,
     "tier 1": 0.09182
    }
@@ -610,7 +609,7 @@
     "# to level of all projectile skills": [0.7549, 0.7549, 1.0],
     "#% increased attack speed": [0.4083, 0.64, 14.0],
     "#% increased critical damage bonus for attack damage": [-0.7755, 1.2552, 26.0],
-    "#% increased critical hit chance for attacks": [-0.1197, 0.6886, 26.0],
+    "#% increased critical hit chance for attacks": [-0.1197, 0.6887, 26.0],
     "#% increased damage with bow skills": [-0.312, 1.2802, 37.0],
     "#% increased mana cost efficiency": [-0.8799, 1.2143, 7.0],
     "#% increased projectile speed": [0.0426, 0.3768, 32.0],
@@ -624,7 +623,7 @@
     "gain # mana per enemy killed": [0.1553, -0.5156, 17.0],
     "increases and reductions to projectile speed also apply to damage with bows": [0.2398, 0.2398, 1.0],
     "projectile attacks have a #% chance to fire two additional projectiles while moving": [0.2251, -0.5182, 10.0],
-    "projectiles deal #% increased damage with hits against enemies further than #m": [0.3233, -1.4528, 14.5],
+    "projectiles deal #% increased damage with hits against enemies further than #m": [0.3233, -1.4529, 14.5],
     "projectiles deal #% increased damage with hits against enemies within #m": [-1.1393, 1.3269, 15.0],
     "projectiles have #% increased critical damage bonus against enemies within #m": [1.1661, -1.0449, 12.0],
     "projectiles have #% increased critical hit chance against enemies further than #m": [0.0656, 0.2436, 15.0]
@@ -635,7 +634,7 @@
     "desecrated": 0.038555,
     "fractured": 0.235007,
     "ilvl": 0.014216,
-    "tier 1": 0.393697
+    "tier 1": 0.393698
    }
   },
   "armour.targe": {
@@ -669,16 +668,16 @@
    },
    "rest": {
     "1+ sockets": 0.094374,
-    "2+ sockets": 0.8303,
+    "2+ sockets": 0.830301,
     "ar": 0.000324,
-    "corrupted": 0.344174,
+    "corrupted": 0.344175,
     "desecrated": 0.360074,
     "ev": 0.000358,
     "fractured": 0.242935,
     "ilvl": 0.030957,
     "quality": 0.273514,
-    "runes": 0.348936,
-    "tier 1": 0.161118
+    "runes": 0.348937,
+    "tier 1": 0.161119
    }
   },
   "armour.towershield": {
@@ -711,7 +710,7 @@
    },
    "rest": {
     "1+ sockets": 0.763694,
-    "2+ sockets": 1.272598,
+    "2+ sockets": 1.272599,
     "ar": 0.002286,
     "corrupted": -0.517227,
     "crafted": -0.398064,
@@ -719,8 +718,8 @@
     "fractured": 0.183155,
     "ilvl": -0.07832,
     "quality": 0.086148,
-    "quality past 20": 1.252018,
-    "runes": 0.454133,
+    "quality past 20": 1.252019,
+    "runes": 0.454134,
     "tier 1": 0.512552
    }
   },
@@ -872,9 +871,9 @@
    },
    "rest": {
     "corrupted": 0.31813,
-    "crafted": 0.43876,
+    "crafted": 0.438761,
     "desecrated": 0.281871,
-    "fractured": 0.531781,
+    "fractured": 0.531782,
     "ilvl": 0.001368,
     "quality": 0.533385
    }
@@ -909,7 +908,7 @@
     "always poison on hit with attacks": [-0.3615, -0.3615, 1.0],
     "bow attacks have #% surpassing chance to fire an additional projectile": [0.4182, 0.5358, 135.5],
     "companions have #% increased attack speed": [-0.291, -0.1056, 15.0],
-    "gain # life per enemy killed": [0.2242, -0.0976, 52.0],
+    "gain # life per enemy killed": [0.2243, -0.0976, 52.0],
     "gain # mana per enemy killed": [-0.6105, 0.1314, 26.0],
     "grants # life per enemy hit": [-0.4127, 0.0152, 5.0],
     "leeches #% of physical damage as life": [-0.3041, -0.0252, 8.605],
@@ -920,8 +919,8 @@
    },
    "rest": {
     "1+ sockets": 0.031227,
-    "2+ sockets": 0.156828,
-    "3+ sockets": 0.975116,
+    "2+ sockets": 0.156829,
+    "3+ sockets": 0.975117,
     "corrupted": -0.006678,
     "crafted": -0.321301,
     "desecrated": -0.034529,
@@ -930,7 +929,7 @@
     "ilvl": 0.037321,
     "quality": 0.297991,
     "quality past 20": 0.093961,
-    "runes": 0.338577,
+    "runes": 0.338578,
     "tier 1": 0.234251
    }
   },
@@ -987,13 +986,13 @@
    },
    "rest": {
     "1+ sockets": -0.167773,
-    "2+ sockets": 0.271081,
-    "3+ sockets": 0.34868,
+    "2+ sockets": 0.271082,
+    "3+ sockets": 0.348681,
     "corrupted": -0.135037,
     "crafted": -0.022152,
     "desecrated": -0.059742,
     "dps": 0.005762,
-    "fractured": 0.253253,
+    "fractured": 0.253254,
     "ilvl": 0.010686,
     "quality": 0.372572,
     "runes": 0.202879,
@@ -1041,11 +1040,11 @@
     "you can apply # maximum impales on targets": [-0.1436, 0.0422, 25.5]
    },
    "rest": {
-    "1+ sockets": 0.423654,
+    "1+ sockets": 0.423655,
     "2+ sockets": 0.833393,
     "corrupted": 0.352483,
-    "crafted": 0.423587,
-    "desecrated": 0.204412,
+    "crafted": 0.423588,
+    "desecrated": 0.204413,
     "dps": 0.003761,
     "fractured": 0.336493,
     "ilvl": 0.013106,
@@ -1058,7 +1057,7 @@
    "items": 349,
    "miss": 3.32,
    "most": 298289,
-   "base": 6.2323,
+   "base": 6.2322,
    "mods": {
     "# to accuracy rating": [-0.114, 0.0886, 118.0],
     "# to level of all attack skills": [0.1276, 0.1276, 2.0],
@@ -1088,7 +1087,7 @@
     "gain #% of damage as extra lightning damage": [-0.0689, 0.9355, 19.0],
     "gain #% of damage as extra physical damage": [0.5957, 0.0663, 17.0],
     "generate # glory when you kill an enemy": [-1.5332, 1.3207, 1.0],
-    "grants # life per enemy hit": [0.9711, -1.0722, 4.0],
+    "grants # life per enemy hit": [0.9712, -1.0722, 4.0],
     "leeches #% of physical damage as life": [0.7179, -1.2396, 8.355],
     "leeches #% of physical damage as mana": [-0.9685, 0.4479, 7.58],
     "skills which create fissures have a #% chance to create an additional fissure": [-0.6731, 0.6068, 43.0],
@@ -1103,7 +1102,7 @@
     "dps": 0.007178,
     "fractured": 0.247193,
     "ilvl": -0.039237,
-    "quality": 0.79903,
+    "quality": 0.799031,
     "runes": -0.085885,
     "tier 1": 0.556075
    }
@@ -1112,7 +1111,7 @@
    "items": 609,
    "miss": 3.07,
    "most": 247428,
-   "base": 2.0496,
+   "base": 2.0495,
    "mods": {
     "# to accuracy rating": [-0.2962, 0.1757, 130.5],
     "# to dexterity": [0.0959, -0.3401, 26.0],
@@ -1149,16 +1148,16 @@
    },
    "rest": {
     "1+ sockets": 0.225759,
-    "2+ sockets": 0.42643,
+    "2+ sockets": 0.426431,
     "corrupted": -0.014814,
     "crafted": -0.170864,
     "desecrated": 0.21023,
     "dps": 0.003671,
     "fractured": 0.316555,
     "ilvl": -0.002344,
-    "quality": 0.47841,
+    "quality": 0.478411,
     "runes": -0.115177,
-    "tier 1": 0.303428
+    "tier 1": 0.303429
    }
   },
   "weapon.sceptre": {
@@ -1174,7 +1173,7 @@
     "#% increased light radius": [-0.5045, -0.2606, 15.0],
     "#% increased mana regeneration rate": [0.4735, -0.8105, 44.5],
     "#% increased presence area of effect": [0.0072, 0.3835, 66.0],
-    "#% increased spirit": [-0.9005, 2.2142, 46.0],
+    "#% increased spirit": [-0.9005, 2.2143, 46.0],
     "#% reduced attribute requirements": [-0.7654, 0.5675, 30.0],
     "#% surpassing chance to gain a puppet master stack whenever you use a command skill": [-1.4515, 1.9542, 40.0],
     "allies in your presence deal # to # added attack cold damage": [0.5988, 0.0417, 17.5],
@@ -1192,8 +1191,8 @@
     "minions have #% increased maximum life": [0.1338, -0.6138, 43.0]
    },
    "rest": {
-    "1+ sockets": 0.204964,
-    "2+ sockets": 0.906318,
+    "1+ sockets": 0.204965,
+    "2+ sockets": 0.906319,
     "corrupted": -0.025478,
     "crafted": -0.015328,
     "desecrated": 0.115651,
@@ -1201,7 +1200,7 @@
     "ilvl": 0.017594,
     "quality": 0.27118,
     "runes": 0.682448,
-    "tier 1": 0.380666
+    "tier 1": 0.380667
    }
   },
   "weapon.spear": {
@@ -1252,9 +1251,9 @@
    },
    "rest": {
     "1+ sockets": 0.282121,
-    "2+ sockets": 1.095178,
+    "2+ sockets": 1.095179,
     "corrupted": -0.167826,
-    "crafted": 0.186931,
+    "crafted": 0.186932,
     "desecrated": 0.040896,
     "dps": 0.00342,
     "fractured": 0.247119,
@@ -1310,14 +1309,14 @@
    "rest": {
     "1+ sockets": 0.102196,
     "2+ sockets": 0.843678,
-    "3+ sockets": 1.370266,
+    "3+ sockets": 1.370267,
     "crafted": -0.151833,
     "desecrated": 0.177687,
     "fractured": 0.329625,
     "ilvl": 0.039011,
     "quality": 0.687488,
     "runes": -0.503326,
-    "tier 1": 0.405402
+    "tier 1": 0.405403
    }
   },
   "weapon.talisman": {
@@ -1362,15 +1361,15 @@
    "rest": {
     "1+ sockets": 0.162063,
     "2+ sockets": 0.264531,
-    "corrupted": 0.441736,
+    "corrupted": 0.441737,
     "crafted": 0.340881,
     "desecrated": 0.156293,
     "dps": 0.001501,
     "fractured": 0.241676,
     "ilvl": 0.009092,
     "quality": 0.514931,
-    "quality past 20": 0.999809,
-    "runes": 0.646789,
+    "quality past 20": 0.99981,
+    "runes": 0.64679,
     "tier 1": 0.174537
    }
   },
@@ -1378,7 +1377,7 @@
    "items": 350,
    "miss": 3.47,
    "most": 249695,
-   "base": 0.58,
+   "base": 0.5799,
    "mods": {
     "# to accuracy rating": [-0.1074, -0.1041, 122.0],
     "# to dexterity": [-0.3117, 0.0094, 26.0],
@@ -1409,15 +1408,15 @@
    "rest": {
     "1+ sockets": 0.108793,
     "2+ sockets": 0.325271,
-    "3+ sockets": 0.242684,
+    "3+ sockets": 0.242685,
     "corrupted": 0.413659,
-    "crafted": 0.394052,
+    "crafted": 0.394053,
     "desecrated": 0.152593,
     "dps": 0.002952,
     "fractured": 0.265164,
     "ilvl": 0.025654,
-    "quality": 0.399945,
-    "quality past 20": 2.121605,
+    "quality": 0.399946,
+    "quality past 20": 2.121606,
     "runes": 0.205697,
     "tier 1": 0.304158
    }
@@ -1473,7 +1472,7 @@
     "dps": 0.003619,
     "fractured": 0.266355,
     "ilvl": 0.021364,
-    "quality": 0.636311,
+    "quality": 0.636312,
     "runes": 0.168296,
     "tier 1": 0.21896
    }
@@ -1492,7 +1491,7 @@
     "# to strength": [-0.1073, -0.0421, 28.0],
     "#% chance when you gain a frenzy charge to gain an additional frenzy charge": [-0.141, 0.1401, 44.0],
     "#% increased attack speed": [0.0561, 0.2717, 17.5],
-    "#% increased critical hit chance": [-0.0085, 0.3443, 31.0],
+    "#% increased critical hit chance": [-0.0085, 0.3444, 31.0],
     "#% increased damage if you have used a skill from ready stance recently": [0.157, 0.1825, 91.0],
     "#% increased elemental damage with attacks": [-0.0787, 0.4545, 100.0],
     "#% increased light radius": [-0.1461, -0.3105, 15.0],
@@ -1519,9 +1518,9 @@
     "your sand disks are vampiric": [-0.0799, -0.0799, 1.0]
    },
    "rest": {
-    "1+ sockets": 0.530105,
+    "1+ sockets": 0.530106,
     "2+ sockets": 0.214235,
-    "3+ sockets": 0.903797,
+    "3+ sockets": 0.903798,
     "corrupted": -0.247596,
     "crafted": -0.093557,
     "desecrated": 0.174986,
@@ -1538,7 +1537,7 @@
    "items": 876,
    "miss": 3.02,
    "most": 124055,
-   "base": -2.1649,
+   "base": -2.165,
    "mods": {
     "# to intelligence": [0.3152, 0.1371, 27.0],
     "# to level of all chaos spell skills": [0.3952, 0.7974, 3.0],
@@ -1555,7 +1554,7 @@
     "#% increased chance to shock": [-0.3172, 0.1205, 86.0],
     "#% increased cost efficiency": [0.3143, 1.4129, 8.0],
     "#% increased critical hit chance for spells": [-0.4637, 1.2622, 48.0],
-    "#% increased critical spell damage bonus": [-1.1172, 1.4946, 26.0],
+    "#% increased critical spell damage bonus": [-1.1173, 1.4946, 26.0],
     "#% increased curse magnitudes": [0.3998, 0.5948, 18.0],
     "#% increased damage over time": [0.2906, -0.1202, 83.0],
     "#% increased decay inflicted": [-0.3519, 0.3283, 35.0],
@@ -1586,14 +1585,14 @@
    },
    "rest": {
     "1+ sockets": 0.063353,
-    "2+ sockets": 1.354863,
+    "2+ sockets": 1.354864,
     "corrupted": 0.254136,
     "crafted": -0.130782,
     "desecrated": 0.00608,
-    "fractured": 0.465872,
+    "fractured": 0.465873,
     "ilvl": 0.044405,
     "quality": 0.241152,
-    "runes": 0.498379,
+    "runes": 0.49838,
     "tier 1": 0.358559
    }
   },
@@ -1601,7 +1600,7 @@
    "items": 799,
    "miss": 3.67,
    "most": 83007,
-   "base": -2.0672,
+   "base": -2.0673,
    "mods": {
     "# to accuracy rating": [-0.18, 0.1442, 119.0],
     "# to dexterity": [-0.463, 0.2742, 28.0],

@@ -286,6 +286,10 @@ corruption and a fractured, crafted, desecrated or tier 1 mod have
 figures of their own. So do quality, rune sockets and having runes in them,
 as far as at least 15 of the slot's listings have them. Those say what such
 items ask, not what adding quality to one would earn.
+The base's name and what it gives by itself have no figure: on about 8,000
+rares picked at random, prices were no better with one (2027-01-01). They did
+look better on the whole set, but only because part of it had been gathered
+per base at a set price.
 The product is the `mods` row, and it costs no search.
 
 The tables are fitted on about 16,200 rares listed in the first days of
