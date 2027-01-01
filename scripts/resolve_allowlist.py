@@ -372,11 +372,16 @@ def expand_patterns(stats):
 # the global id for a helmet mod matches nothing, which is how a 20ex helmet
 # priced at 0.2ex.
 LOCAL_SUFFIX = " (Local)"
+# The table names this twin no differently from the global stat. Told apart by
+# 774 listings, 2027-01-01: every weapon carries it, and nothing else does.
+UNMARKED_LOCAL = {"#% increased Critical Hit Chance": "explicit.stat_2375316951"}
+# Filed as a jewel's, and the one id every listing had, rings and amulets too.
+MORE_IDS = {"Recover #% of maximum Mana on Kill": ["explicit.stat_1604736568"]}
 
 
 def local_variants(stats):
     """Canonical text -> local stat id, for stats that have a local twin."""
-    out = {}
+    out = dict(UNMARKED_LOCAL)
     for group in stats["result"]:
         if group["id"] != "explicit":
             continue
@@ -508,6 +513,7 @@ def main():
                 missing.append((category, text))
                 continue
             counts[how] = counts.get(how, 0) + 1
+            ids = list(dict.fromkeys(ids + MORE_IDS.get(text, [])))
             # Ambiguity is a property of the ids, not of how we found them —
             # a locked entry with two ids is still ambiguous and must say so.
             is_ambiguous = len(ids) > 1

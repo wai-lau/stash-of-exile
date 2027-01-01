@@ -15,6 +15,13 @@ from sox.valuation.rolls import parse_values
 # Categories where a defence/speed mod belongs to the item itself, so the
 # LOCAL stat id applies. On jewellery and jewels the same text is global.
 LOCAL_CATEGORY_PREFIXES = ("armour.", "weapon.")
+# These belong to a weapon only. The same words on gloves, a helmet or a quiver
+# are for whatever its wearer hits with: 272 of 272 listings, 2027-01-01.
+WEAPON_LOCAL = {
+    "explicit.stat_210067635",     # increased Attack Speed
+    "explicit.stat_691932474",     # to Accuracy Rating
+    "explicit.stat_2375316951",    # increased Critical Hit Chance
+}
 
 
 def regroup(ids: tuple[str, ...], group: str) -> tuple[str, ...]:
@@ -45,6 +52,7 @@ SLOT_IDS = {
     "explicit.stat_586295982": ("weapon.wand",),                      # more Spell Damage
     "explicit.stat_3217704906": ("armour.focus", "armour.shield"),
     "explicit.stat_1416292992": ("accessory.belt",),                  # Charm Slots
+    "explicit.stat_1604736568": ("jewel", "accessory."),              # Mana on Kill
 }
 
 
@@ -58,7 +66,8 @@ def stat_ids_for(entry: ModEntry, category: str) -> tuple[str, ...]:
     """
     if category in RELIC_MODS:
         return entry.relic_ids
-    if entry.local_ids and category.startswith(LOCAL_CATEGORY_PREFIXES):
+    if entry.local_ids and category.startswith(
+            "weapon." if WEAPON_LOCAL.intersection(entry.local_ids) else LOCAL_CATEGORY_PREFIXES):
         return entry.local_ids
     ids = tuple(entry.ids)
     if len(ids) > 1:

@@ -115,6 +115,7 @@ def test_ambiguous_ids_are_all_kept():
 
 
 @pytest.mark.parametrize("script, table, listing", [
+    ("resolve_allowlist", "mod_allowlist", "trade2_stats"),
     ("resolve_notables", "notables", "trade2_stats"),
     ("resolve_flag_mods", "flag_mods", "trade2_stats"),
     ("resolve_split_mods", "split_mods", "trade2_stats"),

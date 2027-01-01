@@ -2,11 +2,14 @@
 
 from pathlib import Path
 
+import pytest
+
 from sox import itemtext
 from sox.valuation.allowlists import load_bases, load_mods, load_notables
 from sox.valuation.categories import category_for
 from sox.valuation.mods import build_index
 from sox.valuation.query import build_query
+from sox.valuation.stat_filters import stat_ids_for
 
 FIXTURES = Path(__file__).parent / "fixtures" / "items"
 MODS = build_index(load_mods())
@@ -289,3 +292,25 @@ def test_rune_mods_are_neither_scored_nor_searched():
     )
     assert "36% increased Physical Damage" not in item_mods(item)
     assert "36% increased Physical Damage" not in searchable_mods(item)
+
+
+@pytest.mark.parametrize("text, weapon, elsewhere", [
+    ("#% increased Critical Hit Chance", "explicit.stat_2375316951", "explicit.stat_587431675"),
+    ("#% increased Attack Speed", "explicit.stat_210067635", "explicit.stat_681332047"),
+    ("# to Accuracy Rating", "explicit.stat_691932474", "explicit.stat_803737631"),
+])
+def test_only_a_weapon_carries_these_as_its_own(text, weapon, elsewhere):
+    """Read off 18,697 listings on 2027-01-01. Under the other id a search finds
+    no weapon with crit, and no gloves or quiver with attack speed."""
+    entry = MODS[text.lower()]
+    for category in ("weapon.dagger", "weapon.bow"):
+        assert stat_ids_for(entry, category) == (weapon,)
+    for category in ("armour.gloves", "armour.quiver", "armour.helmet", "accessory.ring",
+                     "jewel"):
+        assert stat_ids_for(entry, category) == (elsewhere,)
+
+
+def test_mana_on_kill_is_asked_for_under_the_id_listings_have():
+    entry = MODS["recover #% of maximum mana on kill"]
+    for category in ("jewel", "accessory.ring"):
+        assert stat_ids_for(entry, category) == ("explicit.stat_1604736568",)

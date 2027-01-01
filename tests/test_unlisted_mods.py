@@ -20,6 +20,7 @@ from sox.valuation.candidates import item_mods
 from sox.valuation.mods import build_index, match_mod, score_mods, unlisted_mods
 from sox.valuation.categories import category_for
 from sox.valuation.query import build_query, explain_query
+from sox.valuation.stat_filters import stat_ids_for
 
 STATS = json.load(gzip.open(
     Path(__file__).parent / "fixtures" / "trade2_stats.json.gz", "rt"))
@@ -202,3 +203,9 @@ def test_the_implicit_of_a_base_asks_for_the_worst_drawback_it_can_have():
     values = [f["value"] for g in build_query(item, "weapon.talisman", INDEX, {})["query"]["stats"]
               for f in g["filters"]]
     assert values == [{"max": 25}]
+
+
+def test_a_defence_stays_the_armours_own():
+    entry = INDEX["# to evasion rating"]
+    assert stat_ids_for(entry, "armour.gloves") == ("explicit.stat_53045048",)
+    assert stat_ids_for(entry, "accessory.ring") == ("explicit.stat_2144192055",)
