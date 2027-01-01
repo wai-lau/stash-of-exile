@@ -265,6 +265,12 @@ def _flag(line: str) -> str | None:
     return key if key in FLAGS else None
 
 
+# "Require 2 additional enemies to be Surrounded" is a mod, and so is "Left ring
+# slot: Projectiles from Spells Fork", colon and all.
+REQUIREMENTS = re.compile(r"^Require(?:s|ments)\b")
+RING_SLOT = re.compile(r"^(?:Left|Right) ring slot: ", re.I)
+
+
 def _parse_section(section: list[str], item: dict) -> None:
     from sox.modlines import rejoin
 
@@ -296,7 +302,7 @@ def _parse_section(section: list[str], item: dict) -> None:
     # "Requires:" on one line, or a "Requirements:" header with the values
     # beneath it. Matching only the first spelling let the second fall through
     # and land "Level: 78" in the property list.
-    if section[0].startswith("Requir") and section[0] not in rejoined:
+    if REQUIREMENTS.match(section[0]) and section[0] not in rejoined:
         item["requirements"] = parse_requirements(section)
         return
     note = NOTE_LINE.match(section[0].strip())
@@ -320,7 +326,7 @@ def _parse_section(section: list[str], item: dict) -> None:
     matched_property = False
     leftover = []
     for line in section:
-        if ":" not in line or line in rejoined:
+        if ":" not in line or line in rejoined or RING_SLOT.match(line):
             leftover.append(line)
             continue
         key, value = line.split(":", 1)

@@ -6,6 +6,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, replace
 
 from sox.valuation.allowlists import ModEntry
+from sox.valuation.categories import category_for
 from sox.valuation.classify import Rarity, rarity_of
 from sox.valuation.defences import defence_seed
 from sox.valuation.equipment import defence_mod_texts
@@ -16,6 +17,7 @@ from sox.valuation.mods import (
     match_less,
     match_mod,
     matched,
+    normalize_mod,
     select_synergistic,
     strip_annotation,
     survival_class,
@@ -112,6 +114,9 @@ def _searchable(item: dict, index: dict[str, ModEntry], notables: dict[str, tupl
         entry = match_mod(text, index) or match_less(text, index)
         if entry is None:
             continue  # never guess a stat id
+        if _pooled(entry, item) and (text in (item.get("implicitMods") or [])
+                                     or any(e.ids == entry.ids for _, _, e in scored)):
+            continue  # one line asks for them all, and never the base's own
         # A COPY per occurrence, because the allowlist hands back one shared
         # entry per wording and an item can carry that wording twice: an Iron
         # Ring's implicit and its Flaring prefix are both "Adds # to #
@@ -138,8 +143,21 @@ def _any_of(ids: Sequence[str], value: dict, text: str) -> Row:
     return {"type": "count", "value": {"min": 1}, "filters": filters}, [text]
 
 
+def _pooled(entry: ModEntry, item: dict) -> bool:
+    """A mod the site counts from every source at once: movement speed, save
+    on a relic, where it is a stat of its own."""
+    return category_for(item) not in RELIC_MODS \
+        and entry.ids[:1] == ["pseudo.pseudo_increased_movement_speed"]
+
+
 def _mod_row(item: dict, category: str, entry: ModEntry, text: str) -> Row | None:
     """One mod as a stat filter, or None when no id can ask for it."""
+    if _pooled(entry, item):
+        # 30% on boots with 5% more from a corruption is 35% to the site.
+        lines = [t for t in searchable_mods(item) if normalize_mod(t) == normalize_mod(text)]
+        ranges = {} if rarity_of(item) is Rarity.UNIQUE else item.get("modRanges") or {}
+        total = sum(min(ranges.get(t) or parse_values(t)) for t in lines)
+        return _any_of(entry.ids, {"min": round(total, 2)}, entry.text)
     # None when the mod has no roll: a listing carries "Immune to Chill" or not.
     minimum = filter_value(entry.text, parse_values(text))
     # A roll one point under ours is the same good at the same tier, so
@@ -171,6 +189,8 @@ def _mod_row(item: dict, category: str, entry: ModEntry, text: str) -> Row | Non
     # enchant returned thousands.
     if text in (item.get("enchantMods") or []):
         ids = regroup(ids, "enchant")
+    elif ids[0].startswith("enchant."):
+        return None     # the wording is a corruption's alone, and this is none
     elif text in (item.get("implicitMods") or []):
         # The implicit twin is a different stat id, not a prefix swap on
         # the same one, so it comes from the allowlist rather than

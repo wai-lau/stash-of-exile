@@ -445,7 +445,7 @@ books above are the opposite case, with nothing at `securable`.
 | DPS | `min` | Total only, **runes removed**, the same as the defences. Not pdps/edps: splitting it pins the damage source. |
 | Granted skill | `min` | At its own level. Exempt from the widening ladder. |
 | Pseudo totals | `min` | Summed at each contributor's *floor*, from the item's own lines — the ones that open with the roll. A line that opens with its subject is that subject's: "Minions have +25% to all Elemental Resistances" was summed three times into a Ruby Ring's total and the ring priced as an 89-resistance minion ring at 40 divine. A buyer filters total resistance, not its sources. A stat GGG totals is **always** searched as that total and never as its mods: two filters ANDed are stricter than the sum they make, so searching them apart narrows what the total exists to widen. A total that serves no buyer of this item is still searched, behind the archetype: defence totals (resistances, life) are generic value every buyer pays for and outlive the mods serving some other buyer, while an off-archetype attribute total — the Intelligence that once moved a 3ex quarterstaff to a 50ex median — sits at the very back and is dropped first. |
-| Explicit mods | `min` | The floor of the roll's own range — a point lower is the same good at the same tier. Measured on a five-mod ring: minimums at the exact rolls matched 0 listings (every near-copy rolled a point under somewhere; leech 7.76 against 7.81) and the ladder fell through to a 1 ex junk floor, while the same-tier market sat at 3–20 ex. Added-damage mods filter on the average of the two numbers, at the actual roll — the range of the average is not known. On a unique, the actual roll — there is no same-tier near-copy of a unique, only a worse one, and the roll is what escalated it. |
+| Explicit mods | `min` | The floor of the roll's own range; on a unique, the actual roll. Several numbers in one mod: their average. See below. |
 | A drawback | `max` | At most ours, where less is better: damage taken from blocked hits, charges used, seconds to a cooldown. |
 | Attack speed, accuracy, crit | `min` | A weapon's own stat, or the wearer's anywhere else. Flat defences: the armour's own, or the wearer's. |
 | Implicits | `min` | The *floor* of the range: it comes with the base, and the buyer wants the base. Charm slots at ours, as a second one is paid for. |
@@ -454,6 +454,15 @@ books above are the opposite case, with nothing at `securable`.
 | Corrupted, sanctified | `= No` | Only when ours is neither. Once touched, the whole market is comparable again. |
 | Rune sockets | `min` | A floor like the defences: a listing with fewer sockets is a worse item wearing our numbers, whatever else it shows. Counted from the "Sockets: S S" line — a meta gem's G sockets are not rune sockets. |
 | Attacks/sec, crit | — | Traded off against damage rather than added to it. |
+
+An explicit mod is asked for from the floor of its range, as a point lower is
+the same good at the same tier. Measured on a five-mod ring: minimums at the
+exact rolls matched 0 listings (every near-copy rolled a point under somewhere;
+leech 7.76 against 7.81) and the ladder fell through to a 1 ex junk floor,
+while the same-tier market sat at 3–20 ex. A mod with two or more numbers is
+asked for at the average it has, because the range of the average is not known.
+A unique has no same-tier near-copy, only a worse one, and the roll is what
+escalated it, so its actual roll is asked for.
 
 Quality under 20% is no difference, since a whetstone takes any listing
 there. Past it, quality cannot be bought. The filters file armour, evasion,
@@ -533,7 +542,18 @@ shield or targe. The site's "Any Shield" also returns foci and bucklers.
 Anything covered by an equipment filter stops being a stat filter, or it
 is asked for twice. Stat ids are group-scoped: `implicit.`, `enchant.`
 and `explicit.` are different tables for the same numeric stat, and
-asking the wrong one silently matches nothing.
+asking the wrong one silently matches nothing. The explicit id does find
+fractured, crafted and desecrated mods.
+
+Movement speed is asked for as the site's total: the affix, a corruption
+and the base's own together. A speed that only the base gives is not asked
+for, like most of what a base gives by itself. The report lists those mods
+as unsearchable.
+
+`tests/test_every_mod.py` runs every mod on the site's list through the
+search, and one listed example of each mod on each slot. A mod asked for
+under another's id, with a number the listing itself fails, or left out
+without a word turns it red.
 
 #### The site's limit on one search
 

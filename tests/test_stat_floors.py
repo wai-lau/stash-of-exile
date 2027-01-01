@@ -316,10 +316,18 @@ def test_mana_on_kill_is_asked_for_under_the_id_listings_have():
         assert stat_ids_for(entry, category) == ("explicit.stat_1604736568",)
 
 
-def test_speed_from_a_corruption_is_asked_for_as_the_total_it_adds_to():
-    """`enchant.pseudo_increased_movement_speed` is no id of the site's."""
-    text = "3% increased Movement Speed"
-    boots = {"rarity": "rare", "itemClass": "Boots", "name": "x", "baseType": "y",
-             "enchantMods": [text]}
-    assert build_query(boots, "armour.boots", MODS, {})["query"]["stats"][0]["filters"] == [
-        {"id": "pseudo.pseudo_increased_movement_speed", "value": {"min": 3}}]
+@pytest.mark.parametrize("rarity, floor", [("rare", 25 + 3 + 10), ("unique", 30 + 5 + 10)])
+def test_movement_speed_is_asked_for_as_the_total_the_site_counts(rarity, floor):
+    """From an affix, a corruption and the base at once: of 911 boots with 30%
+    and 5% more from a corruption, all 911 passed 35% (live, 2027-01-01)."""
+    affix, corruption, base = (f"{n}% increased Movement Speed" for n in (30, 5, 10))
+    boots = {"rarity": rarity, "itemClass": "Boots", "name": "x", "baseType": "y",
+             "explicitMods": [affix], "enchantMods": [corruption], "implicitMods": [base],
+             "modRanges": {affix: (30, 25, 30), corruption: (5, 3, 5)}}
+    speed = "pseudo.pseudo_increased_movement_speed"
+
+    def asked(item):
+        return [f for g in build_query(item, "armour.boots", MODS, {})["query"]["stats"]
+                for f in g["filters"] if f["id"] == speed]
+    assert asked(boots) == [{"id": speed, "value": {"min": floor}}]
+    assert asked(boots | {"explicitMods": [], "enchantMods": []}) == [], "it is the base's"

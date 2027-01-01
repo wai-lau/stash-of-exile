@@ -75,7 +75,7 @@ def normalize_mod(text: str) -> str:
     text = _NUMBER.sub("#", text)
     text = text.casefold()
     text = re.sub(r"\s+", " ", text).strip()
-    text = re.sub(r"(?<![a-z0-9])\+(?=#)", "", text)
+    text = re.sub(r"(?<![a-z0-9])[+-](?=#)", "", text)
     return _ANNOTATION.sub("", text)
 
 
@@ -105,6 +105,8 @@ def build_index(entries: list[ModEntry]) -> dict[str, ModEntry]:
 # The clipboard shows one wording for both, so the local twin rides on the
 # entry and the item's category picks it (stat_ids_for).
 LOCAL_SUFFIX = " (Local)"
+# What the table adds to tell two stats apart, and no item prints.
+_KIND = re.compile(r" \((?:Global|Charm|Flask|Jewel)\)$")
 
 
 def unlisted_mods(stats: dict, listed: list[ModEntry]) -> list[ModEntry]:
@@ -145,8 +147,16 @@ def unlisted_mods(stats: dict, listed: list[ModEntry]) -> list[ModEntry]:
         if text.endswith(LOCAL_SUFFIX):
             local[normalize_mod(text[: -len(LOCAL_SUFFIX)])] = entry["id"]
             continue
+        text = _KIND.sub("", text)
+        wordings.setdefault(normalize_mod(text), (text, []))[1].append(entry["id"])
+    # A corruption can give what no affix does, "Immune to Maim" on a jewel.
+    # Under the enchant id alone, so nothing else with the words asks for it.
+    for entry in groups.get("enchant", []):
+        text = " ".join(entry["text"].split())
         key = normalize_mod(text)
-        wordings.setdefault(key, (text, []))[1].append(entry["id"])
+        if not (key in wordings or text.endswith(LOCAL_SUFFIX) or "stat_2954116742" in entry["id"]
+                or NOT_PLAYER_GEAR.search(text)):
+            wordings[key] = (text, [entry["id"]])
 
     out = []
     for key, (text, ids) in wordings.items():

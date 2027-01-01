@@ -124,12 +124,14 @@ def test_a_local_mod_is_asked_for_by_its_local_id_only_where_it_is_local():
     assert stat_ids_for(mod("# to X", ids=["explicit.x"]), "weapon.bow") == ("explicit.x",)
 
 
-def test_a_low_to_high_is_compared_by_its_average():
+def test_a_mod_is_compared_by_the_average_of_its_numbers():
     """Sceptres and thorns too: "1 to 26" is filed as 13.5, and was asked as 1."""
     assert filter_value("Allies in your Presence deal # to # added Damage", [1, 26]) == 13.5
     assert filter_value("# to # Physical Thorns damage", [45, 75]) == 60
     assert filter_value("Adds # to # Fire Damage", [10, 20]) == 15
-    assert filter_value("#% chance to gain # Rage", [10, 20]) == 10
+    assert filter_value("gain # Cold Surge or # Fire Surge", [4, 6]) == 5
+    assert filter_value("Has # to # Physical damage, # to # per Boss's Face Broken",
+                        [8, 12, 3, 4]) == 6.75
     assert filter_value("Adds # to # Fire Damage", [10]) == 10
 
 

@@ -219,19 +219,6 @@ def test_a_defence_is_local_to_armour_only():
         assert stat_ids_for(entry, wearers) == ("explicit.stat_2144192055",)
 
 
-def test_a_mod_is_asked_for_under_the_id_its_slot_is_listed_with():
-    """Wording and id of every mod seen three times or more on a slot, over
-    18,697 listed rares. Crit on a weapon and attack speed on gloves once went
-    out under an id no such listing has, and matched nothing."""
-    seen = json.loads(gzip.decompress(
-        (Path(__file__).parent / "fixtures" / "listed_ids.json.gz").read_bytes()))
-    wrong = [(category, text, ids)
-             for category, mods in seen.items() for text, ids in mods.items()
-             if (entry := INDEX.get(text)) and not set(ids) & set(stat_ids_for(entry, category))
-             and "pseudo.pseudo_increased_movement_speed" not in entry.ids]
-    assert len(seen) > 20 and wrong == []
-
-
 def test_several_of_a_thing_match_the_sites_wording_for_one():
     for text, listed in [("Has 2 Charm Slots", "Has # Charm Slot"),
                          ("Loads 2 additional Bolts", "Loads an additional Bolt"),

@@ -166,7 +166,9 @@ gzip -9nc stats.json > tests/fixtures/trade2_stats.json.gz
 gzip -9nc items.json > tests/fixtures/trade2_items.json.gz
 ```
 
-The tests compare the tables with these recorded lists, so refresh both.
+The tests compare the tables with these recorded lists, so refresh both. They
+also put every mod on the site's list through a search, and fail when one is
+asked for under another mod's id.
 
 `mod_worth.json` is fitted from a file of listed rares, one JSON object a line
 (the script's header has the format):

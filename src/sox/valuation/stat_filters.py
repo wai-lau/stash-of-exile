@@ -32,10 +32,10 @@ def regroup(ids: tuple[str, ...], group: str) -> tuple[str, ...]:
     `enchant.stat_1315743832` are the same stat sourced two ways, and asking
     the wrong one returns nothing rather than erroring. The allowlist resolves
     every id from the explicit table, so a mod that reached the item by
-    another route has to be re-pointed. A pseudo id counts every source.
+    another route has to be re-pointed. Not a fractured, crafted or desecrated
+    one: the explicit id finds those too (12 of 12 searches, 2027-01-01).
     """
-    return tuple(i if i.startswith("pseudo.") else f"{group}.{i.split('.', 1)[-1]}"
-                 for i in ids)
+    return tuple(f"{group}.{i.split('.', 1)[-1]}" for i in ids)
 
 
 RELIC = "sanctum.relic"
@@ -53,7 +53,6 @@ SLOT_IDS = {
     "explicit.stat_2897413282": ("armour.", "weapon."),
     "explicit.stat_586295982": ("weapon.wand",),                      # more Spell Damage
     "explicit.stat_3217704906": ("armour.focus", "armour.shield"),
-    "explicit.stat_1416292992": ("accessory.belt",),                  # Charm Slots
     "explicit.stat_1604736568": ("jewel", "accessory."),              # Mana on Kill
 }
 
@@ -84,9 +83,9 @@ def stat_ids_for(entry: ModEntry, category: str) -> tuple[str, ...]:
 # numbers, verified live: min=121 returns 29 results, min=152 (the average)
 # returns 8. Passing the low roll asks for items at least as good as the
 # BOTTOM of the range, which is not the same question.
-# True of every "# to #": thorns, and what a sceptre's allies deal. "1 to 26
-# added Attack Lightning Damage" went out as 1, which any copy passes.
-RANGE_WORDS = re.compile(r"# to #")
+# True of every mod with more than one number, a range or not. "Gain 4 Cold
+# Surges or 6 Fire Surges" is filed as 5, and Facebreaker's "8 to 12 Physical
+# damage, +3 to +4 per Boss's Face Broken" as 6.75 (live, 2027-01-01).
 _SLOT = re.compile(r"#|\d+(?:\.\d+)?")
 
 
@@ -105,9 +104,9 @@ def rolled_values(entry_text: str, values: list[float]) -> list[float]:
 def filter_value(entry_text: str, values: list[float]) -> float | None:
     """The number the trade API compares this mod against, None for no roll."""
     values = rolled_values(entry_text, values)
-    if RANGE_WORDS.search(entry_text) and len(values) >= 2:
-        return (values[0] + values[1]) / 2
-    return values[0] if values else None
+    if "-#" in entry_text:      # the minus is in the wording, not in the number
+        values = [abs(value) for value in values]
+    return sum(values) / len(values) if values else None
 
 
 def redoable_instills(item: dict) -> set[str]:
@@ -190,7 +189,9 @@ def flag_stat_ids(item: dict, text: str) -> tuple[str, ...] | None:
     """
     if text in (item.get("implicitMods") or []):
         return _flag_ids()["implicit"].get(normalize_mod(text))
-    if rarity_of(item) is not Rarity.UNIQUE or parse_values(text):
+    # What a corruption gave is no unique's identity, and has an id of its own.
+    if (rarity_of(item) is not Rarity.UNIQUE or parse_values(text)
+            or text in (item.get("enchantMods") or [])):
         return None
     return _flag_ids()["explicit"].get(normalize_mod(text))
 
