@@ -12,9 +12,10 @@ from sox.valuation.classify import ItemClass, Rarity, classify, rarity_of
 from sox.valuation.mods import match_mod, normalize_mod
 from sox.valuation.rolls import parse_values
 
-# Categories where a defence/speed mod belongs to the item itself, so the
-# LOCAL stat id applies. On jewellery and jewels the same text is global.
-LOCAL_CATEGORY_PREFIXES = ("armour.", "weapon.")
+# Where a defence belongs to the item itself and takes the LOCAL stat id. A
+# quiver or a weapon has none of its own: under the local id 0 of 8,706
+# Rearguards and 0 of 7,196 Daevata's Winds matched (2027-01-01).
+ARMOUR, QUIVER = "armour.", "armour.quiver"
 # These belong to a weapon only. The same words on gloves, a helmet or a quiver
 # are for whatever its wearer hits with: 272 of 272 listings, 2027-01-01.
 WEAPON_LOCAL = {
@@ -67,8 +68,9 @@ def stat_ids_for(entry: ModEntry, category: str) -> tuple[str, ...]:
     """
     if category in RELIC_MODS:
         return entry.relic_ids
-    if entry.local_ids and category.startswith(
-            "weapon." if WEAPON_LOCAL.intersection(entry.local_ids) else LOCAL_CATEGORY_PREFIXES):
+    own = (category.startswith("weapon.") if WEAPON_LOCAL.intersection(entry.local_ids)
+           else category.startswith(ARMOUR) and category != QUIVER)
+    if entry.local_ids and own:
         return entry.local_ids
     ids = tuple(entry.ids)
     if len(ids) > 1:

@@ -111,10 +111,16 @@ def test_a_listing_whose_defence_is_all_rune_has_none_left():
 
 
 def test_a_local_mod_is_asked_for_by_its_local_id_only_where_it_is_local():
-    entry = mod("# to Accuracy", ids=["explicit.global"], local_ids=("explicit.local",))
-    assert stat_ids_for(entry, "weapon.bow") == ("explicit.local",)
-    assert stat_ids_for(entry, "armour.gloves") == ("explicit.local",)
-    assert stat_ids_for(entry, "accessory.ring") == ("explicit.global",)
+    weapons = mod("# to Accuracy", ids=["explicit.worn"],
+                  local_ids=("explicit.stat_691932474",))
+    armours = mod("# to Armour", ids=["explicit.worn"], local_ids=("explicit.own",))
+    for category, accuracy, armour in [
+            ("weapon.bow", "explicit.stat_691932474", "explicit.worn"),
+            ("armour.gloves", "explicit.worn", "explicit.own"),
+            ("armour.quiver", "explicit.worn", "explicit.worn"),
+            ("accessory.ring", "explicit.worn", "explicit.worn")]:
+        assert stat_ids_for(weapons, category) == (accuracy,)
+        assert stat_ids_for(armours, category) == (armour,)
     assert stat_ids_for(mod("# to X", ids=["explicit.x"]), "weapon.bow") == ("explicit.x",)
 
 

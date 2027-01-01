@@ -205,10 +205,11 @@ def test_the_implicit_of_a_base_asks_for_the_worst_drawback_it_can_have():
     assert values == [{"max": 25}]
 
 
-def test_a_defence_stays_the_armours_own():
+def test_a_defence_is_local_to_armour_only():
     entry = INDEX["# to evasion rating"]
     assert stat_ids_for(entry, "armour.gloves") == ("explicit.stat_53045048",)
-    assert stat_ids_for(entry, "accessory.ring") == ("explicit.stat_2144192055",)
+    for wearers in ("accessory.ring", "armour.quiver", "weapon.spear"):
+        assert stat_ids_for(entry, wearers) == ("explicit.stat_2144192055",)
 
 
 def test_a_mod_is_asked_for_under_the_id_its_slot_is_listed_with():
