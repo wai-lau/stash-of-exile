@@ -31,9 +31,10 @@ def regroup(ids: tuple[str, ...], group: str) -> tuple[str, ...]:
     `enchant.stat_1315743832` are the same stat sourced two ways, and asking
     the wrong one returns nothing rather than erroring. The allowlist resolves
     every id from the explicit table, so a mod that reached the item by
-    another route has to be re-pointed.
+    another route has to be re-pointed. A pseudo id counts every source.
     """
-    return tuple(f"{group}.{i.split('.', 1)[-1]}" for i in ids)
+    return tuple(i if i.startswith("pseudo.") else f"{group}.{i.split('.', 1)[-1]}"
+                 for i in ids)
 
 
 RELIC = "sanctum.relic"

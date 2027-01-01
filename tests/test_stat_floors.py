@@ -314,3 +314,12 @@ def test_mana_on_kill_is_asked_for_under_the_id_listings_have():
     entry = MODS["recover #% of maximum mana on kill"]
     for category in ("jewel", "accessory.ring"):
         assert stat_ids_for(entry, category) == ("explicit.stat_1604736568",)
+
+
+def test_speed_from_a_corruption_is_asked_for_as_the_total_it_adds_to():
+    """`enchant.pseudo_increased_movement_speed` is no id of the site's."""
+    text = "3% increased Movement Speed"
+    boots = {"rarity": "rare", "itemClass": "Boots", "name": "x", "baseType": "y",
+             "enchantMods": [text]}
+    assert build_query(boots, "armour.boots", MODS, {})["query"]["stats"][0]["filters"] == [
+        {"id": "pseudo.pseudo_increased_movement_speed", "value": {"min": 3}}]
