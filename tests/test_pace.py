@@ -5,9 +5,14 @@ sent one blind request each and went over the 30-in-300-seconds clause, which
 locked the search for half an hour (live, 2026-12-28).
 """
 
+import json
+from pathlib import Path
+
 import httpx
 import pytest
 
+from sox import cli
+from sox.config import Config
 from sox.ggg.governor import SEARCH_DOWN_AFTER, RateGovernor
 from sox.ggg.pace import PaceFile
 from sox.ggg.session import GGGSession, SearchDown
@@ -165,3 +170,34 @@ def test_a_lockout_from_a_clock_set_wrong_is_ignored(world):
     world.server.until = 0.0
     world.now -= 30 * 86400
     assert world.process().down("search") < SEARCH_DOWN_AFTER
+
+
+WHY = "the wall screen of another project reads this file: tell it before the format changes"
+
+
+def test_the_file_keeps_the_format_the_wall_screen_reads(world):
+    """Rules as [name, hits, seconds, penalty], and every time in wall-clock
+    seconds: a reader elsewhere counts the 6-hour window from them. Another
+    shape leaves its bar empty without an error, so the raw file is compared."""
+    world.server.clauses = ((5, 10, 60), (300, 21_600, 3600))
+    session = world.process()
+    started = world.now
+    session.get(SEARCH)
+    world.sleep(3)
+    session.get(SEARCH)
+    kept = json.loads(world.path.read_text())["search"]
+    assert kept == {"rules": [["Ip", 5, 10, 60], ["Ip", 300, 21_600, 3600]],
+                    "sent": [started, started + 3], "locked_until": 0}, WHY
+
+    world.server.until = world.now + 1800
+    with pytest.raises(SearchDown):
+        session.get(SEARCH)
+    locked = json.loads(world.path.read_text())["search"]["locked_until"]
+    assert locked == pytest.approx(world.now + 1800, abs=2), WHY
+
+
+def test_the_file_stays_where_the_wall_screen_looks(monkeypatch):
+    opened = []
+    monkeypatch.setattr(cli, "PaceFile", lambda path: opened.append(path))
+    cli._ggg_session(Config(), None)
+    assert opened == [Path.home() / ".local/share/sox/pace.json"], WHY

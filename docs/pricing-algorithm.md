@@ -244,7 +244,8 @@ is a process of its own: started knowing nothing, a row of them each sent one
 search blind, and on 2026-12-28 that went over the `30:300` clause and
 locked the search for half an hour. A request is counted under a file lock
 before it leaves, so two runs at once cannot take the same place, and a run
-started during a lockout says so without asking.
+started during a lockout says so without asking. Another program draws the
+6-hour window from this file, so `tests/test_pace.py` holds its format.
 
 Static ids are cached for a week, books for six hours.
 

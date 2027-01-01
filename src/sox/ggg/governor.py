@@ -5,12 +5,13 @@ tightens as soon as it sees headers. It sleeps BEFORE issuing a call that
 would breach a rule rather than reacting to a 429, because a 429 already
 costs a restriction window.
 
-Real limits, captured live 2026-12-23, twelve days into 1.0. Search and
-fetch have not moved since August; exchange was never written down before:
+Real limits, captured live 2026-12-23; search again on 2027-01-01, when its
+6-hour clause was found halved, from 600 to 300. Nothing here plans with these
+numbers: the rules in use are always the ones the last answer named.
 
     search  x-rate-limit-policy: trade-search-request-limit
             x-rate-limit-rules:  Ip
-            x-rate-limit-ip:     5:10:60,15:60:300,30:300:1800,600:21600:3600
+            x-rate-limit-ip:     5:10:60,15:60:300,30:300:1800,300:21600:3600
     fetch   x-rate-limit-policy: trade-fetch-request-limit
             x-rate-limit-ip:     12:4:10,16:12:300,50:300:300,1000:21600:1800
     exchange  x-rate-limit-policy: trade-exchange-request-limit

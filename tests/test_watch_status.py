@@ -15,8 +15,8 @@ def test_longer_windows_read_in_minutes_and_hours():
     stats = watch_ui.Session(priced=1, searches=4)
     assert "9/30 left (5min window)" in watch_ui.status(
         stats, divine_ex=360.0, budget=Budget(9, 30, 300))
-    assert "547/600 left (6h window)" in watch_ui.status(
-        stats, divine_ex=360.0, budget=Budget(547, 600, 21600))
+    assert "247/300 left (6h window)" in watch_ui.status(
+        stats, divine_ex=360.0, budget=Budget(247, 300, 21600))
 
 
 def test_no_budget_before_the_first_search_answers():
