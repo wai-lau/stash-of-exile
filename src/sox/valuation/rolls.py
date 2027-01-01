@@ -21,7 +21,7 @@ WANTED_LESS = re.compile(
     r"% reduced (?=.*(charges (?:per use|used)|merchant prices| on you$|penalty))", re.I)
 _REDUCED = re.compile(r"% (?:reduced|less|slower)\b", re.I)
 # Not worded as a reduction, and still the lowest number is the best copy.
-_LOW_IS_BEST = re.compile(
+LOW_IS_BEST = re.compile(
     r"^you take |bypasses energy shield|^\D*once every|seconds to cooldown"
     r"|increased (?:.* )?charges (?:per use|used)|costs .*increased tribute", re.I)
 # A timeless jewel's number picks which tree it makes: no copy has more of it.
@@ -51,7 +51,7 @@ def _percentile(text: str, value: float, lo: float, hi: float) -> float | None:
     if hi == lo:
         return None
     share = min(max((value - lo) / (hi - lo), 0.0), 1.0)
-    lowest = turned and WANTED_LESS.search(text) or _LOW_IS_BEST.search(text)
+    lowest = turned and WANTED_LESS.search(text) or LOW_IS_BEST.search(text)
     return 1.0 - share if lowest else share
 
 

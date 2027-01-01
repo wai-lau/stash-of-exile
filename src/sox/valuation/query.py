@@ -351,7 +351,9 @@ def _query_line(f: dict, labels: list[str]) -> str:
         return f"total {name} ≥ {fmt(minimum)}"
     if minimum is None and "max" in f.get("value", {}):
         # "20% reduced" is filed as -20, and at most that is at least as good.
-        return f"{labels[0]} ≥ {fmt(-f['value']['max'])}"
+        most = f["value"]["max"]
+        return f"{labels[0]} ≥ {fmt(-most)}" if "% reduced" in labels[0].lower() \
+            else f"{labels[0]} ≤ {fmt(most)}"
     if minimum is None:
         # A notable or a flag: the id alone is the whole filter.
         return labels[0]

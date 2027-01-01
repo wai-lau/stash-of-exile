@@ -21,7 +21,7 @@ from sox.valuation.mods import (
     survival_class,
 )
 from sox.valuation.pseudo import ordered_pseudo_totals
-from sox.valuation.rolls import SEED, parse_values
+from sox.valuation.rolls import LOW_IS_BEST, SEED, parse_values
 from sox.valuation.stat_filters import (
     RELIC_MODS,
     filter_value,
@@ -124,10 +124,10 @@ def _searchable(item: dict, index: dict[str, ModEntry], notables: dict[str, tupl
     return scored
 
 
-def _floor(span: tuple[float, float, float]) -> float:
+def _worst(span: tuple[float, float, float], text: str) -> float:
     """The worst roll of a range. "14(15-10)% reduced Charges used" prints its
     range from the best end, as a minus of the increase it is filed under."""
-    return min(span[1:])
+    return max(span[1:]) if LOW_IS_BEST.search(text) else min(span[1:])
 
 
 def _any_of(ids: Sequence[str], value: dict, text: str) -> Row:
@@ -160,7 +160,7 @@ def _mod_row(item: dict, category: str, entry: ModEntry, text: str) -> Row | Non
     span = (item.get("modRanges") or {}).get(text)
     if span and rarity_of(item) is not Rarity.UNIQUE and minimum is not None \
             and len(rolled_values(entry.text, parse_values(text))) == 1:
-        minimum = min(minimum, _floor(span))
+        minimum = _worst((minimum, minimum, *span[1:]), text)
     ids = stat_ids_for(entry, category)
     if not ids:
         return None
@@ -185,9 +185,16 @@ def _mod_row(item: dict, category: str, entry: ModEntry, text: str) -> Row | Non
         # the honest minimum.
         span = (item.get("modRanges") or {}).get(text)
         if span and minimum is not None:
-            minimum = _floor(span)
-    value = {} if minimum is None or SEED.search(entry.text) else {"max": -round(minimum, 2)} \
-        if entry.less else {"min": round(minimum, 2)}
+            minimum = _worst(span, text)
+    if minimum is None or SEED.search(entry.text):
+        value = {}
+    elif entry.less:
+        value = {"max": -round(minimum, 2)}
+    elif LOW_IS_BEST.search(entry.text):
+        # A drawback: a floor would ask for the copies as bad as ours or worse.
+        value = {"max": round(minimum, 2)}
+    else:
+        value = {"min": round(minimum, 2)}
     # One mod, several ids the listing might carry it under — Spirit is
     # local on a sceptre and global on an amulet — so it is asked for as
     # "at least one of these". It is still ONE mod and takes one place in

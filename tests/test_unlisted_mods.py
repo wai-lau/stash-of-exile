@@ -12,12 +12,14 @@ import gzip
 import json
 from pathlib import Path
 
+import pytest
+
 from sox import itemtext
 from sox.valuation.allowlists import load_mods, load_notables
 from sox.valuation.candidates import item_mods
 from sox.valuation.mods import build_index, match_mod, score_mods, unlisted_mods
 from sox.valuation.categories import category_for
-from sox.valuation.query import build_query
+from sox.valuation.query import build_query, explain_query
 
 STATS = json.load(gzip.open(
     Path(__file__).parent / "fixtures" / "trade2_stats.json.gz", "rt"))
@@ -174,3 +176,29 @@ def test_a_mod_for_no_buyer_does_not_break_a_defence_amulet():
     item = itemtext.parse(GLYPH_BEADS.replace(
         '16(15-18)% increased Rarity of Items found', '+2 to Level of all Trap Skills'))
     assert asked(item)[1]
+
+
+@pytest.mark.parametrize("text, asked, shown", [
+    ("You take 28% of damage from Blocked Hits", {"max": 28}, "≤ 28"),
+    ("Skills have -1.75 seconds to Cooldown", {"max": -1.75}, "≤ -1.75"),
+    ("112% increased Charges per use", {"max": 112}, "≤ 112"),
+    ("38% increased Charges gained", {"min": 38}, "≥ 38"),
+])
+def test_a_drawback_asks_for_at_most_ours(text, asked, shown):
+    """A floor asked for the copies as bad as ours or worse."""
+    item = {"rarity": "unique", "name": "Doomgate", "baseType": "Braced Tower Shield",
+            "itemClass": "Shields", "explicitMods": [text]}
+    query, lines = (build_query(item, "armour.shield", INDEX, {}),
+                    explain_query(item, INDEX, {}))
+    assert query["query"]["stats"][0]["filters"][0]["value"] == asked
+    assert lines[-1].endswith(shown)
+
+
+def test_the_implicit_of_a_base_asks_for_the_worst_drawback_it_can_have():
+    text = ("18% of Damage taken from Hits bypasses Energy Shield"
+            " if Energy Shield is below half")
+    item = {"rarity": "rare", "name": "x", "baseType": "y", "itemClass": "Talismans",
+            "implicitMods": [text], "modRanges": {text: (18, 15, 25)}}
+    values = [f["value"] for g in build_query(item, "weapon.talisman", INDEX, {})["query"]["stats"]
+              for f in g["filters"]]
+    assert values == [{"max": 25}]
