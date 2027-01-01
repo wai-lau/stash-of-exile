@@ -20,6 +20,10 @@ MOD_KEYS = ("explicit_mods", "implicit_mods")
 WANTED_LESS = re.compile(
     r"% reduced (?=.*(charges (?:per use|used)|merchant prices| on you$|penalty))", re.I)
 _REDUCED = re.compile(r"% (?:reduced|less|slower)\b", re.I)
+# Not worded as a reduction, and still the lowest number is the best copy.
+_LOW_IS_BEST = re.compile(
+    r"^you take |bypasses energy shield|once every|seconds to cooldown"
+    r"|increased (?:.* )?charges (?:per use|used)|increased tribute", re.I)
 
 
 def _percentile(text: str, value: float, lo: float, hi: float) -> float | None:
@@ -28,19 +32,23 @@ def _percentile(text: str, value: float, lo: float, hi: float) -> float | None:
     A "reduced" mod is filed as minus an increase, and its range keeps that
     sign: the index writes "(-15--10)% reduced Attack Speed" and the game
     "13(15-10)% reduced Attack Speed", both for a roll of -13. The best copy
-    is the one nearest zero, unless the buyer wants the reduction.
+    is the one nearest zero, unless the buyer wants the reduction. A few mods
+    are a drawback however they are worded: "You take 30% of damage from
+    Blocked Hits" is best at its lowest.
     """
     turned = False
     if _REDUCED.search(text):
-        if hi < lo:
+        # Both ends below zero is the index's own sign, in either order.
+        if hi < lo and lo > 0:
             value, lo, hi, turned = -value, -lo, -hi, True
-        elif lo < 0:
+        elif min(lo, hi) < 0:
             value, turned = -value, True
     lo, hi = min(lo, hi), max(lo, hi)
     if hi == lo:
         return None
     share = min(max((value - lo) / (hi - lo), 0.0), 1.0)
-    return 1.0 - share if turned and WANTED_LESS.search(text) else share
+    lowest = turned and WANTED_LESS.search(text) or _LOW_IS_BEST.search(text)
+    return 1.0 - share if lowest else share
 
 
 def parse_ranges(mod_text: str) -> list[tuple[float, float]]:
@@ -51,21 +59,10 @@ def parse_values(mod_text: str) -> list[float]:
     return [float(n) for n in NUMBER.findall(mod_text)]
 
 
-def _ranges_from_structured(mod: dict) -> list[tuple[float, float]]:
-    out = []
-    for sub in mod.get("mods") or []:
-        for magnitude in sub.get("magnitudes") or []:
-            try:
-                lo, hi = float(magnitude["min"]), float(magnitude["max"])
-            except (KeyError, TypeError, ValueError):
-                continue
-            out.append((lo, hi))
-    return out
-
-
 # A range like "(70-100)" and a rolled "76" must reduce to the same shape so
-# a mod can be matched to its template by text.
-_RANGE_TOKEN = re.compile(r"\(\s*-?\d+(?:\.\d+)?\s*-\s*-?\d+(?:\.\d+)?\s*\)")
+# a mod can be matched to its template by text. The index leaves the decimals of
+# one copy's roll behind the range: "(2-4).7 Life Regeneration per second".
+_RANGE_TOKEN = re.compile(r"\(\s*-?\d+(?:\.\d+)?\s*-\s*-?\d+(?:\.\d+)?\s*\)(?:\.\d+)?")
 _NUMBER_TOKEN = re.compile(r"-?\d+(?:\.\d+)?")
 
 
@@ -98,13 +95,11 @@ def roll_percentiles(item_mods: list[str], metadata: dict) -> list[float]:
     templates: dict[str, list[tuple[float, float]]] = {}
     for key in MOD_KEYS:
         for mod in metadata.get(key) or []:
-            if isinstance(mod, dict):
-                for span in _ranges_from_structured(mod):
-                    templates.setdefault(_shape(str(mod)), []).append(span)
-            else:
-                ranges = parse_ranges(mod)
+            # A copied item is read line by line, so a mod of two lines is too.
+            for line in str(mod).splitlines():
+                ranges = parse_ranges(line)
                 if ranges:
-                    templates.setdefault(_shape(mod), []).append(ranges[0])
+                    templates.setdefault(_shape(line), []).append(ranges[0])
 
     percentiles = []
     for text in item_mods:

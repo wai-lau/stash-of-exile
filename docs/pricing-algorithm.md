@@ -121,7 +121,9 @@ mediocre, and the market does not price it that way.
 
 A range below zero is read by its sign, so the best "(-15--10)% reduced
 Attack Speed" is 10%. Where a buyer wants the reduction (charges used,
-effects "on you"), the best copy is the most reduced one.
+effects "on you"), the best copy is the most reduced one. So is the lowest
+roll of a drawback: damage you take from blocked hits, charges used, seconds
+added to a cooldown.
 
 ### 03 — Price it in bulk, from both sides of the book
 

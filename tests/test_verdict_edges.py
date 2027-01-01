@@ -233,6 +233,47 @@ def test_a_minus_range_is_read_by_its_sign(ranged, copied, own, share):
     assert roll_percentiles_from_item({"modRanges": {copied: own}}) == [pytest.approx(share)]
 
 
+@pytest.mark.parametrize("ranged, copied, share", [
+    ("(2-4).7 Life Regeneration per second", "3.5 Life Regeneration per second", 0.75),
+    ("Regenerate (1-2).5% of maximum Life per second while Ignited",
+     "Regenerate 1.25% of maximum Life per second while Ignited", 0.25),
+    ("Skills have (-2--1).76 seconds to Cooldown",
+     "Skills have -1.75 seconds to Cooldown", 0.75),
+])
+def test_decimals_the_index_leaves_behind_a_range_hide_no_roll(ranged, copied, share):
+    assert roll_percentiles([copied], {"explicit_mods": [ranged]}) == [pytest.approx(share)]
+
+
+def test_a_mod_of_two_lines_is_matched_on_the_line_that_rolls():
+    first = "(0-150)% increased Effect of Jewel Socket Passive Skills"
+    template = {"explicit_mods": [first + "\ncontaining Corrupted Magic Jewels"]}
+    copied = ["120% increased Effect of Jewel Socket Passive Skills"]
+    assert roll_percentiles(copied, template) == [pytest.approx(0.8)]
+    assert roll_percentiles([*copied, "containing Corrupted Magic Jewels"], template) == [
+        pytest.approx(0.8)]
+
+
+@pytest.mark.parametrize("text, rolled, share", [
+    ("You take #% of damage from Blocked Hits", (28, 25, 40), 0.8),
+    ("#% of Damage taken from Hits bypasses Energy Shield", (23, 15, 25), 0.2),
+    ("Gain a random Charge, no more than once every # seconds", (3, 3, 6), 1.0),
+    ("Skills have # seconds to Cooldown", (-1.75, -2, -1), 0.75),
+    ("Favours at Ritual Altars in Area costs #% increased Tribute", (11, 10, 15), 0.8),
+    ("#% increased Charges per use", (110, 100, 150), 0.8),
+    ("#% increased Charm Charges used", (5, 10, -10), 0.25),
+    # Worded the other way round, and against the index's own minus range.
+    ("#% reduced Charm Charges used", (5, 10, -10), 0.75),
+    ("#% reduced Charm Charges used", (15, -10, -30), 0.25),
+    # More of these is the better copy.
+    ("#% increased Charges gained", (38, 30, 40), 0.8),
+    ("#% of Damage taken Recouped as Life", (25, 5, 30), 0.8),
+    ("#% reduced Charges per use", (28, 20, 30), 0.8),
+])
+def test_a_drawback_is_best_at_its_lowest(text, rolled, share):
+    copied = text.replace("#", str(rolled[0]))
+    assert roll_percentiles_from_item({"modRanges": {copied: rolled}}) == [pytest.approx(share)]
+
+
 def test_the_mean_roll_needs_a_roll():
     template = {"explicit_mods": ["+(0-10) to maximum Life", "+(0-10) to Strength"]}
     assert roll_score(["+10 to maximum Life", "+5 to Strength"], template) == 0.75

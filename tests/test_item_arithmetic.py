@@ -245,13 +245,11 @@ def test_a_line_no_search_can_ask_for_is_named():
     assert rows == [("unknown line", "unsearchable")]
 
 
-# --- a structured template -------------------------------------------------
+# --- a template that is not text -------------------------------------------
 
 
-def test_a_template_of_separate_magnitudes_is_read_without_failing():
-    for template in ({"mods": None}, {"mods": [{"magnitudes": None}]},
-                     {"mods": [{"magnitudes": [{"min": "x", "max": 1}, {}]}]},
-                     {"mods": [{"magnitudes": [{"min": 0, "max": 10}]}]}):
+def test_a_template_that_is_not_text_is_skipped_without_failing():
+    for template in (None, {"mods": [{"magnitudes": [{"min": 0, "max": 10}]}]}):
         assert roll_percentiles(["+9 to Strength"], {"explicit_mods": [template]}) == []
 
 
