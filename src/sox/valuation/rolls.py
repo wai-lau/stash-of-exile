@@ -19,7 +19,7 @@ MOD_KEYS = ("explicit_mods", "implicit_mods")
 # What a buyer wants less of. "Reduced" of anything else is a drawback.
 WANTED_LESS = re.compile(
     r"% reduced (?=.*(charges (?:per use|used)|merchant prices| on you$|penalty))", re.I)
-_REDUCED = re.compile(r"% (?:reduced|less|slower)\b", re.I)
+REDUCED = re.compile(r"% (?:reduced|less|slower)\b", re.I)
 # Not worded as a reduction, and still the lowest number is the best copy.
 LOW_IS_BEST = re.compile(
     r"^you take |bypasses energy shield|^\D*once every|seconds to cooldown"
@@ -41,7 +41,7 @@ def _percentile(text: str, value: float, lo: float, hi: float) -> float | None:
     if SEED.search(text):
         return None
     turned = False
-    if _REDUCED.search(text):
+    if REDUCED.search(text):
         # Both ends below zero is the index's own sign, in either order.
         if hi < lo and lo > 0:
             value, lo, hi, turned = -value, -lo, -hi, True

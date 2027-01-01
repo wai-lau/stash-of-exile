@@ -22,6 +22,7 @@ from sox.valuation.equipment import defence_mod_texts, equipment_floors
 from sox.valuation.ladder import rank
 from sox.valuation.mods import normalize_mod
 from sox.valuation.properties import QUALITY_BASELINE, property_number, quality_percent
+from sox.valuation.rolls import REDUCED
 from sox.valuation.stat_filters import granted_skill_filter, granted_skill_text, searchable_mods
 from sox.valuation.tablets import is_tablet, uses_filter, uses_text
 from sox.valuation.waystones import waystone_filters
@@ -352,7 +353,7 @@ def _query_line(f: dict, labels: list[str]) -> str:
     if minimum is None and "max" in f.get("value", {}):
         # "20% reduced" is filed as -20, and at most that is at least as good.
         most = f["value"]["max"]
-        return f"{labels[0]} ≥ {fmt(-most)}" if "% reduced" in labels[0].lower() \
+        return f"{labels[0]} ≥ {fmt(-most)}" if REDUCED.search(labels[0]) \
             else f"{labels[0]} ≤ {fmt(most)}"
     if minimum is None:
         # A notable or a flag: the id alone is the whole filter.

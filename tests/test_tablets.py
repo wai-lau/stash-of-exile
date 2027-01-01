@@ -97,6 +97,7 @@ MAGIC, PACK = "map has #% increased magic monsters", "#% increased pack size in 
 SHRINES, GOLD = "map contains # additional shrines", "#% increased gold found in map"
 SHRINE, TRIBUTE = "map contains an additional shrine", "favours cost #% reduced tribute"
 RARITY = "#% increased rarity of items found in map"
+FOG = "delirium fog in map dissipates #% slower"
 TABLE = {
     "bases": {
         "Abyss Tablet": {"items": 300, "mods": {
@@ -110,7 +111,8 @@ TABLE = {
         SHRINES: _stat(SHRINES, "Map contains # additional Shrines", "explicit.c", "explicit.d"),
         GOLD: _stat(GOLD, "#% increased Gold found in Map", "explicit.e"),
         RARITY: _stat(RARITY, "#% increased Rarity of Items found in Map", "explicit.f"),
-        TRIBUTE: _stat(TRIBUTE, "Favours cost #% reduced Tribute", "explicit.g")}}
+        TRIBUTE: _stat(TRIBUTE, "Favours cost #% reduced Tribute", "explicit.g"),
+        FOG: _stat(FOG, "Delirium Fog in Map dissipates #% slower", "explicit.h")}}
 ROLLED = ("Map has 40(30-40)% increased Magic Monsters", "9(5-9)% increased Pack Size in Map",
           "Map contains an additional Shrine", "31% increased Gold found in Map",
           "Favours cost 25(20-30)% reduced Tribute",
@@ -165,6 +167,12 @@ def test_less_of_a_cost_is_asked_for_as_the_site_files_it(rolled):
     """"20% reduced Tribute" is -20 of an increase, and more of it is lower."""
     filters = query(rolled())["stats"][0]["filters"]
     assert {"id": "explicit.g", "value": {"max": -25}} in filters
+
+
+def test_slower_is_filed_as_a_minus_and_shown_as_it_reads(rolled):
+    item = rolled(mods=("Delirium Fog in Map dissipates 24% slower",))
+    assert query(item)["stats"][0]["filters"][-1] == {"id": "explicit.h", "value": {"max": -24}}
+    assert lines(item) == ["Delirium Fog in Map dissipates #% slower ≥ 24"]
 
 
 def test_only_a_mod_the_site_does_not_know_is_unsearched(rolled):
