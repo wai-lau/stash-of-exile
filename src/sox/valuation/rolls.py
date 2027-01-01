@@ -22,8 +22,10 @@ WANTED_LESS = re.compile(
 _REDUCED = re.compile(r"% (?:reduced|less|slower)\b", re.I)
 # Not worded as a reduction, and still the lowest number is the best copy.
 _LOW_IS_BEST = re.compile(
-    r"^you take |bypasses energy shield|once every|seconds to cooldown"
-    r"|increased (?:.* )?charges (?:per use|used)|increased tribute", re.I)
+    r"^you take |bypasses energy shield|^\D*once every|seconds to cooldown"
+    r"|increased (?:.* )?charges (?:per use|used)|costs .*increased tribute", re.I)
+# A timeless jewel's number picks which tree it makes: no copy has more of it.
+SEED = re.compile(r"songworthy deeds by the line of|souls in tribute to", re.I)
 
 
 def _percentile(text: str, value: float, lo: float, hi: float) -> float | None:
@@ -36,6 +38,8 @@ def _percentile(text: str, value: float, lo: float, hi: float) -> float | None:
     are a drawback however they are worded: "You take 30% of damage from
     Blocked Hits" is best at its lowest.
     """
+    if SEED.search(text):
+        return None
     turned = False
     if _REDUCED.search(text):
         # Both ends below zero is the index's own sign, in either order.

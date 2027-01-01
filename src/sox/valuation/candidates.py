@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 
 from sox.scout import IndexEntry
@@ -16,7 +17,7 @@ from sox.valuation.mods import (
     matched,
     score_mods,
 )
-from sox.valuation.rolls import roll_percentiles, roll_percentiles_from_item
+from sox.valuation.rolls import SEED, roll_percentiles, roll_percentiles_from_item
 
 AVOID_PENALTY = 3
 
@@ -290,6 +291,11 @@ def qualifies(item: dict, score: int) -> bool:
     return score >= score_needed(item)
 
 
+# One name, many goods: the keystone a From Nothing opens up, or whose line a
+# timeless jewel is of. The index has one price for all of them.
+VARIANT = re.compile(rf"^Passives in Radius of .+ can be Allocated|{SEED.pattern}", re.I)
+
+
 def has_notable(item: dict) -> bool:
     return any(m.startswith("Allocates ") for m in item_mods(item))
 
@@ -302,6 +308,8 @@ def should_search_unique(item: dict, entry: IndexEntry | None, rules: UniqueRule
         # Megalomaniac-class: value is WHICH notables, which the index cannot
         # express. It reports 1ex across ~25,000 listings for all of them.
         return "notable"
+    if any(VARIANT.search(m) for m in item_mods(item)):
+        return "one-of-many"
     if item.get("corrupted"):
         return "corrupted"
     if entry is None:

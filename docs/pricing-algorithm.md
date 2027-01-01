@@ -69,6 +69,12 @@ carries none, and is dropped. So is an applied microtransaction ("Has
 Skysliver Skin. You can reclaim this by shift-clicking this item."),
 which the verb rule would otherwise take for a stat.
 
+Some mods take two lines or more: "112% increased Effect of Jewel Socket
+Passive Skills", then "containing Corrupted Magic Jewels". The parser puts
+them back on one line, from the trade table's own line breaks
+(`split_mods.toml`). Apart, neither half could be searched: The Adorned with
+110% went to market as any copy, 1 divine against the 19 asked for its like.
+
 With *Advanced Item Descriptions* on, each mod carries its roll and range
 inline — `+24(20-30) to Dexterity`. That range drives roll quality, the
 implicit floor, and the pseudo totals. A negative roll prints its range
@@ -107,6 +113,10 @@ their book-or-search choice is deliberate per stone.
 A unique escalates from index to search when *any* holds:
 
 - it allocates a notable, or is corrupted, or is absent from the index;
+- it is one of many goods under one name: a From Nothing is worth its
+  keystone and a timeless jewel the line it is of, and the index has one
+  price for all of them. The jewel's number is a seed, so it is neither
+  searched nor judged as a roll;
 - the index has no mods for it but our copy does;
 - the index price is ≥ 5,000 ex;
 - it grants a skill — **no unique in the index records one**, so the

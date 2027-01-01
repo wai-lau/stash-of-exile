@@ -144,6 +144,7 @@ because a single cheapest listing is as often a dump as a price. The rungs the l
 | `notables.toml` | Notable → stat ids, for notable-granting jewels |
 | `skills.toml` | Granted skill → stat ids, for `Grants Skill: Level N X` |
 | `flag_mods.toml` | Value-less mod text → stat ids, for mods with no roll. Also how the parser tells such a mod from flavour text |
+| `split_mods.toml` | Mods the game prints over more than one line, so the parser can put them back together |
 | `item_bases.toml` | Every base name, for pinning what a normal, magic or unique item IS |
 | `base_allowlist.toml` | ilvl tiers, equipment slots, named crafting bases |
 | `unique_allowlist.toml` | Build-relevant uniques with escalation thresholds |
@@ -158,6 +159,7 @@ python3 scripts/resolve_allowlist.py stats.json > src/sox/data/mod_allowlist.tom
 python3 scripts/resolve_notables.py stats.json > src/sox/data/notables.toml
 python3 scripts/resolve_skills.py stats.json > src/sox/data/skills.toml
 python3 scripts/resolve_flag_mods.py stats.json > src/sox/data/flag_mods.toml
+python3 scripts/resolve_split_mods.py stats.json > src/sox/data/split_mods.toml
 curl -A 'sox' https://www.pathofexile.com/api/trade2/data/items -o items.json
 python3 scripts/resolve_bases.py items.json > src/sox/data/item_bases.toml
 gzip -9nc stats.json > tests/fixtures/trade2_stats.json.gz

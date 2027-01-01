@@ -119,7 +119,8 @@ def unlisted_mods(stats: dict, listed: list[ModEntry]) -> list[ModEntry]:
     wordings: dict[str, tuple[str, list[str]]] = {}
     local: dict[str, str] = {}
     for entry in groups.get("explicit", []):
-        text = entry["text"]
+        # On one line, as the parser has a mod the game prints over several.
+        text = " ".join(entry["text"].split())
         # A waystone's or map's mods are difficulty, searched through the
         # tooltip totals and never as floors: "Monster Elemental Resistances
         # ≥ 30" asks for a HARDER stone. The generator refuses these

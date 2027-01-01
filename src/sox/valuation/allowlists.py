@@ -121,6 +121,11 @@ def load_flags() -> dict[str, dict[str, tuple[str, ...]]]:
             for group, entries in _read("flag_mods.toml").items()}
 
 
+def load_split_mods() -> list[list[str]]:
+    """Every mod the game prints over more than one line, as its lines."""
+    return _read("split_mods.toml").get("mods", [])
+
+
 def load_base_types() -> list[str]:
     """Every item base name, longest first.
 

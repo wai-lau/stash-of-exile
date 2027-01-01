@@ -266,6 +266,9 @@ def _flag(line: str) -> str | None:
 
 
 def _parse_section(section: list[str], item: dict) -> None:
+    from sox.modlines import rejoin
+
+    section, rejoined = rejoin(section)
     joined = " ".join(section).lower()
 
     # Flag-only sections such as a lone "Corrupted".
@@ -293,7 +296,7 @@ def _parse_section(section: list[str], item: dict) -> None:
     # "Requires:" on one line, or a "Requirements:" header with the values
     # beneath it. Matching only the first spelling let the second fall through
     # and land "Level: 78" in the property list.
-    if section[0].startswith("Requir"):
+    if section[0].startswith("Requir") and section[0] not in rejoined:
         item["requirements"] = parse_requirements(section)
         return
     note = NOTE_LINE.match(section[0].strip())
@@ -317,7 +320,7 @@ def _parse_section(section: list[str], item: dict) -> None:
     matched_property = False
     leftover = []
     for line in section:
-        if ":" not in line:
+        if ":" not in line or line in rejoined:
             leftover.append(line)
             continue
         key, value = line.split(":", 1)
@@ -344,7 +347,7 @@ def _parse_section(section: list[str], item: dict) -> None:
             if UNREVEALED.match(stripped):
                 item["unrevealedMods"].append(stripped)
                 continue
-            if not _looks_like_mod(line):
+            if line not in rejoined and not _looks_like_mod(line):
                 continue
             field = _KIND_TO_FIELD.get(marker or "", "explicitMods")
             plain = strip_rolls(stripped)

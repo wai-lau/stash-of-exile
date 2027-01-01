@@ -1,2 +1,3 @@
 skip=tests/fixtures/items/*
 skip=src/sox/data/flag_mods.toml
+skip=src/sox/data/split_mods.toml

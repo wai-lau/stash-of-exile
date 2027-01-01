@@ -21,7 +21,7 @@ from sox.valuation.mods import (
     survival_class,
 )
 from sox.valuation.pseudo import ordered_pseudo_totals
-from sox.valuation.rolls import parse_values
+from sox.valuation.rolls import SEED, parse_values
 from sox.valuation.stat_filters import (
     RELIC_MODS,
     filter_value,
@@ -186,8 +186,8 @@ def _mod_row(item: dict, category: str, entry: ModEntry, text: str) -> Row | Non
         span = (item.get("modRanges") or {}).get(text)
         if span and minimum is not None:
             minimum = _floor(span)
-    value = {} if minimum is None else {"max": -round(minimum, 2)} if entry.less \
-        else {"min": round(minimum, 2)}
+    value = {} if minimum is None or SEED.search(entry.text) else {"max": -round(minimum, 2)} \
+        if entry.less else {"min": round(minimum, 2)}
     # One mod, several ids the listing might carry it under — Spirit is
     # local on a sceptre and global on an amulet — so it is asked for as
     # "at least one of these". It is still ONE mod and takes one place in
