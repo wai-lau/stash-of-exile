@@ -14,17 +14,15 @@ from __future__ import annotations
 
 import json
 import math
-import re
 from functools import lru_cache
 
 from sox.valuation.allowlists import DATA
 from sox.valuation.categories import base_type, category_for
 from sox.valuation.classify import Rarity, rarity_of
 from sox.valuation.mods import normalize_mod
-from sox.valuation.rolls import parse_values
+from sox.valuation.rolls import REDUCED, parse_values
 
 USES_ID = "pseudo.pseudo_number_of_uses_remaining"
-LESS = re.compile(r"% (reduced|slower|less) ", re.I)
 FULL = 10      # the uses a tablet drops with, uniques aside
 
 
@@ -104,6 +102,6 @@ def _wanted(text: str) -> dict:
     A tablet's mod comes in one tier, so that floor is any roll of the mod: a
     Breach with 46% more Hiveblood (30-60) was held against 227 others from 19
     ex, where 15 at its own rolls ask about 170. The site files "20% reduced"
-    as -20.
+    as -20, and "24% slower" as -24 of faster.
     """
-    return {"max": -roll(text)} if LESS.search(text) else {"min": roll(text)}
+    return {"max": -roll(text)} if REDUCED.search(text) else {"min": roll(text)}
