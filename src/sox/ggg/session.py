@@ -1,7 +1,7 @@
 """The single door to GGG. Nothing above this module may bypass it.
 
 Search and fetch need no authentication — verified end to end — so this
-holds no credentials. The bulk exchange does (seen 2027-01-01): it answers a
+holds no credentials. The bulk exchange does (since about 2026-12-29): it answers a
 visitor 401. Its whole job is rate discipline and error clarity.
 
 Rate discipline is per endpoint. Search, fetch and exchange each answer

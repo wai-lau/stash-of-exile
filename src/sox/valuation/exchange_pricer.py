@@ -236,7 +236,7 @@ def exchange_rates(
     A lockout on the exchange bucket is not an answer either way: the rates
     are repriced every hour the fills refresh, days into a session, and a
     refused read at that moment must not end it. Nor must one at the start:
-    the site wants a login for its books (seen 2027-01-01). The fills stand in
+    the site wants a login for its books (since about 2026-12-29). The fills stand in
     then, older than they may otherwise be, and without them the index rate,
     as it does for every currency the book does not quote.
     """

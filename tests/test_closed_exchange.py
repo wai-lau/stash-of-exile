@@ -1,6 +1,6 @@
 """No source that fails may stop sox while another can still price.
 
-On 2027-01-01 the trade site began to answer its bulk exchange with 401 to
+Since about 2026-12-29 the trade site answers its bulk exchange with 401 to
 anyone not logged in. The rates are read from it at the start, so `sox` and
 `sox watch` ended there, with item searches working as before.
 """

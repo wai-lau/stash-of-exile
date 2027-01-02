@@ -101,7 +101,7 @@ way every PoE2 price-check tool takes them: the clipboard.
 
 No login is needed. The trade API answers search and fetch without any
 session, so sox holds no credentials at all. The bulk exchange has
-answered only logged-in visitors since about 2027-01-01, so currency is priced
+answered only logged-in visitors since about 2026-12-29, so currency is priced
 from the game's own trades and the poe2scout index.
 
 ## What it does
