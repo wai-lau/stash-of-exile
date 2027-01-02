@@ -35,8 +35,7 @@ copy an item in game (Ctrl+C) and it is priced here · Ctrl-D to stop
 ════════════════════════════════════════════════════════════════
 10:33:01 <b>Corruption Hold  [Amethyst Ring]</b>
   type       rare · Rings → accessory.ring   ilvl 80
-  searched   as minion
-             <ins>rare</ins>
+  searched   as minion · <ins>rare</ins>
              <ins>Minions have #% increased Critical Hit Chance ≥ 30</ins>
              <ins>Minions deal #% increased Damage if you've Hit Recently ≥ 20</ins>
              <ins>Minions have #% increased Attack and Cast Speed ≥ 8</ins>
@@ -45,13 +44,10 @@ copy an item in game (Ctrl+C) and it is priced here · Ctrl-D to stop
              Adds 9 to 18 Physical Damage to Attacks  (widened away)
              +23% to Chaos Resistance                 (widened away)
   coherence  4 mods cluster on minion
-  list at    about 15 div to sell in 3 days  ·  30 div in a week  ·  60 div in two weeks
-             even odds, going by the low  ·  rough: the week price could be 20 div to 50 div
+  list at    15 div in 3d · 30 div (20 to 50) in 7d · 60 div in 14d · even odds, by the low
   market     low <b>8 div</b>  ·  25th <b>10 div</b>  ·  median <b>11.5 div</b>
-             cheapest 10 of 213 listings, relaxed:1
-             found only after widening, so these comparables
-             are weaker than your item — read the price as a floor
-  tighter    all 6 stats   0 listings
+             cheapest 10 of 213 · widened once, so a floor
+  tighter    all 6 stats   none listed
 ────────────────────────────────────────────────────────────────
 <ins>total 2,768 ex (8.0 div)</ins>  ·  1 priced  ·  2 searches  ·  3/5 left (10s window)
 ────────────────────────────────────────────────────────────────</pre>

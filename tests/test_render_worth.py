@@ -50,7 +50,7 @@ def test_the_mods_price_has_no_row_and_still_says_what_to_ask():
     )
     text = render(ITEM, priced, RATES)
     assert "  mods " not in text and "not counted" not in text and "+96" not in text
-    assert "to sell in 3 days" in text and "in two weeks" in text
+    assert " in 3d · " in text and " in 14d · " in text
     assert "go by the ask above" in text, "no comparable, but not no answer"
 
 
@@ -58,13 +58,12 @@ def test_the_ask_follows_the_cheapest_listing_when_a_search_found_one():
     """It predicts a sale far better than the mods do, up or down: the same
     item is asked at 80 ex or at 8 div by what its comparables cost."""
     found = dict(source="trade", tag="exact", listings=10, matches=145)
-    row, basis = _list_at(price_ex=20.0, p25_ex=30.0, median_ex=60.0, **found)
-    assert row == ("  list at    about 40 ex to sell in 3 days  ·  80 ex in a week"
-                   "  ·  150 ex in two weeks")
-    assert basis == ("             even odds, going by the low  ·  rough: the week price "
-                     "could be 60 ex to 150 ex")
+    row, after = _list_at(price_ex=20.0, p25_ex=30.0, median_ex=60.0, **found)
+    assert row == ("  list at    40 ex in 3d · 80 ex (60 to 150) in 7d"
+                   " · 150 ex in 14d · even odds, by the low")
+    assert after.startswith("  market "), "one row is enough"
     row, _ = _list_at(price_ex=681.2, p25_ex=700.0, median_ex=800.0, **found)
-    assert "about 4 div to sell in 3 days  ·  8 div in a week  ·  15 div" in row
+    assert "  list at    4 div in 3d · 8 div (6 to 15) in 7d · 15 div" in row
 
 
 def test_a_low_far_under_the_mods_says_to_try_the_mods_price_first():
@@ -72,20 +71,24 @@ def test_a_low_far_under_the_mods_says_to_try_the_mods_price_first():
     side with either, and an item sold at 4 ex is gone."""
     found = dict(source="trade", tag="relaxed:4", listings=10, matches=4000,
                  p25_ex=1.0, median_ex=2.0)
-    row, basis = _list_at(price_ex=1.0, **found)
-    assert "2 ex to sell in 3 days  ·  4 ex in a week" in row
-    assert basis == ("             even odds, going by the low  ·  \033[91mthe mods say "
-                     "4 div for a week: try that first\033[0m")
+    row, warning = _list_at(price_ex=1.0, **found)
+    assert "2 ex in 3d · 4 ex (3 to 6) in 7d" in row
+    assert warning == ("             \033[91mthe mods say 4 div for a week: "
+                       "try that first\033[0m")
     assert "try that first" not in _list_at(price_ex=681.2 / 60, **found)[1]
 
 
 @pytest.mark.parametrize("tag", ["mods-only", "unpriced:above-market"])
 def test_the_ask_follows_the_mods_when_no_listing_was_found(tag):
-    row, basis = _list_at(tag=tag)
-    assert row == ("  list at    about 1 div to sell in 3 days  ·  4 div in a week"
-                   "  ·  10 div in two weeks")
-    assert basis == ("             even odds, going by the mods  ·  rough: the week price "
-                     "could be 3 div to 5 div")
+    row, _ = _list_at(tag=tag)
+    assert row == ("  list at    1 div in 3d · 4 div (3 to 5) in 7d"
+                   " · 10 div in 14d · even odds, by the mods")
+
+
+def test_a_range_across_two_units_names_both():
+    row, _ = _list_at(price_ex=75.0, p25_ex=80.0, median_ex=90.0, source="trade",
+                      tag="exact", listings=10, matches=145)
+    assert "300 ex (200 ex to 1.5 div) in 7d" in row
 
 
 def test_a_rough_ask_reads_as_a_round_figure():

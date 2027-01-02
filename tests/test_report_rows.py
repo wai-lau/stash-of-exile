@@ -59,9 +59,9 @@ def test_an_estimate_is_rounded_after_its_unit_is_chosen(ex, roughly):
 
 
 @pytest.mark.parametrize("confidence, listings, said", [
-    ("very-thin", 1, "only 1 comparable listing "),
-    ("very-thin", 2, "only 2 comparable listings "),
-    ("thin", 4, "THIN    only 4 comparable listings"),
+    ("very-thin", 1, "only 1 similar listing:"),
+    ("very-thin", 2, "only 2 similar listings:"),
+    ("thin", 4, "THIN    only 4 similar listings"),
     ("firm", 9, None),
 ])
 def test_a_weak_sample_is_said_before_its_price(confidence, listings, said):
@@ -80,22 +80,23 @@ def test_the_market_row_shows_only_the_prices_there_are():
 
 
 @pytest.mark.parametrize("listings, matches, said", [
-    (10, 11, "cheapest 10 of 11 listings, exact"),
-    (10, 10, "             10 listings, exact"),
-    (10, 0, "             10 listings, exact"),
+    (10, 11, "cheapest 10 of 11\n"),
+    (10, 10, "             10 listed\n"),
+    (10, 0, "             10 listed\n"),
 ])
 def test_the_count_that_supports_the_price_is_the_one_found(listings, matches, said):
-    assert said in rows(listings=listings, matches=matches)
+    assert said in rows(listings=listings, matches=matches) + "\n"
 
 
 @pytest.mark.parametrize("more, said", [
-    ({"from_cache": True}, "exact, cached"),
-    ({"rune_inflated": 3}, "3 skipped — met your numbers only with their runes"),
-    ({"relax_used": 1}, "found only after widening"),
-    ({"matches": SEARCH_CAP}, "every search past the cap reads a sample"),
-    ({"skewed": True, "p25_ex": 60.0, "median_ex": 120.0}, "the low is 12x under the median"),
-    ({"search_down": 90.0}, "search down, 2 min left — priced without it"),
-    ({"exchange_down": 240.0}, "exchange down, 4 min left — priced without it"),
+    ({"from_cache": True}, "9 listed · cached"),
+    ({"rune_inflated": 3}, "3 rune-only skipped"),
+    ({"relax_used": 1}, "widened once, so a floor"),
+    ({"matches": SEARCH_CAP}, "100,000+ · only a sample"),
+    ({"skewed": True, "p25_ex": 60.0, "median_ex": 120.0},
+     "low is 12x under the median: go by the 25th"),
+    ({"search_down": 90.0}, "without the search (back in 2 min)"),
+    ({"exchange_down": 240.0}, "without the exchange (back in 4 min)"),
 ])
 def test_a_caveat_shows_when_it_holds_and_only_then(more, said):
     assert said in rows(listings=9, **more)
@@ -103,35 +104,35 @@ def test_a_caveat_shows_when_it_holds_and_only_then(more, said):
 
 
 @pytest.mark.parametrize("more, said", [
-    ({"tag": "mods-only"}, "not searched — go by the ask above"),
+    ({"tag": "mods-only"}, "not searched: go by the ask above"),
     ({"tag": "unpriced:search-down", "search_down": 180.0},
-     "not priced — search down, 3 min left"),
+     "not priced: search down, 3 min left"),
     ({"tag": "unpriced:search-down", "search_down": 180.0,
       "worth": Worth(90.0, (), (), 3.0, 500, "2026-12-26")},
-     "not priced — search down, 3 min left: go by the ask above"),
-    ({"tag": "unpriced:no-index"}, "not priced — the price index does not list it"),
-    ({"tag": "unpriced:no-book"}, "not priced — nobody trades this tier in bulk"),
-    ({"tag": "unpriced:unknown-class"}, "not priced — sox does not know this kind of item"),
+     "not priced: search down, 3 min left, go by the ask above"),
+    ({"tag": "unpriced:no-index"}, "not priced: the price index does not list it"),
+    ({"tag": "unpriced:no-book"}, "not priced: nobody trades this tier in bulk"),
+    ({"tag": "unpriced:unknown-class"}, "not priced: sox does not know this kind of item"),
     ({"tag": "unpriced:no-category:Fishing Rods"},
-     "not priced — sox does not know where the trade site files 'Fishing Rods'"),
-    ({"tag": None}, "not priced — unknown"),
-    ({"tag": "unpriced:above-market"}, "price this one by hand"),
+     "not priced: sox does not know where the trade site files 'Fishing Rods'"),
+    ({"tag": None}, "not priced: unknown"),
+    ({"tag": "unpriced:above-market"}, "price it by hand"),
     ({"tag": "unpriced:above-market", "worth": Worth(90.0, (), (), 3.0, 500, "2026-12-26")},
-     "nothing at least as good is listed — go by the ask above"),
+     "nothing as good is listed: go by the ask above"),
     ({"tag": "unpriced:no-index", "exchange_down": 60.0},
-     "exchange down, 1 min left — its book was not read"),
+     "exchange not read (back in 1 min)"),
 ])
 def test_an_item_without_a_price_says_why(more, said):
     text = rows(source="unpriced", price=None, **more)
     assert said in text
-    assert "priced without it" not in text
+    assert "without the" not in text
 
 
 def test_a_book_shows_its_depth_and_its_spread():
     text = rows("exchange", 10.0, offers=1200, stock=34_000, bid_ex=8.0, ask_ex=12.0)
     assert "exchange   10 ex   (1,200 offers, 34,000 in stock)\n" in text
     assert "bid 8 ex  ·  ask 12 ex" in text
-    assert "nobody is bidding" not in text
+    assert "no bids" not in text
 
 
 @pytest.mark.parametrize("more, one_sided", [
@@ -141,14 +142,14 @@ def test_a_book_shows_its_depth_and_its_spread():
 ])
 def test_an_ask_with_no_bid_is_said_only_of_a_book(more, one_sided):
     text = rows("exchange", 10.0, **more)
-    assert ("nobody is bidding" in text) is one_sided
+    assert ("no bids" in text) is one_sided
     assert "bid " not in text.replace("bidding", "")
 
 
 @pytest.mark.parametrize("more, said", [
-    ({"quoted": "fills", "traded_ex": 38_000.0}, "38,000 ex of it traded"),
-    ({"tag": "waystone-floor"}, "the tier's book is the floor"),
-    ({"tag": "capped-search"}, "the item search capped at 100,000"),
+    ({"quoted": "fills", "traded_ex": 38_000.0}, "traded in game: 38,000 ex"),
+    ({"tag": "waystone-floor"}, "its tier's bulk price, yours is worth more"),
+    ({"tag": "capped-search"}, "100,000+ are listed"),
 ])
 def test_an_exchange_price_names_where_it_came_from(more, said):
     assert said in rows("exchange", **more)
@@ -162,7 +163,7 @@ def test_an_exchange_price_names_where_it_came_from(more, said):
 def test_an_index_price_on_few_listings_is_weak(quantity, listed, thin):
     text = rows("index", quantity=quantity)
     assert ("listed)" in text) is (listed is not None) and (listed or "") in text
-    assert ("thin market" in text) is thin
+    assert ("a weak price" in text) is thin
 
 
 @pytest.mark.parametrize("roll, best, said, above", [
@@ -176,7 +177,7 @@ def test_an_index_price_on_few_listings_is_weak(quantity, listed, thin):
 def test_the_roll_says_whether_the_index_price_is_your_copys(roll, best, said, above):
     text = rows("index", roll_pct=roll, best_roll_pct=best)
     assert said in text
-    assert ("floor across all" in text) is above
+    assert ("worth more than the index" in text) is above
     assert "rolls " not in rows("index")
 
 
@@ -185,7 +186,7 @@ def test_the_roll_says_whether_the_index_price_is_your_copys(roll, best, said, a
 ])
 def test_only_a_listing_the_search_found_leads_the_ask(price, source, off):
     worth = Worth(90.0, (), (), 3.0, 500, "2026-12-26")
-    assert f"going by the {off}" in rows(source, price, worth=worth)
+    assert f"even odds, by the {off}" in rows(source, price, worth=worth)
 
 
 def test_the_warning_starts_past_sixty_four_times_the_low():
@@ -201,15 +202,31 @@ def test_a_plain_answer_has_no_row_more_than_it_needs():
         "Doom Shield  [Tower Shield]",
         "  type       Shields",
         "  market     low 10 ex",
-        "             9 listings, exact"]
+        "             9 listed"]
     assert rows("exchange", tag=None).splitlines()[2:] == ["  exchange   10 ex"]
     assert rows("index").splitlines()[2:] == ["  index      10 ex"]
+
+
+def test_the_small_print_takes_as_few_lines_as_it_fits_on():
+    """Five lines said this until 2027-01-01 (owner rule: the same, in less text)."""
+    found = dict(price=1.0, listings=17, matches=145, relax_used=3, tag="relaxed:3",
+                 rungs=((3, 5, (5.0, 8.0, 18.76, 343.0, 563.0)),))
+    assert rows(rune_inflated=3, from_cache=True, **found).splitlines()[3:] == [
+        "             cheapest 17 of 145 · widened 3 times, so a floor · 3 rune-only skipped"
+        " · cached",
+        "  tighter    all 3 stats   5 listed: 5, 8, 18.76, 343, 563 ex"]
+    full = rows(rune_inflated=3, from_cache=True, skewed=True, p25_ex=20.0, median_ex=45.0,
+                **found).splitlines()
+    assert full[3:5] == [
+        "             low is 45x under the median: go by the 25th · cheapest 17 of 145",
+        "             widened 3 times, so a floor · 3 rune-only skipped · cached"]
+    assert max(map(len, full)) <= 97
 
 
 def test_the_stats_searched_go_under_the_buyer_they_were_chosen_for():
     text = rows(listings=9, searched_group="defence", searched_stats=("a", "b"),
                 query_stats=("life 90+", "armour 200+"))
-    assert "  searched   as defence\n             life 90+\n             armour 200+\n" in text
+    assert "  searched   as defence · life 90+\n             armour 200+\n" in text
     for more in ({"searched_group": "defence"}, {"searched_stats": ("a",)}):
         assert "  searched   life 90+\n" in rows(listings=9, query_stats=("life 90+",), **more)
 

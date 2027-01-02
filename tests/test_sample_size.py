@@ -231,7 +231,7 @@ def test_the_reported_count_is_what_matched_not_what_we_fetched(tmp_path):
         name="X", item_class="Helmets", price_ex=1.0, source="trade",
         tag="exact", listings=result.listings, matches=result.matches,
     ), RATES)
-    assert "cheapest 10 of 842 listings" in text
+    assert "cheapest 10 of 842" in text
 
 
 def test_a_price_under_half_a_cent_is_still_a_price(tmp_path):

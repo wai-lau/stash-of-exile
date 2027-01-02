@@ -129,9 +129,11 @@ def _searched_lines(priced: PricedItem) -> list[str]:
         # listing them again here would say the same thing twice. The query
         # lines are different information: the floors it asked at, and the
         # pseudo sums, which appear nowhere else.
-        lines.append(f"  searched   as {priced.searched_group}")
-        for line in priced.query_stats:
-            lines.append(f"             {BLUE}{line}{RESET}")
+        # The market it is scoped to comes first, short enough to share the row.
+        head, *rest = priced.query_stats or ("",)
+        lines.append(f"  searched   as {priced.searched_group}"
+                     + (f" · {BLUE}{head}{RESET}" if head else ""))
+        lines += [f"             {BLUE}{line}{RESET}" for line in rest]
         if totals:
             lines.append(f"             {totals}")
     elif priced.query_stats:
@@ -226,25 +228,23 @@ def render(item: dict, priced: PricedItem, rates: dict[str, float]) -> str:
                      f"{priced.coherence_group}")
     if priced.worth is not None:
         lines += list_at_lines(priced, rates)
-    elif rarity is Rarity.RARE and not item.get("identified", True) and not priced.loot:
-        lines.append("  mods       not known yet — the item is unidentified")
 
     # Last: the rows above explain how the number was arrived at, and the
     # number is what you read off the end.
     lines += price_lines(item, priced, rates)
     if priced.search_down and priced.price_ex is not None:
-        lines.append(f"             search down, {priced.search_down / 60:.0f} min "
-                     "left — priced without it")
+        lines.append(f"             without the search (back in "
+                     f"{priced.search_down / 60:.0f} min)")
     elif priced.search_down and priced.tag == "unpriced:above-market":
         # A stone is asked about twice; the lockout fell between the two.
-        lines.append(f"             search down, {priced.search_down / 60:.0f} min "
-                     "left — only part of it was asked")
+        lines.append(f"             only part was searched (back in "
+                     f"{priced.search_down / 60:.0f} min)")
     # The book was refused, not empty: without this an index price under an
     # exchange lockout reads as the exchange having nothing to say.
-    if priced.exchange_down or priced.exchange_closed:
-        lines.append("             exchange " + (
-            f"closed: {priced.exchange_closed}" if priced.exchange_closed
-            else f"down, {priced.exchange_down / 60:.0f} min left") + " — " + (
-            "priced without it" if priced.price_ex is not None
-            else "its book was not read"))
+    if (priced.exchange_down or priced.exchange_closed) \
+            and priced.tag != "unpriced:book-closed":     # its price row says so
+        why = priced.exchange_closed or f"back in {priced.exchange_down / 60:.0f} min"
+        lines.append("             " + (
+            "without the exchange" if priced.price_ex is not None
+            else "exchange not read") + f" ({why})")
     return "\n".join(lines)

@@ -48,7 +48,7 @@ def test_a_waystones_totals_stay_when_a_buyer_is_named():
         map_stats=("tier 14+",),
     )
     text = render(ITEM, priced, RATES)
-    assert "  searched   as defence\n" in text and "             tier 14+\n" in text
+    assert "  searched   as defence · " in text and "             tier 14+\n" in text
 
 
 def test_a_waystone_prints_its_loot_score_and_verdict():
@@ -130,7 +130,7 @@ def test_a_sixteens_floor_says_it_is_one():
         median_ex=29.0, p25_ex=29.0, map_stats=("tier 16+",),
     )
     out = render(ITEM, priced, RATES)
-    assert "the cheapest of its tier is the floor, yours is worth more" in out
+    assert "its tier's cheapest, yours is worth more" in out
     assert "waystone-floor" not in out, "an internal name on the screen"
 
 
@@ -143,8 +143,8 @@ def test_a_stone_priced_off_the_book_as_a_floor_says_so():
     )
     text = render(ITEM, priced, RATES)
     # A stone for sale is searched on the totals that sell it, not on all five.
-    assert "no stone at least as good on the totals searched is listed" in text
-    assert "floor" in text
+    assert "none as good is listed" in text
+    assert "yours is worth more" in text
 
 
 def test_a_waystone_has_no_coherence_line():
@@ -203,4 +203,4 @@ def test_a_stone_priced_off_the_book_while_the_search_is_down_says_so():
         name="Stone", item_class=ItemClass.ENDGAME, price_ex=6.0,
         source="exchange", tag="waystone", loot=(83, "juice it"), search_down=1700.0,
     )
-    assert "search down, 28 min left — priced without it" in render(ITEM, priced, RATES)
+    assert "without the search (back in 28 min)" in render(ITEM, priced, RATES)

@@ -188,16 +188,16 @@ def stale_snapshot(age_s: float) -> str:
     """poe2scout has not taken a snapshot in hours: its fills stand aside
     and the trade-site books price until it does."""
     return (f"{YELLOW}{BOLD}!! exchange snapshot {describe_age(age_s)} old{RESET}  "
-            f"{DIM}fills set aside — priced off the trade-site books until "
+            f"{DIM}not used: prices come from the trade site until "
             f"poe2scout catches up{RESET}")
 
 
 def exchange_closed(why: str) -> str:
     """Said once: no bulk book can be read, so what the rates come from instead."""
-    return (f"{YELLOW}{BOLD}!! exchange closed{RESET}  {DIM}{why} — the divine rate and "
-            f"currency come from the game's own trades and the index{RESET}")
+    return (f"{YELLOW}{BOLD}!! exchange closed{RESET}  {DIM}{why}, so rates come from "
+            f"in-game trades and the index{RESET}")
 
 
 def waiting_on_limit(seconds: float, reason: str) -> str:
-    return (f"{YELLOW}·· waiting {seconds:.0f}s{RESET}  {DIM}({reason}) — "
-            f"copies made while waiting are still picked up{RESET}")
+    return (f"{YELLOW}·· waiting {seconds:.0f}s{RESET}  {DIM}({reason}), "
+            f"new copies still count{RESET}")

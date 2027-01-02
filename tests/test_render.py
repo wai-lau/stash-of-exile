@@ -115,18 +115,18 @@ def test_a_bulk_priced_commodity_says_why_the_search_was_dropped():
         ask_ex=5.0, item_class_name="Waystones",
     )
     text = render(ITEM, priced, RATES)
-    assert "capped" in text and "bulk" in text
+    assert "too many to search" in text and "bulk price" in text
 
 
 def test_a_fills_price_names_the_game_exchange():
-    """A price read off the game's own exchange rests on trades, not
+    """A price read off the traded in game rests on trades, not
     listings, and the row has to say which measurement it is."""
     priced = PricedItem(
         name="Masterwork Rune", item_class=ItemClass.GEM, price_ex=260.0,
         source="exchange", tag=None, quoted="fills", traded_ex=38_000.0,
     )
     text = render(ITEM, priced, RATES)
-    assert "game's own exchange" in text
+    assert "traded in game" in text
     assert "38,000" in text
 
 
@@ -247,9 +247,9 @@ def test_the_rungs_tighter_than_the_price_are_shown_with_their_listings():
     )
     text = render(ITEM, priced, RATES)
     lines = text.splitlines()
-    assert "  tighter    all 7 stats   0 listings" in lines
-    assert "             5 stats       1 listing — 10 div" in lines
-    assert "             4 stats       3 listings — 12 ex, 15 ex, 40 ex" in lines
+    assert "  tighter    all 7 stats   none listed" in lines
+    assert "             5 stats       1 listed: 10 div" in lines
+    assert "             4 stats       3 listed: 12, 15, 40 ex" in lines
     assert text.index("  market ") < text.index("  tighter ")
 
 
@@ -258,7 +258,7 @@ def test_a_rung_of_one_stat_is_not_all_one_stats():
         name="Oak Maul", item_class=ItemClass.GEAR, price_ex=1.0, source="trade",
         tag="relaxed:5", listings=10, matches=28, relax_used=5, rungs=((1, 0, ()),),
     )
-    assert "  tighter    1 stat        0 listings" in render(ITEM, priced, RATES).splitlines()
+    assert "  tighter    1 stat        none listed" in render(ITEM, priced, RATES).splitlines()
 
 
 def test_an_exact_price_has_no_tighter_rungs_to_show():
@@ -274,13 +274,13 @@ def test_the_dump_note_comes_after_the_market_row():
     the answer and the note is how to read them."""
     lines = render(ITEM, _traded(skewed=True), RATES).splitlines()
     row = next(i for i, l in enumerate(lines) if l.startswith("  market "))
-    note = next(i for i, l in enumerate(lines) if "read the 25th" in l)
+    note = next(i for i, l in enumerate(lines) if "go by the 25th" in l)
     assert note > row
 
 
 def test_an_ordinary_sample_is_not_flagged():
     text = render(ITEM, _traded(median_ex=3.0, skewed=False), RATES)
-    assert "dump" not in text and "read the 25th" not in text
+    assert "dump" not in text and "go by the 25th" not in text
 
 
 def test_a_divine_exchange_price_wears_the_unit_not_a_note():
@@ -463,4 +463,4 @@ def test_an_item_priced_while_the_exchange_was_down_says_so():
         name="Omen", item_class=ItemClass.CURRENCY, price_ex=275.0,
         source="index", tag=None, quantity=118, exchange_down=61.0,
     )
-    assert "exchange down, 1 min left — priced without it" in render(ITEM, priced, RATES)
+    assert "without the exchange (back in 1 min)" in render(ITEM, priced, RATES)

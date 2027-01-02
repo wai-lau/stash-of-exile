@@ -35,7 +35,7 @@ STATUS = "onlineleague"
 
 # How long a book that failed is left alone. A login does not appear by itself,
 # and a site that hangs costs half a minute an item.
-ASK_AGAIN_S = {True: 3600.0, False: 300.0}      # by "it wants a login"
+ASK_AGAIN_S = {True: 3600.0, False: 300.0}      # by "it needs a login"
 
 
 class ExchangeClosed(GGGError):
@@ -74,8 +74,8 @@ class ExchangeClient:
             raise
         except (GGGError, httpx.HTTPError, ValueError) as exc:
             login = isinstance(exc, SignInNeeded)
-            self.closed = ("the trade site now wants a login for it" if login
-                           else f"it did not answer ({type(exc).__name__})")
+            self.closed = ("needs a login" if login
+                           else f"did not answer: {type(exc).__name__}")
             self._ask_again = self._clock() + ASK_AGAIN_S[login]
             raise ExchangeClosed(self.closed) from exc
         self.closed = ""

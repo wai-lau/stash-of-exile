@@ -88,7 +88,7 @@ def test_it_is_asked_for_by_base_tier_and_level_among_the_unidentified(price):
     assert "rare · unidentified (tier 5) · Rings" in text
     for line in ("rare · Emerald Ring", "unidentified, tier ≥ 5", "item level ≥ 81"):
         assert line in text
-    assert "only 3 comparable listings" in text and "not traded" not in text
+    assert "only 3 similar listings" in text and "not traded" not in text
 
 
 def test_a_few_of_its_tier_are_not_widened_into_any_tier(price):
@@ -106,14 +106,14 @@ def test_the_level_is_given_up_before_the_tier(price):
     tiers = ["unidentified_tier" in q["filters"]["misc_filters"]["filters"] for q in site.asked]
     assert (levels, tiers) == ([True, False, False], [True, True, False])
     assert all(q["type"] == "Emerald Ring" for q in site.asked)
-    assert priced.price_ex == 4.0 and "read the price as a floor" in text
-    assert "same item level  0 listings" in text and "any item level   0 listings" in text
+    assert priced.price_ex == 4.0 and "so a floor" in text
+    assert "same item level  none listed" in text and "any item level   none listed" in text
 
 
 def test_a_lone_listing_is_widened_past_and_still_shown(price):
     priced, text = price(copied(), Site(ex(500.0), ex(40.0, 50.0, 60.0)))
     assert priced.price_ex == 40.0
-    assert "same item level  1 listing — 1.56 div" in text
+    assert "same item level  1 listed: 1.56 div" in text
 
 
 @pytest.mark.parametrize("rarity, item_class, base", [
@@ -135,7 +135,7 @@ def test_nobody_listing_it_is_said(price, rarity, item_class, base):
 def test_a_lockout_or_no_search_is_not_told_as_untraded(price):
     for site, said in ((Site(SearchDown(300.0)), "search down, 5 min left"),
                        (Site(down=300.0), "search down, 5 min left"),
-                       (None, "not searched — identify it first")):
+                       (None, "not searched: identify it first")):
         priced, text = price(copied(), site)
         assert priced.price_ex is None and said in text and "not traded" not in text
 

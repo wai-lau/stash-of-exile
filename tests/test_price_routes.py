@@ -285,14 +285,14 @@ def test_an_unidentified_rare_has_no_mods_price_and_is_not_junk(price):
                              down=down or 0.0)
         has(priced, worth=None, price_ex=ex, tag=tag)
         text = report.render(item, priced, RATES)
-        assert "  mods       not known yet — the item is unidentified\n" in text
+        assert " · unidentified · " in text and "  mods " not in text
         assert "list at" not in text and "JUNK" not in text
 
 
 @pytest.mark.parametrize("name, searches, book, said", [
-    (FIFTEEN, [NOTHING, SearchDown(300.0)], BOOK, "priced without it"),
-    (FIFTEEN, [NOTHING, SearchDown(300.0)], None, "only part of it was asked"),
-    (SIXTEEN, [NOTHING, NOTHING, SearchDown(300.0)], BOOK, "only part of it was asked"),
+    (FIFTEEN, [NOTHING, SearchDown(300.0)], BOOK, "without the search"),
+    (FIFTEEN, [NOTHING, SearchDown(300.0)], None, "only part was searched"),
+    (SIXTEEN, [NOTHING, NOTHING, SearchDown(300.0)], BOOK, "only part was searched"),
 ])
 def test_a_lockout_between_two_questions_about_a_stone_is_said(price, name, searches,
                                                                book, said):
@@ -300,6 +300,6 @@ def test_a_lockout_between_two_questions_about_a_stone_is_said(price, name, sear
     item = itemtext.parse((FIXTURES / f"{name}.txt").read_text())
     priced, _, _ = price(name, searches, book)
     has(priced, search_down=300.0)
-    assert f"search down, 5 min left — {said}" in report.render(item, priced, RATES)
+    assert f"{said} (back in 5 min)" in report.render(item, priced, RATES)
     whole, _, _ = price(name, [NOTHING] * 3, book)
-    assert "search down" not in report.render(item, whole, RATES)
+    assert "back in" not in report.render(item, whole, RATES)

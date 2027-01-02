@@ -116,7 +116,7 @@ def run(monkeypatch, tmp_path):
 
 
 @pytest.mark.parametrize("command", ["price", "watch"])
-@pytest.mark.parametrize("answer, said", [(LOGIN, "wants a login"),
+@pytest.mark.parametrize("answer, said", [(LOGIN, "needs a login"),
                                           (httpx.ConnectError("no route"), "did not answer")])
 def test_a_closed_exchange_does_not_stop_sox(run, capsys, command, answer, said):
     site = Site(exchange=answer, SnapshotPairs=(500, {}))
@@ -126,7 +126,7 @@ def test_a_closed_exchange_does_not_stop_sox(run, capsys, command, answer, said)
     assert everything.count("!! exchange closed") == 1 and said in everything
     assert "error" not in heard.err.replace("ConnectError", "")
     omen = heard.out.split("Omen of Whittling")[-1]
-    assert "77 ex" in omen and "exchange closed" in omen and "priced without it" in omen
+    assert "77 ex" in omen and f"without the exchange ({said}" in omen
     assert site.books() == 1
 
 
@@ -138,7 +138,7 @@ def test_a_tier_whose_book_cannot_be_read_is_not_called_untraded(run, capsys):
         assert run(Site(exchange=answer, data=(200, ids)), "price", stone) == 0
         out = capsys.readouterr().out
         assert "not priced" in out and ("nobody trades" in out) is untraded
-        assert ("its book was not read" in out) is not untraded
+        assert ("the bulk exchange needs a login" in out) is not untraded
 
 
 @pytest.mark.parametrize("command", ["price", "watch"])

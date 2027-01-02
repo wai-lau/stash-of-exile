@@ -235,8 +235,8 @@ clause hands out 1,800 seconds — is never slept: the call is refused,
 nothing queues behind it, and every copy is priced with what is left (the
 index, the bulk book, a waystone's loot score) while the status line counts
 the lockout down. The exchange locks out the same way: a refused book leaves
-the index price standing, and the report prints `exchange down, 1 min left —
-priced without it`.
+the index price standing, and the report prints `without the exchange
+(back in 1 min)`.
 
 The **exchange is closed to visitors**. Since about 2026-12-29 it gives
 everyone without a login a 401, other price checkers included, while item
@@ -672,8 +672,8 @@ Warden, 20 of the first 30 matches were rune-inflated.
 From what survives come three numbers: the low, the 25th percentile and
 the median. When one listing sits far below the rest (`low × 10 <
 median`), it is one person dumping, not the market. The row marks it
-`low 1 ex (dump)`, dimmed beside the two lit prices, and the line under the market
-block says how far under the median it sits. Rares that left within a day
+`low 1 ex (dump)`, dimmed beside the two lit prices, and the small print under it
+says how far under the median it sits. Rares that left within a day
 had asked about 1.4 times the median and 5 times the low, so undercutting
 the low gives an item away.
 
@@ -685,10 +685,10 @@ number gets believed anyway.
 |---|---|---|
 | ≥ 8 | firm | The ladder stops here — this rung is the answer. |
 | 3 – 7 | thin | `!! THIN` — kept as a fallback while the ladder keeps widening. |
-| < 3 | very-thin | `!! GUESS … this is NOT a price`. With three results the cheapest is easily a mispriced outlier: a quarterstaff worth ~3 ex once reported 320 ex. |
-| 0, every rung | — | `no comparable listing`: nothing at least as good is listed. Flagged, never zeroed. |
+| < 3 | very-thin | `!! GUESS … NOT a price`. With three results the cheapest is easily a mispriced outlier: a quarterstaff worth ~3 ex once reported 320 ex. |
+| 0, every rung | — | `nothing as good is listed`. Flagged, never zeroed. |
 
-A price found only after widening carries its rung in the output, and
+A price found only after widening says how often it was widened, and
 the comparables behind it are weaker than the item — that price reads as
 a floor rather than a ceiling. The rungs above it print under the market
 row as `tighter` — how many stats each asked for, how many listings
@@ -703,8 +703,7 @@ call.
 
 <pre>Corruption Hold  [Amethyst Ring]
   type       rare · Rings → accessory.ring   ilvl 80
-  searched   as minion
-             <ins>rare</ins>
+  searched   as minion · <ins>rare</ins>
              <ins>Minions have #% increased Critical Hit Chance ≥ 30</ins>
              <ins>Minions deal #% increased Damage if you've Hit Recently ≥ 20</ins>
              <ins>Minions have #% increased Attack and Cast Speed ≥ 8</ins>
@@ -713,16 +712,18 @@ call.
              Adds 9 to 18 Physical Damage to Attacks  (widened away)
              +23% to Chaos Resistance                 (widened away)
   coherence  4 mods cluster on minion
-  list at    about 15 div to sell in 3 days  ·  30 div in a week  ·  60 div in two weeks
-             even odds, going by the low  ·  rough: the week price could be 20 div to 50 div
+  list at    15 div in 3d · 30 div (20 to 50) in 7d · 60 div in 14d · even odds, by the low
   market     low <b>8 div</b>  ·  25th <b>10 div</b>  ·  median <b>11.5 div</b>
-             cheapest 10 of 213 listings, relaxed:1
-             found only after widening, so these comparables
-             are weaker than your item — read the price as a floor
-  tighter    all 6 stats   0 listings</pre>
+             cheapest 10 of 213 · widened once, so a floor
+  tighter    all 6 stats   none listed</pre>
+
+The small print packs its notes onto as few lines as fit, each fact in a few
+words (owner rule, 2027-01-01). `3 rune-only skipped` are listings that met the
+item's numbers only with their runes, and `cached` is an answer from up to half a
+day ago. The brackets in `list at` are how far off the week's ask may be.
 
 The `list at` row is a rare's, on a slot that has been measured. With
-`--no-trade` the market row reads `not searched — go by the ask above`.
+`--no-trade` the market row reads `not searched: go by the ask above`.
 
 The title is painted in the game's own rarity colour — yellow rare,
 blue magic, orange unique, white normal — and the `type` row says the
