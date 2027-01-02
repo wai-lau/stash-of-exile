@@ -78,6 +78,8 @@ def price_item(item, index, rates, mod_index, base_rules, unique_rules,
     )
     priced = (_unidentified(job) or _waystone_by_tier(job) or _listed_in_bulk(job)
               or _searched(job) or _bulk(job) or _indexed(job) or _unpriced(job))
+    if closed and priced.tag == "unpriced:no-book":
+        priced = replace(priced, tag="unpriced:book-closed")    # unread is not empty
     return replace(priced, exchange_down=refused, exchange_closed=closed)
 
 

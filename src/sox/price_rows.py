@@ -31,6 +31,7 @@ if TYPE_CHECKING:
 # Why nothing priced it, for the tags that have no line of their own.
 UNPRICED = {
     "unpriced:no-book": "nobody trades this tier in bulk",
+    "unpriced:book-closed": "a stone like this is priced off its tier's bulk offers",
     "unpriced:unknown-class": "sox does not know this kind of item",
     "unpriced:no-index": "the price index does not list it",
 }

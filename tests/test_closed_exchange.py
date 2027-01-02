@@ -130,6 +130,17 @@ def test_a_closed_exchange_does_not_stop_sox(run, capsys, command, answer, said)
     assert site.books() == 1
 
 
+def test_a_tier_whose_book_cannot_be_read_is_not_called_untraded(run, capsys):
+    ids = {"result": [{"entries": [{"id": "waystone-12", "text": "Waystone (Tier 12)"}]}]}
+    stone = ("Item Class: Waystones\nRarity: Normal\nWaystone (Tier 12)\n--------\n"
+             "Waystone Tier: 12\n--------\nItem Level: 76\n")
+    for answer, untraded in [(LOGIN, False), ((200, {"result": {}}), True)]:
+        assert run(Site(exchange=answer, data=(200, ids)), "price", stone) == 0
+        out = capsys.readouterr().out
+        assert "not priced" in out and ("nobody trades" in out) is untraded
+        assert ("its book was not read" in out) is not untraded
+
+
 @pytest.mark.parametrize("command", ["price", "watch"])
 @pytest.mark.parametrize("answer", [httpx.ConnectError("no route"), (503, {})])
 def test_the_last_answers_stand_in_when_nothing_is_up(run, capsys, monkeypatch, command, answer):
