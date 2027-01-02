@@ -192,6 +192,12 @@ def stale_snapshot(age_s: float) -> str:
             f"poe2scout catches up{RESET}")
 
 
+def exchange_closed(why: str) -> str:
+    """Said once: no bulk book can be read, so what the rates come from instead."""
+    return (f"{YELLOW}{BOLD}!! exchange closed{RESET}  {DIM}{why} — the divine rate and "
+            f"currency come from the game's own trades and the index{RESET}")
+
+
 def waiting_on_limit(seconds: float, reason: str) -> str:
     return (f"{YELLOW}·· waiting {seconds:.0f}s{RESET}  {DIM}({reason}) — "
             f"copies made while waiting are still picked up{RESET}")

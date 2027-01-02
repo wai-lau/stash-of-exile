@@ -238,6 +238,16 @@ the lockout down. The exchange locks out the same way: a refused book leaves
 the index price standing, and the report prints `exchange down, 1 min left —
 priced without it`.
 
+The **exchange may be closed altogether**. It still answered visitors on
+2026-12-26; on 2027-01-01 it gave everyone without a login a 401, while item
+searches worked as before. sox has no login, so the divine and chaos rates then come
+from the game's own trades, however old, and else from the index. It says so
+once on the screen and under each item whose book was not read, and asks again
+after an hour (five minutes when the site only failed to answer). What is lost is
+the book of whatever trades too little for its fills to be a price, and of every
+waystone tier, which neither the fills nor the index have. Any other source
+that fails at the start is replaced by its last answer on disk.
+
 What every endpoint has used is **kept on disk**, in `pace.json` beside the
 cache, and each run starts from it. The limit is per IP and every `sox price`
 is a process of its own: started knowing nothing, a row of them each sent one

@@ -11,7 +11,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from sox.ggg.exchange import Offer
+from sox.ggg.exchange import ExchangeClosed, Offer
 from sox.ggg.session import SearchDown
 from sox.scout import STALE_SNAPSHOT_S
 
@@ -235,8 +235,10 @@ def exchange_rates(
 
     A lockout on the exchange bucket is not an answer either way: the rates
     are repriced every hour the fills refresh, days into a session, and a
-    refused read at that moment must not end it. The index rate stands, as
-    it does for every currency the book does not quote.
+    refused read at that moment must not end it. Nor must one at the start:
+    the site wants a login for its books (seen 2027-01-01). The fills stand in
+    then, older than they may otherwise be, and without them the index rate,
+    as it does for every currency the book does not quote.
     """
     rates = dict(index_rates)
     names = {"divine": "Divine Orb", "chaos": "Chaos Orb"}
@@ -246,7 +248,10 @@ def exchange_rates(
         try:
             bulk = price_by_exchange(names[code], exchange, rates.get("divine"),
                                      fills=fills)
-        except SearchDown:
+        except (SearchDown, ExchangeClosed):
+            price_ex, traded = (fills.get(names[code]) if fills else None) or (0.0, 0.0)
+            if traded and traded >= fill_floor_ex(price_ex):
+                rates[code] = price_ex
             continue
         if bulk is not None:
             rates[code] = bulk.price_ex

@@ -4,8 +4,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+import httpx
+
 from sox.cache import TTL, Cache
-from sox.ggg.session import GGGSession
+from sox.ggg.session import GGGError, GGGSession
 
 BASE = "https://www.pathofexile.com/api/trade2"
 FETCH_BATCH = 10  # the fetch endpoint accepts at most 10 hashes per call
@@ -85,6 +87,13 @@ class TradeClient:
         cached = self._cache.get(table, path)
         if cached is not None:
             return cached
-        payload = self._session.get(BASE + path).json()
+        try:
+            payload = self._session.get(BASE + path).json()
+        except (GGGError, httpx.HTTPError, ValueError):
+            # These lists change with a patch, not by the day.
+            old = self._cache.peek(table, path)
+            if old is None:
+                raise
+            return old
         self._cache.put(table, path, payload, ttl=TTL[table])
         return payload

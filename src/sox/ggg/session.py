@@ -1,8 +1,8 @@
 """The single door to GGG. Nothing above this module may bypass it.
 
-The trade API needs no authentication — verified end to end with a real
-search and fetch — so this holds no credentials and has no auth failure
-paths. Its whole job is rate discipline and error clarity.
+Search and fetch need no authentication — verified end to end — so this
+holds no credentials. The bulk exchange does (seen 2027-01-01): it answers a
+visitor 401. Its whole job is rate discipline and error clarity.
 
 Rate discipline is per endpoint. Search, fetch and exchange each answer
 their own `x-rate-limit-policy` with their own budget — the -state counters
@@ -39,6 +39,10 @@ class RateLimited(GGGError):
 
 class TooComplex(GGGError):
     """The search asks for more filters than the site takes without a login."""
+
+
+class SignInNeeded(GGGError):
+    """The site answers this only to someone logged in."""
 
 
 class SearchDown(RateLimited):
@@ -120,6 +124,8 @@ class GGGSession:
         raise RateLimited("unreachable")  # pragma: no cover
 
     def _check(self, response: httpx.Response) -> None:
+        if response.status_code == 401:
+            raise SignInNeeded("the trade site wants a login for this")
         if response.status_code == 403:
             raise Blocked(
                 "403 from GGG/Cloudflare. The trade API needs no login, so this is "

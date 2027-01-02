@@ -14,6 +14,7 @@ from functools import cached_property
 from typing import Any
 
 from sox import report
+from sox.ggg.exchange import ExchangeClosed
 from sox.ggg.session import SearchDown
 from sox.valuation import candidates
 from sox.valuation.categories import category_for
@@ -52,15 +53,17 @@ def price_item(item, index, rates, mod_index, base_rules, unique_rules,
     books are still asked, since a cached one answers under any lockout —
     the cache is read before the session is.
     """
-    refused = 0.0
+    refused, closed = 0.0, ""
 
     def book(name: str):
-        nonlocal refused
+        nonlocal refused, closed
         try:
             return price_by_exchange(name, exchange, rates.get("divine"), fills=fills)
         except SearchDown as exc:
             refused = exc.seconds
-            return None
+        except ExchangeClosed as exc:
+            closed = str(exc)
+        return None
 
     entry = index_price_for(item, index)
     job = _Job(
@@ -75,7 +78,7 @@ def price_item(item, index, rates, mod_index, base_rules, unique_rules,
     )
     priced = (_unidentified(job) or _waystone_by_tier(job) or _listed_in_bulk(job)
               or _searched(job) or _bulk(job) or _indexed(job) or _unpriced(job))
-    return replace(priced, exchange_down=refused) if refused else priced
+    return replace(priced, exchange_down=refused, exchange_closed=closed)
 
 
 @dataclass

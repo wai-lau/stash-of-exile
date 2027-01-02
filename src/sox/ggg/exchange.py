@@ -11,10 +11,14 @@ GGGSession and pays the same rate discipline.
 
 from __future__ import annotations
 
+import time
+from collections.abc import Callable
 from dataclasses import dataclass
 
+import httpx
+
 from sox.cache import TTL, Cache
-from sox.ggg.session import GGGSession
+from sox.ggg.session import GGGError, GGGSession, SearchDown, SignInNeeded
 
 BASE = "https://www.pathofexile.com/api/trade2"
 
@@ -28,6 +32,15 @@ BASE = "https://www.pathofexile.com/api/trade2"
 # truth comes from the game's own fills (exchange_pricer); this book is the
 # fallback behind it.
 STATUS = "onlineleague"
+
+# How long a book that failed is left alone. A login does not appear by itself,
+# and a site that hangs costs half a minute an item.
+ASK_AGAIN_S = {True: 3600.0, False: 300.0}      # by "it wants a login"
+
+
+class ExchangeClosed(GGGError):
+    """No book can be read, and not because of a rate limit. Every caller has
+    another source: the game's own trades, or the index."""
 
 
 @dataclass(frozen=True)
@@ -43,10 +56,30 @@ class Book:
 
 
 class ExchangeClient:
-    def __init__(self, session: GGGSession, cache: Cache, league: str) -> None:
+    def __init__(self, session: GGGSession, cache: Cache, league: str,
+                 clock: Callable[[], float] = time.monotonic) -> None:
         self._session = session
         self._cache = cache
         self._league = league
+        self._clock = clock
+        self._ask_again = 0.0
+        self.closed = ""        # why no book can be read, in words for the screen
+
+    def _ask(self, query: dict) -> dict:
+        if self.closed and self._clock() < self._ask_again:
+            raise ExchangeClosed(self.closed)
+        try:
+            payload = self._session.post(f"{BASE}/exchange/{self._league}", json=query).json()
+        except SearchDown:
+            raise
+        except (GGGError, httpx.HTTPError, ValueError) as exc:
+            login = isinstance(exc, SignInNeeded)
+            self.closed = ("the trade site now wants a login for it" if login
+                           else f"it did not answer ({type(exc).__name__})")
+            self._ask_again = self._clock() + ASK_AGAIN_S[login]
+            raise ExchangeClosed(self.closed) from exc
+        self.closed = ""
+        return payload
 
     def ids(self) -> dict[str, str]:
         """Display name -> exchange id, across every group.
@@ -58,7 +91,11 @@ class ExchangeClient:
         if cached is not None:
             return cached
 
-        payload = self._session.get(f"{BASE}/data/static").json()
+        try:
+            payload = self._session.get(f"{BASE}/data/static").json()
+        except (GGGError, httpx.HTTPError, ValueError):
+            # Names and ids hardly change: an old list beats no answer.
+            return self._cache.peek("exchange_static", "ids") or {}
         ids: dict[str, str] = {}
         for group in payload.get("result") or []:
             for entry in group.get("entries") or []:
@@ -88,9 +125,7 @@ class ExchangeClient:
             "sort": {"have": "asc"},
             "engine": "new",
         }
-        payload = self._session.post(
-            f"{BASE}/exchange/{self._league}", json=query
-        ).json()
+        payload = self._ask(query)
 
         offers: list[Offer] = []
         for entry in (payload.get("result") or {}).values():

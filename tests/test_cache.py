@@ -150,5 +150,5 @@ def test_how_long_each_answer_is_kept():
     assert TTL == {
         "filters_data": 604_800, "stats_data": 604_800, "exchange_static": 604_800,
         "trade_price": 43_200, "index_price": 21_600, "exchange_book": 21_600,
-        "exchange_fills": 3_600,
+        "exchange_fills": 3_600, "leagues": 3_600,
     }

@@ -145,7 +145,7 @@ class ScoutClient:
         prices are close enough (divine 361.68 against 358.07) that reading
         the wrong book would not look wrong anywhere in the output.
         """
-        for entry in self._get("/Leagues"):
+        for entry in self._leagues():
             if not entry.get("IsCurrent"):
                 continue
             if is_hardcore(entry) != hardcore:
@@ -154,6 +154,18 @@ class ScoutClient:
         wanted = "hardcore" if hardcore else "softcore"
         raise RuntimeError(f"no current {wanted} league reported by the index")
 
+    def _leagues(self) -> list[dict]:
+        """The index's leagues; the last list it gave when it does not answer."""
+        try:
+            entries = self._get("/Leagues")
+        except (httpx.HTTPError, ValueError):
+            entries = self._cache.peek("leagues", "all")
+            if not entries:
+                raise
+            return entries
+        self._cache.put("leagues", "all", entries, ttl=TTL["leagues"])
+        return entries
+
     def current_leagues(self, hardcore: bool = False) -> list[str]:
         """Every league the index flags current on one side, in its order.
 
@@ -161,7 +173,7 @@ class ScoutClient:
         Runes of Aldur were both current at once — and the list order is
         all that decides which one `current_league` returns.
         """
-        return [entry["Value"] for entry in self._get("/Leagues")
+        return [entry["Value"] for entry in self._leagues()
                 if entry.get("IsCurrent") and is_hardcore(entry) == hardcore]
 
     def league(self, name: str | None = None, hardcore: bool = False) -> League:
@@ -178,7 +190,7 @@ class ScoutClient:
         """
         if name is None:
             return self.current_league(hardcore)
-        entries = self._get("/Leagues")
+        entries = self._leagues()
         wanted = name.casefold()
         for entry in entries:
             if wanted in ((entry.get("Value") or "").casefold(),
@@ -207,6 +219,21 @@ class ScoutClient:
         if cached is not None:
             return {k: IndexEntry(**v) for k, v in cached.items()}
 
+        try:
+            merged = self._index(league)
+        except (httpx.HTTPError, ValueError):
+            old = self._cache.peek("index_price", league)
+            if not old:
+                raise
+            return {k: IndexEntry(**v) for k, v in old.items()}
+        self._cache.put(
+            "index_price", league,
+            {k: v.__dict__ for k, v in merged.items()},
+            ttl=TTL["index_price"],
+        )
+        return merged
+
+    def _index(self, league: str) -> dict[str, IndexEntry]:
         merged: dict[str, IndexEntry] = {}
         for kind, categories in (
             ("Currencies", CURRENCY_CATEGORIES),
@@ -234,12 +261,6 @@ class ScoutClient:
                     for key in (text, short):
                         if key:
                             merged.setdefault(key, entry)
-
-        self._cache.put(
-            "index_price", league,
-            {k: v.__dict__ for k, v in merged.items()},
-            ttl=TTL["index_price"],
-        )
         return merged
 
     def _all_pages(self, path: str, category: str) -> list[dict]:

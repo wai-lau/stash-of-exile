@@ -100,7 +100,9 @@ accepts `realm=poe2` while silently returning PoE1 data. So items come in the
 way every PoE2 price-check tool takes them: the clipboard.
 
 No login is needed. The trade API answers search and fetch without any
-session, so sox holds no credentials at all.
+session, so sox holds no credentials at all. The bulk exchange has
+answered only logged-in visitors since about 2027-01-01, so currency is priced
+from the game's own trades and the poe2scout index.
 
 ## What it does
 

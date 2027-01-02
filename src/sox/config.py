@@ -1,6 +1,6 @@
 """Configuration. Pure data — the only I/O is reading the TOML file.
 
-Note there are no credentials here. The trade API needs no authentication,
+Note there are no credentials here. Item searches need no authentication,
 which was verified end to end, so sox holds no secrets at all.
 """
 

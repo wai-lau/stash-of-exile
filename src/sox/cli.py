@@ -129,6 +129,8 @@ def main(argv: list[str] | None = None) -> int:
             exchange = ExchangeClient(session, cache, league.value)
             fills = scout.exchange_fills(league.short)
             rates = exchange_rates(exchange, rates, fills=fills)
+            if why := getattr(exchange, "closed", ""):
+                print(watch_ui.exchange_closed(why), file=sys.stderr, flush=True)
         else:
             fills = {}
         mod_index = _mod_index(listed, trade)
@@ -183,7 +185,14 @@ def _mod_index(listed, trade: TradeClient | None):
     allowlist alone — it still scores."""
     if trade is None:
         return build_index(listed)
-    return build_index(listed + unlisted_mods(trade.stats(), listed))
+    try:
+        stats = trade.stats()
+    except (GGGError, httpx.HTTPError, ValueError) as exc:
+        print(watch_ui.error(f"the trade site's list of mods did not load "
+                             f"({type(exc).__name__}): only the best known are searched"),
+              file=sys.stderr, flush=True)
+        return build_index(listed)
+    return build_index(listed + unlisted_mods(stats, listed))
 
 
 def _warn_if_stale(fills: LiveFills) -> None:
@@ -227,7 +236,11 @@ def run_watch(args, cfg, cache, scout, league, feed=None) -> int:
     divine_ex = rates.get("divine") or league.divine_price_ex
     print(watch_ui.banner(league.value, divine_ex,
                           clipboard.describe_backend()), flush=True)
-    _warn_if_stale(fills)
+    closed = getattr(exchange, "closed", "")
+    if closed:
+        print(watch_ui.exchange_closed(closed), flush=True)
+    else:
+        _warn_if_stale(fills)       # it promises the books, which are open
     stats = watch_ui.Session()
 
     # Ctrl+C is how you copy an item in game. Hitting it with the terminal
@@ -285,7 +298,12 @@ def run_watch(args, cfg, cache, scout, league, feed=None) -> int:
                     divine_ex = rates.get("divine") or divine_ex
                     print(watch_ui.waiting(f"exchange fills refreshed — 1 div = "
                                            f"{divine_ex:.0f} ex"), flush=True)
-                    _warn_if_stale(fills)
+                    now = getattr(exchange, "closed", "")
+                    if now and now != closed:
+                        print(watch_ui.exchange_closed(now), flush=True)
+                    elif not now:
+                        _warn_if_stale(fills)
+                    closed = now
 
                 try:
                     priced = price_item(item, index, rates, mod_index, base_rules,

@@ -110,6 +110,7 @@ class PricedItem:
     sale: tuple[str, ...] = ()             # waystone: the totals that sell it
     search_down: float = 0.0               # seconds of search lockout, if any
     exchange_down: float = 0.0             # seconds of exchange lockout, if any
+    exchange_closed: str = ""              # why its book cannot be read at all
     item_class_name: str = ""            # the game's own label, e.g. "Quarterstaves"
     category: str | None = None            # the trade category searched
     roll_pct: float | None = None
@@ -246,8 +247,10 @@ def render(item: dict, priced: PricedItem, rates: dict[str, float]) -> str:
                      "left — only part of it was asked")
     # The book was refused, not empty: without this an index price under an
     # exchange lockout reads as the exchange having nothing to say.
-    if priced.exchange_down:
-        lines.append(f"             exchange down, {priced.exchange_down / 60:.0f} min "
-                     "left — " + ("priced without it" if priced.price_ex is not None
-                                  else "its book was not read"))
+    if priced.exchange_down or priced.exchange_closed:
+        lines.append("             exchange " + (
+            f"closed: {priced.exchange_closed}" if priced.exchange_closed
+            else f"down, {priced.exchange_down / 60:.0f} min left") + " — " + (
+            "priced without it" if priced.price_ex is not None
+            else "its book was not read"))
     return "\n".join(lines)
