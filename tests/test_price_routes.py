@@ -114,7 +114,7 @@ def test_a_rare_that_cannot_be_searched_keeps_its_mods_price(price, monkeypatch,
     priced, asked, _ = price("RareItem", trade=trade, down=down)
     assert asked == []
     has(priced, price_ex=None, source="unpriced", search_down=down)
-    assert priced.worth is not None and priced.counted_ex == priced.worth.price_ex
+    assert priced.worth is not None
     assert priced.tag == tag
 
 
@@ -283,7 +283,7 @@ def test_an_unidentified_rare_has_no_mods_price_and_is_not_junk(price):
                                     ([FOUND], 0.0, "exact", 12.0)):
         priced, _, _ = price("UnidentifiedBase", searches, trade=down is not None,
                              down=down or 0.0)
-        has(priced, worth=None, price_ex=ex, counted_ex=ex, tag=tag)
+        has(priced, worth=None, price_ex=ex, tag=tag)
         text = report.render(item, priced, RATES)
         assert "  mods       not known yet — the item is unidentified\n" in text
         assert "list at" not in text and "JUNK" not in text

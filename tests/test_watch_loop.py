@@ -9,7 +9,9 @@ NameError in the loop body once shipped with every other test green.
 """
 
 import io
+import re
 import types
+from pathlib import Path
 from unittest import mock
 
 from sox import cli, clipboard
@@ -188,3 +190,30 @@ def test_an_interrupt_leaves_the_startup_feed_for_a_new_one(monkeypatch, capsys)
                         lambda **kw: types.SimpleNamespace(start=lambda: None))
     assert cli.run_watch(ARGS, CFG, None, _Scout(), LEAGUE, first()) == 0
     assert opened == [1]
+
+
+def test_the_total_adds_up_the_low_prices_on_screen(monkeypatch, capsys):
+    """Three rares at 1, 2 and no market price: 3 ex and two priced, whatever
+    their mods say (owner rule, 2027-01-01). It had counted 23 ex for the first."""
+    from sox.report import PricedItem
+    from sox.valuation.classify import ItemClass
+    from sox.valuation.worth import Worth
+
+    fields = dict(item_class=ItemClass.GEAR, worth=Worth(23.0, (), (), 3.1, 700, "2026-12-29"))
+    answers = iter([
+        PricedItem("A", price_ex=1.0, source="trade", tag="exact", listings=10,
+                   matches=145, p25_ex=3.0, median_ex=7.0, **fields),
+        PricedItem("B", price_ex=2.0, source="trade", tag="exact", listings=10,
+                   matches=90, p25_ex=40.0, median_ex=60.0, skewed=True, **fields),
+        PricedItem("C", price_ex=None, source="unpriced", tag="unpriced:above-market", **fields)])
+    monkeypatch.setattr(cli, "price_item", lambda *args, **kw: next(answers))
+    text = (Path(__file__).parent / "fixtures" / "items" / "RareItem.txt").read_text()
+    fed = iter([[text] * 3])
+    monkeypatch.setattr(cli.threading, "Timer", lambda *args: mock.Mock())
+    assert _run(monkeypatch, lambda: iter(next(fed, ()))) == 0
+    out = re.sub(r"\033\[[\d;]*m", "", capsys.readouterr().out)
+    totals = [line for line in out.splitlines() if line.startswith("total ")]
+    assert [line.split("  ·  ")[:2] for line in totals] == [
+        ["total 1 ex (0.0 div)", "1 priced"], *[["total 3 ex (0.0 div)", "2 priced"]] * 3
+    ], "one after each, and the last again when the session ends"
+    assert "by the mods alone" not in out and out.count("  list at ") == 3

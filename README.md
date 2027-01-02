@@ -45,10 +45,6 @@ copy an item in game (Ctrl+C) and it is priced here · Ctrl-D to stop
              Adds 9 to 18 Physical Damage to Attacks  (widened away)
              +23% to Chaos Resistance                 (widened away)
   coherence  4 mods cluster on minion
-  mods       about <b>5.6 div</b> by the mods alone  ·  half of such items ask 1.7 div to 19 div
-             <ins>x3.8  Minions have 37% increased Critical Hit Chance</ins>
-             <ins>x2.5  Minions deal 22% increased Damage</ins>
-             <ins>x2.4  Minions have 10% increased Attack and Cast Speed</ins>
   list at    about 15 div to sell in 3 days  ·  30 div in a week  ·  60 div in two weeks
              even odds, going by the low  ·  rough: the week price could be 20 div to 50 div
   market     low <b>8 div</b>  ·  25th <b>10 div</b>  ·  median <b>11.5 div</b>
@@ -57,13 +53,13 @@ copy an item in game (Ctrl+C) and it is priced here · Ctrl-D to stop
              are weaker than your item — read the price as a floor
   tighter    all 6 stats   0 listings
 ────────────────────────────────────────────────────────────────
-<ins>total 1,947 ex (5.6 div)</ins>  ·  1 priced  ·  2 searches  ·  3/5 left (10s window)
+<ins>total 2,768 ex (8.0 div)</ins>  ·  1 priced  ·  2 searches  ·  3/5 left (10s window)
 ────────────────────────────────────────────────────────────────</pre>
 
-`mods` is a price from a rare's mods alone, which takes no search. `list at` is
-what to ask for even odds of selling in the time you are willing to wait. It
-follows the cheapest similar listing, or the mods price when no search found
-one, and it is a rough figure either way.
+`list at` is what to ask for even odds of selling in the time you are willing to
+wait. It follows the cheapest similar listing, or a price worked out from the
+mods when no search found one, and it is a rough figure either way. The total
+adds up the lowest market prices, and an item without one is not counted.
 
 ## Config
 
@@ -129,7 +125,8 @@ listed rares ask ([how it works](docs/pricing-algorithm.md#04--price-the-mods)).
 It is a rough price, typically off by about 3.5x, where the median of a search
 is off by 5x. It is best between 20 exalted and ten divines. It reads junk
 several times too high, and items over forty divines far too low.
-The running total in `sox watch` counts a rare at this price.
+It is not shown by itself: `list at` uses it when no similar item is listed, and
+warns when it is far above the cheapest one.
 
 The market row is a **ceiling**, not a comp: every listing returned is at
 least as good as your item on every constrained axis, so the cheapest one

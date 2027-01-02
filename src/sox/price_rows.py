@@ -1,4 +1,4 @@
-"""The report's rows about money: the price, and what the mods say of it.
+"""The report's rows about money: the price, and what to ask for the item.
 
 They come last on the screen: the rows above explain how the number was
 arrived at, and the number is what you read off the end.
@@ -9,12 +9,9 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from sox.price_text import (
-    BLUE,
     DIM,
-    MARKET,
     RESET,
     UNSEARCHED,
-    about,
     fmt_price,
     fmt_row,
     price_colour,
@@ -23,7 +20,7 @@ from sox.price_text import (
 from sox.valuation.candidates import score_needed
 from sox.valuation.trade_pricer import SEARCH_CAP
 from sox.valuation.unidentified import RUNG_NAMES, is_unidentified
-from sox.valuation.worth import Worth, ask_for, week_range
+from sox.valuation.worth import ask_for, week_range
 
 if TYPE_CHECKING:
     from sox.report import PricedItem
@@ -67,10 +64,10 @@ def _unpriced_lines(item: dict, priced: PricedItem) -> list[str]:
     elif priced.tag == "unpriced:above-market":
         out.append("  price      no comparable listing")
         out.append("             nothing at least as good is listed — "
-                     + ("go by the mods above" if priced.worth is not None else
+                     + ("go by the ask above" if priced.worth is not None else
                         "price this one by hand, it may be the good one"))
     elif priced.tag == "mods-only":
-        out.append("  price      not searched — go by the mods above")
+        out.append("  price      not searched — go by the ask above")
     elif priced.tag == "unpriced:unidentified":
         out.append("  price      not searched — identify it first")
     elif priced.tag == "unpriced:not-traded-unidentified":
@@ -79,7 +76,7 @@ def _unpriced_lines(item: dict, priced: PricedItem) -> list[str]:
     elif priced.tag == "unpriced:search-down":
         out.append(f"  price      not priced — search down, "
                    f"{priced.search_down / 60:.0f} min left"
-                   + (": go by the mods above" if priced.worth is not None else ""))
+                   + (": go by the ask above" if priced.worth is not None else ""))
     else:
         out.append(f"  price      not priced — {_why_unpriced(priced.tag)}")
     return out
@@ -253,30 +250,11 @@ def _index_lines(priced: PricedItem, rates: dict[str, float]) -> list[str]:
     return out
 
 
-# Mods worth naming on the mods row: the ones that move the price most.
-TOP_MODS = 3
-# A mod that moves the price by less than this says nothing worth a line.
-WORTH_NAMING = 1.15
 # How long the seller is willing to wait, on the "list at" row.
 WAITS = ((3, "to sell in 3 days"), (7, "in a week"), (14, "in two weeks"))
 # The mods' worth over the low, past which too few sales were seen to say
 # which of the two is right. About one rare in five is that far apart.
 FAR_APART = 64
-
-
-def worth_lines(worth: Worth, rates: dict[str, float]) -> list[str]:
-    """What the mods ask for elsewhere, and which of them make the price."""
-    value = worth.price_ex
-    shown, low, high = (about(v, rates) for v in
-                        (value, value / worth.miss, value * worth.miss))
-    lines = [f"  mods       about {MARKET}{shown}{RESET} by the mods alone  ·  "
-             f"half of such items ask {low} to {high}"]
-    named = [row for row in worth.rows if row[1] >= WORTH_NAMING][:TOP_MODS]
-    lines += [f"             {BLUE}x{times:.1f}  {text}{RESET}" for text, times in named]
-    if worth.unmeasured:
-        lines.append(f"             {UNSEARCHED}not counted: "
-                     f"{', '.join(worth.unmeasured)}{RESET}")
-    return lines
 
 
 def list_at_lines(priced: PricedItem, rates: dict[str, float]) -> list[str]:

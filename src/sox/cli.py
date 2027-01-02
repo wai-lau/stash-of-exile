@@ -322,7 +322,8 @@ def run_watch(args, cfg, cache, scout, league, feed=None) -> int:
                 timer.cancel()
 
                 body = report.render(item, priced, rates)
-                stats.record(name, priced.counted_ex, priced.searches_used,
+                # The total adds up the low prices on screen (owner rule, 2027-01-01).
+                stats.record(name, priced.price_ex, priced.searches_used,
                              junk=priced.tag == "junk")
                 if announced.is_set():
                     # The header is already on screen; only the detail is left.

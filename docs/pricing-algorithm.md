@@ -29,7 +29,7 @@ flowchart TD
     index -- "cut gem it never saw" --> build
     kind -- gear --> build
     kind -- "rare, measured slot" --> worth[price each mod]
-    worth --> mods([mods row])
+    worth --> mods([mods' price])
     mods -- "no listing found" --> ask([list at])
     kind -- "endgame · notable jewel" --> listed{"exchange lists it by name?"}
     listed -- yes --> fills
@@ -306,7 +306,10 @@ The base's name and what it gives by itself have no figure: on about 8,000
 rares picked at random, prices were no better with one (2027-01-01). They did
 look better on the whole set, but only because part of it had been gathered
 per base at a set price.
-The product is the `mods` row, and it costs no search.
+The product is the mods' price, and it costs no search. It has no row on screen
+since 2027-01-01 (owner rule): over a market of 1 ex it read 23 ex and only misled.
+No rare asking under 5 ex was ever in the fit, so the lowest it says is about
+20 ex, and 99 in 100 of the rares behind it read 30 or more.
 
 The tables are fitted on about 16,200 rares listed in the first days of
 1.0, all mods of a slot at once, so a mod is not paid for the company it
@@ -336,15 +339,14 @@ band. Until 2026-12-26 it also counted 8,400 that had been picked at a few
 set prices, which put junk 11x off and the dearest items 16x.
 
 Of two items on the same base at the same price, the mods also name the
-one that leaves first 66% of the time. The row prints the range half of
-such items fall in, names the mods that move the price most, and lists
-the mods it has no figure for as `not counted`. Nobody lists a rare claw,
+one that leaves first 66% of the time. Nobody lists a rare claw,
 flail or axe, so those have no table and show the market row alone. So does an
 unidentified rare: its mods are not known, and none of the listings behind the
 table was unidentified.
 
-The running total in `sox watch` counts a rare at this price, found in
-the market or not, and everything else at its price row.
+The running total in `sox watch` adds up the lowest market prices, each the
+figure on the item's own price row, and counts no item without one (owner rule,
+2027-01-01). Before that it counted a rare at its mods' price.
 
 #### What to ask for the time you will wait
 
@@ -651,8 +653,8 @@ the repeat is skipped.
 The last rung finds a bare base, not your item. Over the 28 rares it
 priced, the real ask was typically 64 times off on weapons and over a
 thousand on armour, where the mods one by one were off by 4 and 6. So a
-rare with a table stops at one stat and shows its `mods` row instead. The
-rung stays for everything else: a craft base keeps its item level there,
+rare with a table stops at one stat and its `list at` row stands in when nothing is
+found. The rung stays for everything else: a craft base keeps its item level there,
 and a notable jewel keeps one notable.
 
 A rung is accepted the moment its sample is *firm* — at least 8 matches.
@@ -711,10 +713,6 @@ call.
              Adds 9 to 18 Physical Damage to Attacks  (widened away)
              +23% to Chaos Resistance                 (widened away)
   coherence  4 mods cluster on minion
-  mods       about <b>5.6 div</b> by the mods alone  ·  half of such items ask 1.7 div to 19 div
-             <ins>x3.8  Minions have 37% increased Critical Hit Chance</ins>
-             <ins>x2.5  Minions deal 22% increased Damage</ins>
-             <ins>x2.4  Minions have 10% increased Attack and Cast Speed</ins>
   list at    about 15 div to sell in 3 days  ·  30 div in a week  ·  60 div in two weeks
              even odds, going by the low  ·  rough: the week price could be 20 div to 50 div
   market     low <b>8 div</b>  ·  25th <b>10 div</b>  ·  median <b>11.5 div</b>
@@ -723,8 +721,8 @@ call.
              are weaker than your item — read the price as a floor
   tighter    all 6 stats   0 listings</pre>
 
-The `mods` and `list at` rows are a rare's, on a slot that has been measured.
-With `--no-trade` the market row reads `not searched — go by the mods above`.
+The `list at` row is a rare's, on a slot that has been measured. With
+`--no-trade` the market row reads `not searched — go by the ask above`.
 
 The title is painted in the game's own rarity colour — yellow rare,
 blue magic, orange unique, white normal — and the `type` row says the

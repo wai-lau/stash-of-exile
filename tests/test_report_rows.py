@@ -38,7 +38,6 @@ def test_a_price_is_said_in_the_largest_unit_it_fills(ex, said):
 def test_without_a_divine_rate_everything_stays_in_exalted(rates):
     assert fmt_price(450.0, rates) == "450 ex"
     assert fmt_row([450.0, None], rates) == ["450 ex", "—"]
-    assert price_text.about(450.0, rates) == "450 ex"
     assert price_text.roughly(450.0, rates) == "500 ex"
 
 
@@ -52,11 +51,10 @@ def test_a_row_takes_its_unit_from_its_first_price(values, said):
     assert fmt_row(values, RATES) == said
 
 
-@pytest.mark.parametrize("ex, about, roughly", [
-    (299.0, "300 ex", "300 ex"), (300.0, "1 div", "1 div"), (1234.0, "4.1 div", "4 div"),
+@pytest.mark.parametrize("ex, roughly", [
+    (299.0, "300 ex"), (300.0, "1 div"), (1234.0, "4 div"),
 ])
-def test_an_estimate_is_rounded_after_its_unit_is_chosen(ex, about, roughly):
-    assert price_text.about(ex, RATES) == about
+def test_an_estimate_is_rounded_after_its_unit_is_chosen(ex, roughly):
     assert price_text.roughly(ex, RATES) == roughly
 
 
@@ -105,12 +103,12 @@ def test_a_caveat_shows_when_it_holds_and_only_then(more, said):
 
 
 @pytest.mark.parametrize("more, said", [
-    ({"tag": "mods-only"}, "not searched — go by the mods above"),
+    ({"tag": "mods-only"}, "not searched — go by the ask above"),
     ({"tag": "unpriced:search-down", "search_down": 180.0},
      "not priced — search down, 3 min left"),
     ({"tag": "unpriced:search-down", "search_down": 180.0,
       "worth": Worth(90.0, (), (), 3.0, 500, "2026-12-26")},
-     "not priced — search down, 3 min left: go by the mods above"),
+     "not priced — search down, 3 min left: go by the ask above"),
     ({"tag": "unpriced:no-index"}, "not priced — the price index does not list it"),
     ({"tag": "unpriced:no-book"}, "not priced — nobody trades this tier in bulk"),
     ({"tag": "unpriced:unknown-class"}, "not priced — sox does not know this kind of item"),
@@ -119,7 +117,7 @@ def test_a_caveat_shows_when_it_holds_and_only_then(more, said):
     ({"tag": None}, "not priced — unknown"),
     ({"tag": "unpriced:above-market"}, "price this one by hand"),
     ({"tag": "unpriced:above-market", "worth": Worth(90.0, (), (), 3.0, 500, "2026-12-26")},
-     "nothing at least as good is listed — go by the mods above"),
+     "nothing at least as good is listed — go by the ask above"),
     ({"tag": "unpriced:no-index", "exchange_down": 60.0},
      "exchange down, 1 min left — its book was not read"),
 ])
@@ -180,18 +178,6 @@ def test_the_roll_says_whether_the_index_price_is_your_copys(roll, best, said, a
     assert said in text
     assert ("floor across all" in text) is above
     assert "rolls " not in rows("index")
-
-
-def test_the_mods_that_make_the_price_are_named_and_the_small_ones_are_not():
-    worth = Worth(90.0, (("+3 to Level", 4.0), ("+90 to Life", 1.15), ("+5 to Dexterity", 1.14)),
-                  ("Glows",), 3.0, 500, "2026-12-26")
-    text = rows(listings=9, worth=worth)
-    assert "x4.0  +3 to Level" in text and "+90 to Life" in text
-    assert "+5 to Dexterity" not in text
-    assert "not counted: Glows" in text
-    assert "half of such items ask 30 ex to 270 ex" in text
-    known = Worth(90.0, (), (), 3.0, 500, "2026-12-26")
-    assert "not counted" not in rows(listings=9, worth=known)
 
 
 @pytest.mark.parametrize("price, source, off", [

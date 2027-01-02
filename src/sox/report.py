@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from sox.price_rows import list_at_lines, price_lines, worth_lines
+from sox.price_rows import list_at_lines, price_lines
 from sox.price_text import BLUE, DIM, RESET, UNSEARCHED, fmt_price
 from sox.valuation.classify import (
     ItemClass,
@@ -116,12 +116,6 @@ class PricedItem:
     roll_pct: float | None = None
     best_roll_pct: float | None = None
     worth: Worth | None = None            # a rare's mods, priced one by one
-
-    @property
-    def counted_ex(self) -> float | None:
-        """What the session total counts: the mods' worth where there is one.
-        It misses the real ask by 3.5 times, the cheapest comparable by 8."""
-        return self.price_ex if self.worth is None else self.worth.price_ex
 
 
 def _searched_lines(priced: PricedItem) -> list[str]:
@@ -231,7 +225,7 @@ def render(item: dict, priced: PricedItem, rates: dict[str, float]) -> str:
         lines.append(f"  coherence  {priced.coherence_count} mods cluster on "
                      f"{priced.coherence_group}")
     if priced.worth is not None:
-        lines += worth_lines(priced.worth, rates) + list_at_lines(priced, rates)
+        lines += list_at_lines(priced, rates)
     elif rarity is Rarity.RARE and not item.get("identified", True) and not priced.loot:
         lines.append("  mods       not known yet — the item is unidentified")
 

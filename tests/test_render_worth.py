@@ -40,8 +40,8 @@ def test_two_mods_for_one_buyer_are_not_reported_as_a_cluster():
     assert "coherence" not in render(ITEM, priced, RATES)
 
 
-def test_the_mods_row_says_what_moves_the_price_and_what_to_ask():
-    """The estimate, its spread, the mods behind it, and an ask per wait."""
+def test_the_mods_price_has_no_row_and_still_says_what_to_ask():
+    """It read 23 ex over a market of 1 ex (owner rule, 2027-01-01)."""
     priced = PricedItem(
         name="Doom Shield", item_class=ItemClass.GEAR, price_ex=None,
         source="unpriced", tag="unpriced:above-market",
@@ -49,12 +49,9 @@ def test_the_mods_row_says_what_moves_the_price_and_what_to_ask():
                     ("Gain 5 Rage",), 4.0, 700, "2026-12-25"),
     )
     text = render(ITEM, priced, RATES)
-    assert "2 div" in text and "half of such items ask 170 ex to 8 div" in text
-    assert "x2.0  +96 to maximum Life" in text
-    assert "Fire Resistance" not in text, "a mod that moves nothing is not named"
-    assert "not counted: Gain 5 Rage" in text
+    assert "  mods " not in text and "not counted" not in text and "+96" not in text
     assert "to sell in 3 days" in text and "in two weeks" in text
-    assert "go by the mods above" in text, "no comparable, but not no answer"
+    assert "go by the ask above" in text, "no comparable, but not no answer"
 
 
 def test_the_ask_follows_the_cheapest_listing_when_a_search_found_one():
@@ -99,19 +96,3 @@ def test_a_rough_ask_reads_as_a_round_figure():
     assert [roughly(ex, {}) for ex in (0.42, 1, 1.3, 4.2, 9.3, 42, 168, 13_700)] == [
         "0.4 ex", "1 ex", "1.5 ex", "4 ex", "10 ex", "40 ex", "150 ex", "15,000 ex"]
     assert roughly(16.8 * 340.6, RATES) == "15 div"
-
-
-def test_the_session_total_counts_a_rare_at_its_mods_price():
-    """Its cheapest comparable is typically ten times under the real ask."""
-    from sox.watch import Session
-
-    worth = Worth(681.2, (), (), 4.0, 700, "2026-12-25")
-    session = Session()
-    for priced in (_traded(worth=worth),
-                   PricedItem(name="No comparable", item_class=ItemClass.GEAR,
-                              price_ex=None, source="unpriced",
-                              tag="unpriced:above-market", worth=worth),
-                   _traded()):
-        session.record(priced.name, priced.counted_ex, 0)
-    assert session.total_ex == 681.2 * 2 + _traded().price_ex
-    assert (session.priced, session.unpriced) == (3, 0)

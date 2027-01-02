@@ -81,15 +81,6 @@ def price_colour(price: str) -> str:
     return MARKET_DIV if price.endswith(" div") else MARKET
 
 
-def about(ex: float, rates: dict[str, float]) -> str:
-    """Two figures, in the currency it would be listed in: the estimate is
-    not good for a third."""
-    rate = rates.get("divine") or 0.0
-    in_divine = rate > 0 and ex >= rate
-    value = float(f"{ex / rate if in_divine else ex:.2g}")
-    return f"{value:,.6g} {'div' if in_divine else 'ex'}"
-
-
 def roughly(ex: float, rates: dict[str, float]) -> str:
     """The nearest round figure, in the currency it would be listed in. What
     to ask for a sale is known to within half as much either way, and

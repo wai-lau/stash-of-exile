@@ -102,7 +102,7 @@ def test_the_market_block_is_the_last_thing_rendered():
     labels = [re.match(r"  (\w+)", l).group(1) for l in body
               if re.match(r"  \w", l)]
     assert labels[-1] == "market", labels
-    assert labels[:-1] == ["type", "searched", "coherence", "mods", "list"]
+    assert labels[:-1] == ["type", "searched", "coherence", "list"]
     assert "score" not in labels
 
 
